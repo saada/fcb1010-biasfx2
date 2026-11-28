@@ -1,0 +1,6 @@
+step,before_s,after_cold_s,after_warm_s
+import rig/tone3000/qtractor_rig (load_rigs: _echo_scale),2.83,2.90,0.06
+build_tails (every preset built),12.37,13.13,0.67
+check_presets_match_tails (every preset built again),11.71,0.10,0.10
+session_xml,0.98,1.04,1.00
+total before Qtractor starts,27.93,17.31,1.89
