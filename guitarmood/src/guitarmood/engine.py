@@ -17,7 +17,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from . import retune
-from .board import qr, t3k
+from .board import qr
 from .state import parse
 
 router_mod = qr.fcb_router
@@ -218,7 +218,7 @@ class Engine:
                     self.tuning = arg
                     self.tuner_proc = qr.set_tuning(arg, port, self.tuner_proc)
                 elif kind == "retune":
-                    self._retune(port, *arg)
+                    self._retune(arg)
             except Exception as e:  # noqa: BLE001
                 if kind == "retune":
                     self.pitch_status(retune.current(), "error", f"{type(e).__name__}: {e}")
@@ -230,54 +230,37 @@ class Engine:
         self.on_status({"pitch": {"st": st, "name": retune.name(st), "phase": phase, "detail": detail,
                                   "choices": retune.choices()}})
 
-    def retune(self, st, scene):
-        """The tuning buttons: shift the whole rig `st` semitones from the guitar's own tuning.
-        `scene` = (CC 80, CC 81) to restore on the heavy instance after its reload, or None."""
-        self.actions.put(("retune", (st, scene)))
+    def retune(self, st):
+        """The tuning buttons: shift the whole rig `st` semitones from the guitar's own tuning."""
+        self.actions.put(("retune", st))
 
-    def _send(self, port, *events):
-        for ev in events:
-            subprocess.run(["aseqsend", "-p", port, *midi_hex(ev)], check=True)
-
-    def _load(self, port, ch, rig, timeout=8.0):
-        """Program Change `rig` on channel `ch`; wait until TONE3000 logs it as loaded."""
-        mark = retune.log_mark()
-        self._send(port, ("pc", ch, rig["pc"]))
-        end = time.monotonic() + timeout
-        while time.monotonic() < end:
-            if rig["name"] in retune.log_loaded(mark):
-                return
-            time.sleep(0.05)
-        raise TimeoutError(f"TONE3000 didn't log loading {rig['name']} within {timeout:g} s")
-
-    def _retune(self, port, st, scene):
-        self.pitch_status(st, "applying", f"writing the presets for {retune.name(st)}…")
+    def _retune(self, st):
+        """TONE3000's pitch shifter is global (input stage): no Program Change touches it, so
+        reloading presets can't retune a running rig (D33). Each instance takes it when it
+        starts, from the preset the session starts on (qtractor_rig.tone3000_state). So: write
+        tone.csv + the presets, restart the rig the way closing and reopening GuitarMood does,
+        then check every instance in the saved session. The FCB router reconnects by itself."""
+        name = retune.name(st)
+        self.pitch_status(st, "applying", f"retuning to {name}: restarting the rig…")
         retune.set_tuning(st)
-        rigs = t3k.load_rigs()
-        by_name = {r["name"]: r for r in rigs}
+        self.status("starting", f"Retuning to {name}: restarting the rig…")
+        if self.tuning:
+            qr.tuner_off(self.tuner_proc)
+            self.tuning, self.tuner_proc = False, None
+        try:
+            qr.down()
+            self._bring_up()
+        except SystemExit as e:  # qtractor_rig reports with sys.exit: keep the action loop alive
+            self.status("error", str(e) or "the rig did not restart")
+            raise RuntimeError(str(e) or "the rig did not restart") from None
         root = save_session()
         if root is None:
-            return self.pitch_status(st, "saved", "Qtractor didn't save its session: switch songs to hear it")
-        loaded = retune.instances(root)
-        self.pitch_status(st, "applying", "reloading the presets…")
-        for label, ch in retune.INSTANCES.items():
-            rig = by_name.get((loaded.get(label) or {}).get("preset"))
-            if rig is None:  # an instance on a preset rigs/ no longer has: leave it be
-                continue
-            try:
-                self._load(port, ch, retune.hop(rig["pc"], rigs))
-            finally:  # whatever happened on the way out, never leave an instance on the hop preset
-                self._load(port, ch, rig)
-        if scene:  # a PC puts the heavy instance's input drive back to the preset's: restore the scene
-            drive, select = scene
-            self._send(port, ("cc", 0, t3k.SCENE_DRIVE_CC, drive), ("cc", 0, t3k.SCENE_SELECT_CC, select))
-        root = save_session()
-        if root is None:
-            return self.pitch_status(st, "saved", "reloaded, but Qtractor didn't save its session to confirm")
-        if bad := retune.mismatches(retune.instances(root), rigs):
-            return self.pitch_status(st, "error", "not live on " + "; ".join(bad))
-        self.pitch_status(st, "live")
-        self.on_status({"pitchReloaded": time.monotonic()})
+            self.pitch_status(st, "saved", "restarted, but Qtractor didn't save its session to confirm")
+        elif bad := retune.mismatches(retune.instances(root)):
+            self.pitch_status(st, "error", "not live on " + "; ".join(bad))
+        else:
+            self.pitch_status(st, "live")
+        self.on_status({"rigRestarted": time.monotonic()})
 
     # ---------------------------------------------------------------- stop
     def stop(self):

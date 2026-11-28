@@ -107,9 +107,10 @@ it again only focuses the window, so there is never a second rig.
   on every preset and all three instances. The guitar stays in B and you play the same shapes.
   A press writes the `*` row's `pitch_st` in `rigs/tone.csv` (so `tone3000.py build` and the
   next rig start keep it), sets the two pitch params in every live preset and nothing else, then
-  reloads each instance's preset by hopping to another one and back (a repeated PC doesn't reload,
-  experiments D5). The scene's CC 80/81 follow, so LEAD stays LEAD. That costs one preset-load
-  gap per instance, and the TONE3000 blocks (boost, delay…) go back to the preset's state.
+  restarts the rig (the STARTING overlay, as at launch). The shifter is global and no Program
+  Change moves it, so a rig start is the one thing that sets it (experiments D33). The FCB router
+  reconnects by itself and GuitarMood presses the scene or song you were on again. DAW toggles
+  (wah, chorus, harmony, vibe) come back off, as at any start.
   GuitarMood then saves the session and checks each instance's pitch shifter: the button goes
   back to steady only when all three match, and the footer says which one missed if not. While
   shifted, a yellow "C standard · pitch shifted" chip sits next to the key: the shifter adds

@@ -7,9 +7,11 @@ start all agree with the button. A preset or @tag row with its own `pitch_st` ke
 rule), as tone.csv does everywhere. The shifter adds 11-31 ms while it is on; B standard (0)
 turns it off.
 
-Applying it live: rewrite the presets, then make each TONE3000 instance load its preset again.
-Re-sending the PC already loaded does nothing (experiments D5), so each instance hops to another
-preset and back. The saved session says what every instance has loaded, before and after.
+Applying it: the shifter is global in TONE3000 (an input stage before both chains), and no
+Program Change touches it: rewriting the presets and reloading them left every instance at its
+old pitch (D33). Each instance takes the value when it starts, from the preset the session starts
+on, so GuitarMood restarts the rig (engine.Engine._retune) and then reads every instance's pitch
+shifter back from the saved session.
 """
 
 import base64
@@ -28,8 +30,6 @@ LOWEST, HIGHEST = -12, 12  # tone.csv's pitch_st range
 # TONE3000 instance label in the Qtractor session -> its MIDI channel (qtractor_rig.T3K_CHANNEL).
 INSTANCES = {"TONE3000 Heavy": qr.T3K_CHANNEL["heavy"], "TONE3000 Clean": qr.T3K_CHANNEL["clean"],
              "TONE3000 Harmony": qr.T3K_CHANNEL["harmony"]}
-LOG = t3k.CONFIG / "TONE3000.log"
-LOADED = "[Presets] Loaded preset: "
 
 
 def note(st):
@@ -152,24 +152,3 @@ def mismatches(loaded, rigs=None):
         if want is not None and have != want:
             bad.append(f"{label.removeprefix('TONE3000 ')} ({got['preset']}) at {have[1]:+d} st, wants {want[1]:+d}")
     return bad
-
-
-def hop(pc, rigs):
-    """The preset to hop through when reloading `pc`: the lightest one that isn't it."""
-    def weight(r):
-        return sum(1 for chain in ("left", "right") for b in r.get(chain, []) if b.get("type") != "insert")
-    return min((r for r in rigs if r["pc"] != pc), key=lambda r: (weight(r), r["pc"]))
-
-
-def log_mark():
-    return LOG.stat().st_size if LOG.exists() else 0
-
-
-def log_loaded(mark):
-    """The presets TONE3000 logged as loaded since `mark` (a log size)."""
-    if not LOG.exists():
-        return []
-    with LOG.open("rb") as f:
-        f.seek(mark)
-        text = f.read().decode(errors="replace")
-    return [line[len(LOADED):].strip() for line in text.splitlines() if line.startswith(LOADED)]

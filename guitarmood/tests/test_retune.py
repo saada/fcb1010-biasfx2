@@ -103,111 +103,47 @@ def test_write_presets_sets_only_the_pitch_params(sheet, tmp_path):
     assert retune.write_presets(tmp_path, rigs0) == 1 and read() == before  # and back to B
 
 
-def test_hop_never_picks_the_preset_itself():
-    rigs = t3k.load_rigs()
-    for r in rigs:
-        assert retune.hop(r["pc"], rigs)["pc"] != r["pc"]
 
 
-def test_log_loaded_reads_only_what_came_after_the_mark(tmp_path, monkeypatch):
-    log = tmp_path / "TONE3000.log"
-    log.write_text("[Presets] Loaded preset: Old\n")
-    monkeypatch.setattr(retune, "LOG", log)
-    mark = retune.log_mark()
-    with log.open("a") as f:
-        f.write("[ModelLoader] NAM model prepared\n[Presets] Loaded preset: Maiden Heavy\n")
-    assert retune.log_loaded(mark) == ["Maiden Heavy"]
-
-
-def test_retune_reloads_every_instance_and_checks_it(sheet, tmp_path, monkeypatch):
-    """The whole live sequence against a fake rig: each instance hops away and back (the PC it
-    already has would not reload, D5), the scene's CCs return, and the saved state is checked."""
-    retune.write_star(-1, sheet)
+def restart_fakes(monkeypatch, sheet, st, after, down=None):
+    """A fake rig for Engine._retune: records the order of its steps."""
+    retune.write_star(st, sheet)
     rigs = t3k.load_rigs(t3k.tone_sheet(sheet))
-    by_pc = {r["pc"]: r["name"] for r in rigs}
-    log = tmp_path / "TONE3000.log"
-    log.write_text("")
-    sent, saves, statuses = [], [], []
-
-    def send(_self, port, *events):
-        for ev in events:
-            sent.append(ev)
-            if ev[0] == "pc":
-                with log.open("a") as f:
-                    f.write(f"[Presets] Loaded preset: {by_pc[ev[2]]}\n")
-
-    def save():
-        saves.append(1)
-        return session({k: (v, len(saves) > 1, -1 if len(saves) > 1 else 0) for k, v in MAIDEN.items()})
-
-    monkeypatch.setattr(retune, "LOG", log)
-    monkeypatch.setattr(retune, "set_tuning", lambda st: 39)
+    steps, statuses = [], []
+    monkeypatch.setattr(retune, "set_tuning", lambda s: steps.append(("set", s)) or 39)
     monkeypatch.setattr(t3k, "load_rigs", lambda sheet=None: rigs)
-    monkeypatch.setattr(engine_mod, "save_session", save)
-    monkeypatch.setattr(engine_mod.Engine, "_send", send)
+    monkeypatch.setattr(qr, "down", down or (lambda: steps.append("down")))
+    monkeypatch.setattr(engine_mod.Engine, "_bring_up", lambda self: steps.append("up"))
+    monkeypatch.setattr(engine_mod, "save_session", lambda: steps.append("save") or session(after))
     eng = engine_mod.Engine(statuses.append, lambda ev: None, lambda daw: None, no_rig=True)
-    eng._retune("0:0", -1, (72, 0))
+    return eng, steps, statuses
 
-    pcs = [ev for ev in sent if ev[0] == "pc"]
-    assert len(pcs) == 6 and len(saves) == 2
-    for (ch, name), (away, back) in zip(((0, "Maiden Heavy"), (1, "Maiden Clean"), (2, "Maiden Harmony")),
-                                        zip(pcs[::2], pcs[1::2])):
-        assert away[1] == back[1] == ch
-        assert by_pc[back[2]] == name and away[2] != back[2]
-    assert sent[-2:] == [("cc", 0, t3k.SCENE_DRIVE_CC, 72), ("cc", 0, t3k.SCENE_SELECT_CC, 0)]
+
+def test_retune_restarts_the_rig_and_checks_it(sheet, monkeypatch):
+    """D33: no Program Change moves the global pitch shifter, so a retune writes the presets,
+    restarts the rig (which starts every instance at the new pitch) and reads it back."""
+    eng, steps, statuses = restart_fakes(monkeypatch, sheet, -1, {k: (v, True, -1) for k, v in MAIDEN.items()})
+    eng._retune(-1)
+    assert steps == [("set", -1), "down", "up", "save"]
     pitch = [s["pitch"] for s in statuses if "pitch" in s]
-    assert pitch[-1]["phase"] == "live" and pitch[-1]["name"] == "A# standard"
-    assert any("pitchReloaded" in s for s in statuses)
+    assert pitch[0]["phase"] == "applying" and (pitch[-1]["phase"], pitch[-1]["name"]) == ("live", "A# standard")
+    assert any(s.get("engine") == "starting" for s in statuses), "the overlay says the rig is restarting"
+    assert "rigRestarted" in statuses[-1]
 
 
-def test_retune_goes_back_even_when_the_hop_never_logs(sheet, tmp_path, monkeypatch):
-    rigs = t3k.load_rigs(t3k.tone_sheet(sheet))
-    by_pc = {r["pc"]: r["name"] for r in rigs}
-    log = tmp_path / "TONE3000.log"
-    log.write_text("")
-    sent, statuses = [], []
-
-    def send(_self, port, *events):  # TONE3000 logs only the way back, never the hop
-        for ev in events:
-            sent.append(ev)
-            if ev[0] == "pc" and by_pc[ev[2]] == "Maiden Heavy":
-                with log.open("a") as f:
-                    f.write("[Presets] Loaded preset: Maiden Heavy\n")
-
-    monkeypatch.setattr(retune, "LOG", log)
-    monkeypatch.setattr(retune, "set_tuning", lambda st: 39)
-    monkeypatch.setattr(t3k, "load_rigs", lambda sheet=None: rigs)
-    monkeypatch.setattr(engine_mod, "save_session",
-                        lambda: session({"TONE3000 Heavy": ("Maiden Heavy", False, 0)}))
-    monkeypatch.setattr(engine_mod.Engine, "_send", send)
-    monkeypatch.setattr(engine_mod.Engine._load, "__defaults__", (0.2,))
-    eng = engine_mod.Engine(statuses.append, lambda ev: None, lambda daw: None, no_rig=True)
-    with pytest.raises(TimeoutError):
-        eng._retune("0:0", 1, None)
-    assert [by_pc[ev[2]] for ev in sent][-1] == "Maiden Heavy"  # the hop timed out, the way back still went
-
-
-def test_retune_says_so_when_an_instance_missed(sheet, tmp_path, monkeypatch):
-    retune.write_star(-1, sheet)
-    rigs = t3k.load_rigs(t3k.tone_sheet(sheet))
-    by_pc = {r["pc"]: r["name"] for r in rigs}
-    log = tmp_path / "TONE3000.log"
-    log.write_text("")
-    statuses = []
-
-    def send(_self, port, *events):
-        for ev in events:
-            if ev[0] == "pc":
-                with log.open("a") as f:
-                    f.write(f"[Presets] Loaded preset: {by_pc[ev[2]]}\n")
-
-    monkeypatch.setattr(retune, "LOG", log)
-    monkeypatch.setattr(retune, "set_tuning", lambda st: 39)
-    monkeypatch.setattr(t3k, "load_rigs", lambda sheet=None: rigs)
-    monkeypatch.setattr(engine_mod, "save_session", lambda: session({k: (v, False, 0) for k, v in MAIDEN.items()}))
-    monkeypatch.setattr(engine_mod.Engine, "_send", send)
-    eng = engine_mod.Engine(statuses.append, lambda ev: None, lambda daw: None, no_rig=True)
-    eng._retune("0:0", -1, None)
+def test_retune_says_so_when_an_instance_missed(sheet, monkeypatch):
+    eng, _, statuses = restart_fakes(monkeypatch, sheet, -1, {k: (v, False, 0) for k, v in MAIDEN.items()})
+    eng._retune(-1)
     last = [s["pitch"] for s in statuses if "pitch" in s][-1]
     assert last["phase"] == "error" and "Heavy (Maiden Heavy) at +0 st, wants -1" in last["detail"]
-    assert not any("pitchReloaded" in s for s in statuses)
+
+
+def test_a_failed_restart_is_an_error_not_a_dead_thread(sheet, monkeypatch):
+    def down():
+        raise SystemExit("Qtractor still running (a dialog may be open)")
+
+    eng, steps, statuses = restart_fakes(monkeypatch, sheet, 1, {}, down=down)
+    with pytest.raises(RuntimeError, match="dialog"):  # _act_loop turns it into the footer's error
+        eng._retune(1)
+    assert "up" not in steps
+    assert statuses[-1] == {"engine": "error", "detail": "Qtractor still running (a dialog may be open)"}
