@@ -18,6 +18,11 @@ maps PCs to switches, so a new bank takes the next free PCs). `rigs/archive/` ke
 presets no longer on the board) for their research; the builder only reads `rigs/*.json`. Captures and
 IRs come from the public [TONE3000](https://www.tone3000.com) catalog by id.
 
+Builds are cached in `~/.cache/tone3000-rig/builds` (experiments D34): a preset is rebuilt only
+when its JSON, its tone.csv row (or a `*`/`@tag` row that reaches it), a local file it reads or
+tone3000.py itself changes, so a rig start, `build`, `tune` and rigsim reuse the rest. A hit is
+byte-identical to the build it stored. `T3K_BUILD_CACHE=0` builds everything from scratch.
+
 ## Research helpers
 
 ```

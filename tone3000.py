@@ -40,11 +40,13 @@ catalog; model files are public storage objects.
 import base64
 import csv
 import functools
+import hashlib
 import html
 import io
 import json
 import math
 import os
+import pickle
 import re
 import struct
 import subprocess
@@ -728,8 +730,39 @@ def scale_mix(m, db):
     return r / (1 + r)
 
 
+ECHO_SCALE_CACHE = CACHE / "echo-scale.json"
+
+
+@functools.cache
+def _echo_scales():
+    """Persisted _echo_scale results: each one renders an echo and a reverb IR in pure Python
+    (~0.3 s), and load_rigs needs ten of them in every process, so every rig start paid ~3 s
+    before this (experiments D34). Keyed by this file's code and the arguments."""
+    try:
+        data = json.loads(ECHO_SCALE_CACHE.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 @functools.lru_cache(maxsize=64)
 def _echo_scale(ms, fb, cut_hz, rev_key, level_db):
+    key = hashlib.sha256(f"{_source_digest()}|{ms!r}|{fb!r}|{cut_hz!r}|{rev_key}|{level_db!r}|{IR_TAIL_MAX_S!r}"
+                         .encode()).hexdigest()[:40]
+    cache = _echo_scales()
+    if os.environ.get("T3K_BUILD_CACHE", "1") != "0" and isinstance(cache.get(key), float):
+        return cache[key]
+    value = _echo_scale_render(ms, fb, cut_hz, rev_key, level_db)
+    cache[key] = value
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        atomic_write(ECHO_SCALE_CACHE, json.dumps(cache).encode())
+    except OSError:
+        pass
+    return value
+
+
+def _echo_scale_render(ms, fb, cut_hz, rev_key, level_db):
     """How loud an echo+reverb block's echo repeats play once TONE3000 has loaded its IR, relative
     to the echo's own peak: analog_echo peak-normalises echo + reverb, then TONE3000 normalises
     the file to unit energy (tone3000_ir). Its summed reverb carries most of that energy, so
@@ -1554,8 +1587,79 @@ def build_preset(rig):
     return build_preset_and_tails(rig)[0]
 
 
+# Built presets, by everything a build reads. Building one renders its echo and reverb IRs in
+# pure Python, ~0.3 s per preset, and every rig start built all 39 twice (qtractor_rig.build_tails,
+# then check_presets_match_tails): 24 of the 28 s before Qtractor (experiments D34). A hit is the
+# exact pickled result of an earlier build. T3K_BUILD_CACHE=0 turns it off.
+BUILD_CACHE = CACHE / "builds"
+BUILD_CACHE_KEEP = 400  # newest files kept (each preset is ~1-3 MB)
+
+
+@functools.cache
+def _source_digest():
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+def _local_files(node):
+    """Every local `file` a rig reads (packs outside the catalog), anywhere in its blocks."""
+    if isinstance(node, dict):
+        if isinstance(node.get("file"), str):
+            yield node["file"]
+        for v in node.values():
+            yield from _local_files(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _local_files(v)
+
+
+def build_key(rig):
+    """What a build of this rig depends on: the rig as resolved (rigs/*.json + tone.csv), this
+    file's code, the tail cap, and each local file's size and mtime. Catalog captures are
+    immutable by (tone_id, model_id), which the rig already holds."""
+    h = hashlib.sha256(_source_digest().encode())
+    h.update(json.dumps(rig, sort_keys=True, default=str).encode())
+    h.update(repr(IR_TAIL_MAX_S).encode())
+    for f in sorted(set(_local_files(rig))):
+        p = Path(os.path.expanduser(f))
+        st = p.stat() if p.exists() else None
+        h.update(f"{f}:{st and st.st_size}:{st and st.st_mtime_ns}".encode())
+    return h.hexdigest()[:40]
+
+
+def _prune_build_cache():
+    files = sorted(BUILD_CACHE.glob("*.pickle"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in files[BUILD_CACHE_KEEP:]:
+        p.unlink(missing_ok=True)
+
+
 def build_preset_and_tails(rig):
-    """(the T3KPreset node, its DAW tail stages: daw_tail_plan)."""
+    """(the T3KPreset node, its DAW tail stages: daw_tail_plan), from the build cache when
+    nothing it depends on changed. Each call returns fresh objects (callers may edit them)."""
+    if os.environ.get("T3K_BUILD_CACHE", "1") == "0":
+        return _build_preset_and_tails(rig)
+    path = BUILD_CACHE / f"{build_key(rig)}.pickle"
+    try:
+        # The preset as T3KB bytes, not a pickled Node: this file runs both as __main__
+        # (`uv run tone3000.py build`) and as the `tone3000` module, and stages are plain data.
+        blob, stages = pickle.loads(path.read_bytes())
+        result = load_t3kb(blob), stages
+        os.utime(path)  # recently used: kept by the prune
+        return result
+    except FileNotFoundError:
+        pass
+    except Exception:  # noqa: BLE001 - a torn or stale-format file: rebuild over it
+        path.unlink(missing_ok=True)
+    root, stages = _build_preset_and_tails(rig)
+    try:
+        BUILD_CACHE.mkdir(parents=True, exist_ok=True)
+        atomic_write(path, pickle.dumps((dump_t3kb(root), stages), protocol=pickle.HIGHEST_PROTOCOL))
+        _prune_build_cache()
+    except OSError:
+        pass  # a read-only or full disk only costs speed
+    return root, stages
+
+
+def _build_preset_and_tails(rig):
     left = [build_block(b) for b in rig["left"]]
     right = [build_block(b) for b in rig.get("right", [])]
     left, right, stages = daw_tail_plan(rig, left, right)
