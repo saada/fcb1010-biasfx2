@@ -48,6 +48,7 @@ class Bridge(QObject):
         self._colors, self._stamp = theme.palette(), theme.stamp()
         self._font = theme.font_family()
         self._dirty = False
+        self._restore = None  # (bank, switch) to press again after a retune restarts the rig
         self.closing = False
         self._event.connect(self._on_event)
         self._status.connect(self._on_status)
@@ -97,11 +98,20 @@ class Bridge(QObject):
             return
         if st == pitch["st"] and pitch["phase"] == "live":
             return
-        rig = self.rig  # a reload puts the heavy instance's input drive back: re-send the scene
-        scene = (rig.drive, rig.select) if rig.synced else None
+        self._restore = self.where()  # the restart starts the session over: come back here after
         self._on_status({"pitch": {**pitch, "st": st, "name": retune.name(st), "phase": "applying",
                                    "detail": f"retuning to {retune.name(st)}…"}})
-        self.engine.retune(st, scene)
+        self.engine.retune(st)
+
+    def where(self):
+        """(bank, switch) of the scene or song playing now, or None if the board doesn't know."""
+        rig = self.rig
+        if not rig.synced:
+            return None
+        bank = self.board.banks[rig.bank]
+        if bank.kind == "scenes" and rig.scene:
+            return rig.bank, next(sw for sw, s in bank.switches.items() if s.key == rig.scene)
+        return (rig.bank, rig.song_sw) if rig.song_sw else None
 
     def press(self, bank, sw):
         events = self.board.messages(bank, sw)
@@ -143,11 +153,14 @@ class Bridge(QObject):
         return {"st": st, "name": retune.name(st), "phase": phase, "detail": detail, "choices": retune.choices()}
 
     def _on_status(self, patch):
-        if "pitchReloaded" in patch:  # every TONE3000 block is back at its preset's own state
-            self.rig.flips.clear()
-            self._dirty = True
         self._statusv = {**self._statusv, **patch}
         self.statusChanged.emit()
+        if "rigRestarted" in patch:  # a fresh session: fresh board state, then back to where we were
+            self.rig = RigState(self.board)
+            self._dirty = True
+            if back := getattr(self, "_restore", None):
+                self._restore = None
+                self.press(*back)
 
     def _on_adopt(self, daw):
         self.rig.adopt(daw)
