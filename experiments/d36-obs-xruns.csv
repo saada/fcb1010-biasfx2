@@ -1,0 +1,7 @@
+time,quantum,obs_state,window_s,qtractor_err_delta,sink_err_delta,obs_err_delta,note
+17:52,256,open pulse capture idle,10,4,0,2,qtractor 72% CPU; obs 29%; package 68 C
+17:53,256,open pulse capture idle,15,0,0,,
+17:56,256,closed,18,1,0,,YouTube only
+17:59,256,open pulse capture idle,20,1,0,0,obs ~3% CPU
+18:03-18:05,256,open jack capture,~180,32,7,5,owner heard a click; package 88 C
+18:05,256,open jack capture,20,0,0,0,

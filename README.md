@@ -347,7 +347,7 @@ is generated, so there is nothing to click:
 ```
 sudo pacman -S --needed qtractor x42-plugins-lv2 lsp-plugins-lv2 guitarix uv
 omarchy plugin add https://github.com/WayneKruger/omarchy-fretwise.git --enable   # the SW10 tuner
-uv run qtractor_rig.py up       # write ~/Music/fcb-rig/rig.qtr, launch at quantum 256 (GuitarMood does this for you)
+uv run qtractor_rig.py up       # write ~/Music/fcb-rig/rig.qtr, launch at quantum 512 (GuitarMood does this for you)
 uv run qtractor_rig.py record   # take: processed stereo rig + dry DI
 uv run qtractor_rig.py stop
 uv run qtractor_rig.py down     # save + quit
