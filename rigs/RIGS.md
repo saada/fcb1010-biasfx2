@@ -893,27 +893,27 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 **PC 37** · dual-rig stereo — As I Am (Dream Theater, Train of Thought, 2003, prod. Petrucci and Portnoy): the rhythm tone
 
-*Original rig:* A Mesa Road King, which Petrucci chose because 'I was doing a lot of detunes... more of a saturated sound' (musicplayers.com 2007), into one Rectifier Traditional 4x12 with Vintage 30s, miked, for everything, recorded 'mostly dry' (BOSS Users Group). His nearest documented settings (2006): Vintage mode, 6L6, Pentode, presence low, mids at 9-10 o'clock, an SM57 off centre plus an MD421 into Neve pres, no compression (musicplayers.com 2006). Train of Thought was his first record with drop tunings; As I Am is C standard on a six-string (forum lore)
+*Original rig:* One Mesa Road King Series I and one 4x12 for 'the rhythms, the leads, the cleans, everything', recorded 'mostly dry', effects added in the mix (BOSS Users Group 2004; Road Kings 'starting with Train of Thought', 'a Rectifier sound... more saturated... a ton of gain', Music Player 2007). The 4x12 is his Rectifier Traditional with Vintage 30s ('ever since' Falling Into Infinity). Recorded on Long Island (Cove City), engineered by Doug Oberkircher, mixed by Kevin Shirley. As I Am is a six-string in C standard (Songsterr track tunings). No knob settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm and channel 3 Vintage for leads. Tempo about 130 BPM (Shazam 129); the solo has a delay
 
 *Voicing for the JP70 (rigs/README.md):* left humbucker / right humbucker
 
 | Slot | Role | Block | Default |
 |---|---|---|---|
 | L1 | boost | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9 clean push, D0 T6 L10 (lead boost, not on the record) | off |
-| L3 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Orange channel High | on |
+| L3 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High | on |
 | L4 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| L5 | echo | Delay 400 ms (SW9) — generated 400 ms BBD-style IR (mix 15%) | off |
+| L5 | echo | Solo delay 462 ms (quarter at 130 BPM) + 3 dB (SW9) — generated 462 ms BBD-style IR | off |
 | L6 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
-| R1 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High | on |
+| R1 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High, hot input | on |
 | R2 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| R3 | echo | Delay 400 ms (SW9) — generated 400 ms BBD-style IR (mix 15%) | off |
+| R3 | echo | Solo delay 462 ms (quarter at 130 BPM) + 3 dB (SW9) — generated 462 ms BBD-style IR | off |
 | R4 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
 
 Slots L1–L2 feed both rigs; left and right are panned apart.
 
-*Notes:* Double-tracked, hard left/right, on the documented amp: Mesa Road King (Chameleon Audio captures), left Orange channel High, right Red channel High, each into a Mesa 4x12 V30 SM57. Dark, tight, saturated and dry (inferred): only a short 480L Small Wood Room at the house level. On the owner's seven-string in B standard, the C-standard riffs sit one fret up on the low B; a record-pitch option is tone.csv pitch_st (adds 11-31 ms), left empty. SW8 BOOST = TS9 push for leads, SW9 DELAY = 400 ms. Levelled offline with rigsim --exact to -14 LUFS.
+*Notes:* Double-tracked, hard left/right, both on the Road King's Red channel High (Chameleon Audio captures): left the standard input, right the hot input, each into a Mesa 4x12 V30 SM57 with +4 dB at 3.5 kHz (tone.csv eq_3k5). Picked by measurement against the record's guitar (experiments D35): of 25 amp x cab pairs the Red channel was closest, the old Orange-channel left side was the honky one (+6 dB at 800 Hz). Short 480L Small Wood Room. SW8 BOOST = TS9 D0 T6 L10, the closest boost to the isolated solo. SW9 = the solo delay *and* +3 dB: a dry + echoes IR at mix 1 (wet_db -14, out_db +2), so SW8 + SW9 is the solo at rhythm + 3 dB, as on the record. On the owner's seven-string in B standard, play the C-standard riffs one fret up on the low B (or the TUNING buttons). Levelled offline with rigsim --exact: rhythm -14.0 LUFS, solo -11.0.
 
-*Sources:* <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://musicplayers.com/2006/03/an-evening-with-dream-theaters-john-petrucci/> · <https://www.boss.info/us/community/boss_users_group/820/> · <https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/>
+*Sources:* <https://www.boss.info/us/community/boss_users_group/820/> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)> · <https://www.songsterr.com/api/meta/5904> · <https://www.shazam.com/es-mx/song/3631404/as-i-am> · <https://forum.fractalaudio.com/threads/dream-theater-as-i-am-solo.94681/>
 
 ## Maiden Harmony
 

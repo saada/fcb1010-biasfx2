@@ -475,12 +475,15 @@ def trimmed_ir(raw, seconds, channel=0):
     return wav_write(x, rate)
 
 
-def analog_echo(delay_ms=300.0, feedback=0.6, repeats=8, cutoff_hz=2800.0, rate=48000, reverb=None):
+def analog_echo(delay_ms=300.0, feedback=0.6, repeats=8, cutoff_hz=2800.0, rate=48000, reverb=None, wet_db=None):
     """Wet-only IR of an analog (BBD) delay like a Boss DM-2: each repeat passes the
     bucket-brigade's low-pass again, so the echoes darken as they decay.
 
     reverb: optional (samples at 48 kHz, level_db) summed in, so one block (one
-    footswitch) carries the song's delay *and* its reverb. delay_ms 0 = reverb only."""
+    footswitch) carries the song's delay *and* its reverb. delay_ms 0 = reverb only.
+    wet_db: dry + echoes in one IR instead (a unit impulse at 0, the first echo `wet_db` under
+    it), for a block at mix 1.0: it then scales like a cab, so its out_db is a clean level step
+    (a footswitched solo delay that also lifts the level, D35)."""
     if not delay_ms:
         rev, _ = reverb
         peak = max(abs(v) for v in rev)
@@ -510,6 +513,12 @@ def analog_echo(delay_ms=300.0, feedback=0.6, repeats=8, cutoff_hz=2800.0, rate=
         for i, v in enumerate(rev):
             h[i] += v * g
     peak = max(abs(v) for v in h)
+    if wet_db is not None:  # the first echo's peak is 1 here: put it wet_db under a unit dry impulse
+        g = 10 ** (wet_db / 20) / peak
+        h = [v * g for v in h]
+        h[0] += 1.0
+        peak = max(abs(v) for v in h)
+        return wav_write([v / peak * 0.9 for v in h], rate)
     h = [v / peak * 0.9 for v in h]
     if not reverb:  # h starts with one delay time of zeros, which TONE3000 would trim (D26)
         h[0] = ECHO_TRIM_GUARD
@@ -1357,14 +1366,22 @@ def build_block(spec):
         ms = int(spec.get("delay_ms", 0))
         fb, cut_hz = float(spec.get("feedback", 0.5)), float(spec.get("cutoff_hz", 3500.0))
         mid = ms * 100 + int(fb * 10) + int(cut_hz / 1000) * 1000000
-        rev = spec.get("reverb")
-        if rev:  # distinct model id per delay+reverb combination, kept inside int32 (1e9..2e9)
-            key = json.dumps([ms, fb, cut_hz, rev], sort_keys=True).encode()
+        rev, wet_db = spec.get("reverb"), spec.get("wet_db")
+        if wet_db is not None and (rev or not ms):
+            raise ValueError("wet_db (dry + echoes in one IR) needs a delay and no summed reverb")
+        if rev or wet_db is not None:  # distinct model id per combination, kept inside int32 (1e9..2e9)
+            key = json.dumps([ms, fb, cut_hz, rev] + ([float(wet_db)] if wet_db is not None else []),
+                             sort_keys=True).encode()
             mid = 1_000_000_000 + zlib.crc32(key) % 1_000_000_000
         title = spec.get("label") or (f"Analog echo {ms} ms" if ms else "Reverb")
         what = (f"{ms} ms BBD-style echo, feedback {fb}" if ms else "reverb") + (" + reverb" if rev and ms else "")
-        return block("ir", on, synth_tone(mid, f"{title} (generated)", f"{what}, wet only"),
-                     mid, mix=mix, data=analog_echo(ms, fb, cutoff_hz=cut_hz, reverb=rev and reverb_tail(rev)))
+        what += f", dry + echoes {float(wet_db):g} dB" if wet_db is not None else ", wet only"
+        node = block("ir", on, synth_tone(mid, f"{title} (generated)", what), mid, mix=mix,
+                     data=analog_echo(ms, fb, cutoff_hz=cut_hz, reverb=rev and reverb_tail(rev),
+                                      wet_db=None if wet_db is None else float(wet_db)))
+        if spec.get("out_db"):  # a footswitched echo can lift the level too (As I Am's solo, D35)
+            node.set("outputGain", max(0.0, min(1.0, 0.5 + float(spec["out_db"]) / 48)))
+        return node
     if spec.get("file"):  # a local model/IR file (a pack outside the catalog) replaces tone_id/model_id
         tone, mid, raw = local_tone(spec)
     else:
