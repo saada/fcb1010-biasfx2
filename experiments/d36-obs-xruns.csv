@@ -5,4 +5,4 @@ time,quantum,obs_state,window_s,qtractor_err_delta,sink_err_delta,obs_err_delta,
 17:59,256,open pulse capture idle,20,1,0,0,obs ~3% CPU
 18:03-18:05,256,open jack capture,~180,32,7,5,owner heard a click; package 88 C
 18:05,256,open jack capture,20,0,0,0,
-20:1x,512 (forced live),open jack capture,20,0,0,,driver alsa_input.hw_USB_0 +0; qtractor B/Q 0.44-0.46
+18:07,512 (forced live),open jack capture,20,0,0,,driver alsa_input.hw_USB_0 +0; qtractor B/Q 0.44-0.46
