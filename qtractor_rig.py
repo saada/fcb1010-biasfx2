@@ -7,7 +7,7 @@
 Usage:
   uv run qtractor_rig.py build    Write ~/Music/fcb-rig/rig.qtr and patch Qtractor.conf
                                    (Qtractor must NOT be running: it rewrites its config)
-  uv run qtractor_rig.py up       build + launch Qtractor on the session (quantum 256)
+  uv run qtractor_rig.py up       build + launch Qtractor on the session (quantum 512)
   uv run qtractor_rig.py down     save (SIGUSR1) and quit Qtractor
   uv run qtractor_rig.py record   start recording (MMC): the rig in stereo + the dry DI
   uv run qtractor_rig.py stop     stop the transport and list the new takes
@@ -63,7 +63,7 @@ import tone3000 as t3k
 SESSION_DIR = Path.home() / "Music/fcb-rig"
 SESSION = SESSION_DIR / "rig.qtr"
 QTRACTOR_CONF = Path.home() / ".config/rncbc.org/Qtractor.conf"
-QUANTUM = 256  # same as the standalone (experiments L1–L4)
+QUANTUM = 512  # 256 (the standalone's, L1–L4) burst xruns once OBS records alongside (experiments D36)
 
 GUITAR = (t3k.AUDIO["audioInputDeviceName"], "capture_MONO")
 OUTPUT = t3k.AUDIO["audioOutputDeviceName"]
