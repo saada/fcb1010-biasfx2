@@ -1,0 +1,7 @@
+reference,render,err_db_250_6k3,dev_800hz_db,dev_2k5_4k_db,lufs
+record riff (AI stem 0:40-1:40),old left (Orange High + V30 SM57),3.65,+6.2,-4.0,-14.1
+record riff (AI stem 0:40-1:40),old right (Red High + V30 SM57),2.62,+4.6,-2.4,-14.1
+record riff (AI stem 0:40-1:40),new left (Red High + V30 SM57 +4 dB 3.5k),2.14,+3.7,-0.4,-14.0
+record riff (AI stem 0:40-1:40),new right (Red Hot-In + V30 SM57 +4 dB 3.5k),2.15,+3.6,-0.4,-14.0
+isolated solo (50 s),old SW8+SW9 (left),4.18,+5.9,-3.7,-15.0
+isolated solo (50 s),new SW8+SW9 (left),2.49,+3.9,-0.5,-11.0

@@ -188,7 +188,10 @@ def rig_key(rig, mode, di_hash, base):
     norm = lambda chain: [{k: (float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v)
                            for k, v in b.items() if k != "label"} for b in chain]
     files = [_stat(t3k.local_path(b)) for b in blocks if b.get("file")]
-    return _digest(SIM_VERSION, getattr(t3k, "DAW_TAILS", False), getattr(t3k, "ECHO_TRIM_GUARD", None), norm(rig.get("left", [])), norm(rig.get("right", [])),
+    # The builder's own code too: a fix in tone3000.py (D35: echo out_db) changes the sound of
+    # the same rig, and a key without it served the render from before the fix.
+    builder = t3k._source_digest() if hasattr(t3k, "_source_digest") else None
+    return _digest(SIM_VERSION, builder, getattr(t3k, "DAW_TAILS", False), getattr(t3k, "ECHO_TRIM_GUARD", None), norm(rig.get("left", [])), norm(rig.get("right", [])),
                    rig.get("split_after"), {k: float(v) for k, v in effective_params(rig).items()}, files, mode,
                    di_hash, hashlib.sha1(base).hexdigest(), _stat(VST3 / "Contents/x86_64-linux/TONE3000.so"))
 
