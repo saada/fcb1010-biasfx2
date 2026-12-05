@@ -419,20 +419,34 @@ def binned(f, d, w):
     return out
 
 
+LEVEL_NEIGHBOURS = ((0, 1.0), (1, 0.5), (2, 0.25))  # semitones away, weight
+
+
 def note_level(new, ref):
     """How much harder the new guitar hits (dB), from the attacks of notes both guitars picked:
-    the weighted median of the per-note differences. (None, 0) if fewer than 2 notes pair up."""
-    diffs, weights = [], []
-    for name, v in new["notes"].items():
-        r = ref["notes"].get(name)
-        if r and v.get("attack_db") is not None and r.get("attack_db") is not None and min(v["attacks"], r["attacks"]) >= 2:
-            diffs.append(v["attack_db"] - r["attack_db"])
-            weights.append(min(v["attacks"], r["attacks"]))
-    if len(diffs) < 2:
-        return None, len(diffs)
+    the weighted median of the per-note differences. (None, n) if fewer than 2 notes pair up.
+    A note pairs with the same note on the reference, else with its neighbours a semitone away
+    (half weight), else two (quarter weight): a guitar in another tuning (C standard against the
+    JP70's B standard) shares few exact notes, and a note's attack barely changes a semitone or
+    two along the same string."""
+    by_midi = {r["midi"]: r for r in ref["notes"].values() if r.get("attack_db") is not None and r["attacks"] >= 2}
+    diffs, weights, paired = [], [], 0
+    for v in new["notes"].values():
+        if v.get("attack_db") is None or v["attacks"] < 2:
+            continue
+        for dist, wt in LEVEL_NEIGHBOURS:
+            hits = [by_midi[m] for m in {v["midi"] - dist, v["midi"] + dist} if m in by_midi]
+            if hits:
+                for r in hits:
+                    diffs.append(v["attack_db"] - r["attack_db"])
+                    weights.append(wt * min(v["attacks"], r["attacks"]))
+                paired += 1
+                break
+    if paired < 2:
+        return None, paired
     order = np.argsort(diffs)
     cum = np.cumsum(np.array(weights)[order])
-    return float(np.array(diffs)[order][np.searchsorted(cum, cum[-1] / 2)]), len(diffs)
+    return float(np.array(diffs)[order][np.searchsorted(cum, cum[-1] / 2)]), paired
 
 
 def compare(new, ref):

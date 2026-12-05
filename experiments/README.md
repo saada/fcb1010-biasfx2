@@ -1911,3 +1911,19 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   - The gate in the live rig. Qtractor's controller mapping is read from source, not seen moving the port.
   - The Boden's Voice 1, and the JP70's own idle noise (its DI files have no long silences).
   - How the gate's close sounds on long sustained leads through a high-gain preset. The decay numbers are on the dry input.
+
+## D46 — Calibrating a guitar that isn't in B standard
+
+- **Question:** the owner has six of the Boden's seven strings in C standard. Can GuitarMood's calibration (D37) still match the level?
+- **Hypothesis:** the level comes from attacks of the *same note* on both guitars. Tuned off B standard, the open strings share almost no exact notes with the JP70's take, so the level falls back to "all attacks". That fallback depends on what was played: it gave the Boden's first calibration its "no note was picked on both guitars" warning and its "low" rating.
+- **Method:** synthetic plucked strings (the test suite's `plucks`). The "JP70" plays B standard 6 dB harder; the new guitar plays B standard, C standard on six strings, or those six plus a low B. Each runs through `guitar_match.compare` / `calibrate` before and after the change.
+- **Result:**
+
+  | new guitar's tuning | before: level (want −6.0) / notes paired | after: level / notes paired |
+  |---|---|---|
+  | B standard | −6.25 / 7 | −6.25 / 7 |
+  | C standard, six strings | −5.92 / **1** (fallback, warning) | −6.69 / 6, good |
+  | C standard + low B | −6.88 / 2 | −5.64 / 7, good |
+
+- **Change:** `note_level` pairs each note with the same note on the reference first. Failing that, it pairs with the reference notes a semitone away (half weight), then two (quarter weight). The tone pairing (`pairs`) already allowed a semitone. The calibration instructions no longer say "low B to high E".
+- **Not measured:** a real take in C standard against the JP70 reference.

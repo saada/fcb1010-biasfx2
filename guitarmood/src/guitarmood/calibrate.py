@@ -25,7 +25,7 @@ SR = gm.SR
 PLAY_SECONDS = 30.0   # playing (not silence) the calibration waits for
 MAX_SECONDS = 120.0   # and the most it will listen
 PROGRESS_EVERY = 0.1  # s between progress reports
-INSTRUCTIONS = ("Pick each open string 4 times, low B to high E, then play your usual riffs: "
+INSTRUCTIONS = ("Pick each open string 4 times, lowest to highest, in whatever tuning you are in, then play your usual riffs: "
                 "palm mutes, open chords, a few single notes up the neck. Normal picking.")
 
 

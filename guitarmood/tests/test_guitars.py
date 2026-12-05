@@ -267,6 +267,17 @@ def test_a_calibration_listens_measures_and_saves(saved, tmp_path, monkeypatch):
     assert cal.proc.poll() is not None, "no capture left running"
 
 
+def test_a_guitar_in_another_tuning_still_pairs_its_notes_for_the_level():
+    """Six strings in C standard (C2 F2 A#2 D#3 G3 C4) against the JP70's B standard: one exact note
+    in common, the rest a semitone or two away. The level still comes from paired notes."""
+    ref = gm.fingerprint(plucks([35, 40, 45, 50, 55, 59, 64] * 6, level=0.4, seed=3))
+    new = gm.fingerprint(plucks([36, 41, 46, 51, 55, 60] * 6, level=0.2))
+    r = gm.calibrate(new, ref)
+    assert r["level_notes"] >= 4 and r["quality"] == "good"
+    assert r["level_db"] == pytest.approx(-6.0, abs=1.0)
+    assert not any("no note was picked on both" in w for w in r["warnings"])
+
+
 def test_a_capture_that_fails_is_an_error(monkeypatch):
     monkeypatch.setenv("GUITARMOOD_CAPTURE_SOURCE", "true")  # exits with nothing
     events, done = [], threading.Event()
