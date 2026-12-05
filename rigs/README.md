@@ -50,9 +50,37 @@ models (`a2` in `models` output). IR blocks use `a-` models.
   "right": [ /* blocks, slot R1..n */ ],
   "params": { "spreadEnabled": 1.0 }, // optional global-param overrides
   "chorus": {"rate_hz": 0.6, "depth_ms": 4.0, "mix": 0.5, "note": "..."}, // optional: the DAW chorus
-  "instance": "clean"               // optional, song presets: play on the clean TONE3000, Clean Chorus on at load (D32)
+  "instance": "clean",              // optional, song presets: play on the clean TONE3000, Clean Chorus on at load (D32)
+  "record": { /* the record's real rig, structured: see "The record" below */ }
 }
 ```
+
+### The record (`record`)
+
+Every preset ends with `record`: the gear on the record (or, for a non-record preset, the rig it
+copies), structured so GuitarMood can draw it under the pedalboard. It is research, like `rig`,
+`notes` and `sources`, and the builder ignores it.
+
+```jsonc
+"record": {
+  "guitar": "Ibanez 'Picasso' (six-string)",  // what played the part, short; "" if unknown
+  "chain": [                                  // signal order, guitar excluded, never empty
+    {"kind": "amp", "name": "Mesa/Boogie Road King Series I", "detail": "Red channel", "sure": "documented"}
+  ],
+  "right": {"guitar": "...", "chain": [ ... ]}, // optional: a dual-rig preset's second player or rig
+  "note": "one short sentence of caveats, or \"\""
+}
+```
+
+- `kind`: `pedal`, `wah`, `preamp`, `amp`, `power`, `cab`, `rack`, `fx` or `studio` (console,
+  mics, plates and other mix-stage effects).
+- `sure`: `documented` (a cited source states it), `reported` (forum, fan or secondhand) or
+  `inferred` (the prose's own inference, or our stand-in). Never more certain than `rig`,
+  `notes` and `sources` say; gear nobody documented is one honest `undocumented` entry.
+- `name` is at most 32 characters and `detail` at most 28 (one UI chip each).
+- A new claim needs its URL in `sources`. `check` validates the block (`validate_record`),
+  `docs` prints it as "The record:" in RIGS.md, and `guitarmood/tests/test_record.py` requires
+  it on every preset.
 
 ### Slots are fixed (footswitch mappings are positional)
 

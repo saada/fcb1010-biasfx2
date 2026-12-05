@@ -66,5 +66,29 @@
     "alignEnabled": 1.0,
     "alignWobbleEnabled": 1.0,
     "alignWobble": 0.2
+  },
+  "record": {
+    "guitar": "Strat 'Felix' (Collen) / Les Paul (Clark)",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "Rockman headphone amp",
+        "detail": "Scholz-modified, chorus off",
+        "sure": "documented"
+      },
+      {
+        "kind": "fx",
+        "name": "Roland studio flanger",
+        "detail": "some power chords",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "recorded direct",
+        "detail": "no cab",
+        "sure": "inferred"
+      }
+    ],
+    "note": "Nigel Green also used a JHS Rock-Box."
   }
 }

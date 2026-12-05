@@ -68,5 +68,29 @@
       "mix": 0.25,
       "trim_seconds": 2.0
     }
-  ]
+  ],
+  "record": {
+    "guitar": "1977 Gibson Les Paul Pro Deluxe",
+    "chain": [
+      {
+        "kind": "wah",
+        "name": "wah",
+        "detail": "slightly open (hearsay)",
+        "sure": "reported"
+      },
+      {
+        "kind": "amp",
+        "name": "Fender Twin",
+        "detail": "Perry's recollection",
+        "sure": "reported"
+      },
+      {
+        "kind": "studio",
+        "name": "EMT plates, tape delay",
+        "detail": "Fantasy Studios",
+        "sure": "reported"
+      }
+    ],
+    "note": "The Escape amp, cab and pedals are undocumented; the Twin is Steve Perry's recollection."
+  }
 }

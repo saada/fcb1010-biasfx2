@@ -21,5 +21,14 @@
     {"role": "cab", "type": "ir", "tone_id": 1644, "model_id": 81294, "enabled": true, "label": "Roland JC-120 2x12, C414 cap edge close"},
     {"role": "echo", "type": "echo", "delay_ms": 350, "feedback": 0.2, "cutoff_hz": 5000.0, "mix": 0.2, "enabled": true, "label": "TC 2290-style delay 350 ms"},
     {"role": "ambience", "type": "ir", "tone_id": 88464, "model_id": 745818, "enabled": true, "label": "Lexicon 480L Large Hall (PCM70 stand-in)", "mix": 0.15, "trim_seconds": 2.0}
-  ]
+  ],
+  "record": {
+    "guitar": "Ibanez 'Picasso' (six-string)",
+    "chain": [
+      {"kind": "amp", "name": "Roland JC-120", "detail": "per forum posts", "sure": "reported"},
+      {"kind": "rack", "name": "TC 2290", "detail": "delay + modulation", "sure": "reported"},
+      {"kind": "rack", "name": "Lexicon PCM70", "detail": "reverb", "sure": "reported"}
+    ],
+    "note": "The studio rig was a Mesa Quad Preamp into a Simul-Class 2:90; the clean amp, rates and times aren't documented, and the rack is from the tour template."
+  }
 }

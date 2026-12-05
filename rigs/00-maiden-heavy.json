@@ -214,5 +214,76 @@
       "https://www.songsterr.com/a/wsa/iron-maiden-blood-brothers-tab-s304",
       "https://www.songsterr.com/a/wsa/iron-maiden-the-evil-that-men-do-tab-s10085"
     ]
+  },
+  "record": {
+    "guitar": "Fender Strat, Hot Rails (Murray)",
+    "chain": [
+      {
+        "kind": "rack",
+        "name": "Pete Cornish routing",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "preamp",
+        "name": "Marshall JMP-1",
+        "detail": "valve MIDI preamp",
+        "sure": "documented"
+      },
+      {
+        "kind": "rack",
+        "name": "Marshall JFX-1 / TC G-Force",
+        "detail": "rack effects",
+        "sure": "documented"
+      },
+      {
+        "kind": "power",
+        "name": "Marshall 9200",
+        "detail": "power amp",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Marshall 1960BV 4x12",
+        "detail": "Vintage 30",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "Beyer M201 + SM57",
+        "detail": "Neve > Drawmer > 1176",
+        "sure": "documented"
+      }
+    ],
+    "right": {
+      "guitar": "Strat / Les Paul / Jackson (Smith)",
+      "chain": [
+        {
+          "kind": "pedal",
+          "name": "Ibanez TS9",
+          "detail": "tech-switched",
+          "sure": "reported"
+        },
+        {
+          "kind": "amp",
+          "name": "Marshall JCM2000 DSL",
+          "detail": "Ultra Gain channel",
+          "sure": "reported"
+        },
+        {
+          "kind": "cab",
+          "name": "Marshall 1960A 4x12",
+          "detail": "G12T-75",
+          "sure": "reported"
+        },
+        {
+          "kind": "studio",
+          "name": "Beyer M201 + SM57",
+          "detail": "Neve > Drawmer > 1176",
+          "sure": "documented"
+        }
+      ]
+    },
+    "note": "Smith's Brave New World-era studio amp is undocumented (his side follows Equipboard and a 2006 rig diagram); Janick Gers, the third guitar, isn't shown."
   }
 }

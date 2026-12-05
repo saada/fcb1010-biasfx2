@@ -75,5 +75,41 @@
       "mix": 0.15,
       "trim_seconds": 2.0
     }
-  ]
+  ],
+  "record": {
+    "guitar": "1974 Les Paul Custom",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "MXR Distortion+",
+        "detail": "almost always on",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "MXR 10-band EQ",
+        "detail": "mid boost",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Marshall 1959 Super Lead",
+        "detail": "Variac ~90-92 V",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Two Marshall 4x12s",
+        "detail": "Altec 417-8H (Guitar World)",
+        "sure": "reported"
+      },
+      {
+        "kind": "studio",
+        "name": "AMS DMX 15-80S",
+        "detail": "detune at mixdown",
+        "sure": "documented"
+      }
+    ],
+    "note": "Guitar World's knob and EQ settings are by-ear estimates."
+  }
 }

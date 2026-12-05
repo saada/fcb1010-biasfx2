@@ -112,5 +112,52 @@
   "vibe": {
     "rate_hz": 1.5,
     "note": "Not on the record: the default slow throb"
+  },
+  "record": {
+    "guitar": "Gretsch Jet Firebird (Malcolm)",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "1971 Marshall Super Bass",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "U67s, slight delay",
+        "detail": "Compass Point's dead room",
+        "sure": "documented"
+      }
+    ],
+    "right": {
+      "guitar": "Gibson SG (Angus)",
+      "chain": [
+        {
+          "kind": "fx",
+          "name": "Schaffer-Vega wireless",
+          "detail": "solos only",
+          "sure": "documented"
+        },
+        {
+          "kind": "amp",
+          "name": "Marshall 1959 Super Lead",
+          "detail": "1970s; also a JTM50",
+          "sure": "documented"
+        },
+        {
+          "kind": "cab",
+          "name": "Marshall 4x12",
+          "detail": "Celestion G12-65",
+          "sure": "documented"
+        },
+        {
+          "kind": "studio",
+          "name": "U67s, slight delay",
+          "detail": "Compass Point's dead room",
+          "sure": "documented"
+        }
+      ]
+    },
+    "note": "Angus's SG year is contested (1971 Standard or 1970 Custom); the delay time is undocumented."
   }
 }

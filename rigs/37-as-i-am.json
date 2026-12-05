@@ -28,5 +28,14 @@
     {"role": "echo", "type": "echo", "delay_ms": 462, "feedback": 0.25, "cutoff_hz": 4500.0, "mix": 1.0, "wet_db": -14.0, "out_db": 2.0, "enabled": false, "label": "Solo delay 462 ms (quarter at 130 BPM) + 3 dB (SW9)"},
     {"role": "ambience", "type": "ir", "tone_id": 88464, "model_id": 745823, "enabled": true, "label": "Lexicon 480L Small Wood Room", "mix": 0.06, "trim_seconds": 1.0}
   ],
-  "params": {"chainPanLeft": 0.0, "chainPanRight": 1.0, "chainPanLinked": 1.0, "alignEnabled": 1.0, "alignWobbleEnabled": 1.0, "alignWobble": 0.25, "spreadEnabled": 0.0}
+  "params": {"chainPanLeft": 0.0, "chainPanRight": 1.0, "chainPanLinked": 1.0, "alignEnabled": 1.0, "alignWobbleEnabled": 1.0, "alignWobble": 0.25, "spreadEnabled": 0.0},
+  "record": {
+    "guitar": "six-string, C standard",
+    "chain": [
+      {"kind": "amp", "name": "Mesa/Boogie Road King Series I", "detail": "settings undocumented", "sure": "documented"},
+      {"kind": "cab", "name": "Mesa Rectifier 4x12", "detail": "Vintage 30s", "sure": "documented"},
+      {"kind": "fx", "name": "solo delay", "detail": "added in the mix", "sure": "reported"}
+    ],
+    "note": "No knob settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm."
+  }
 }

@@ -111,5 +111,35 @@
     "chainPanLeft": 0.2,
     "chainPanRight": 0.8,
     "chainPanLinked": 1.0
+  },
+  "record": {
+    "guitar": "Frankenstrat (or Ibanez Destroyer)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "MXR Phase 90",
+        "detail": "Ain't Talkin', slow speed",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Marshall 1959 Super Lead 100 W",
+        "detail": "1968, dimed, Variac ~90 V",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Two Marshall 4x12s",
+        "detail": "Greenback + JBL D120F",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "Sunset Sound echo chamber",
+        "detail": "panned opposite",
+        "sure": "documented"
+      }
+    ],
+    "note": ""
   }
 }

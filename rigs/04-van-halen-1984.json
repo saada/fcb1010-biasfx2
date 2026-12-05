@@ -67,5 +67,23 @@
   "params": {
     "spreadEnabled": 1.0,
     "spreadWobbleEnabled": 0.0
+  },
+  "record": {
+    "guitar": "Kramer 5150 (Panama)",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "Marshall Plexi",
+        "detail": "'still his only amp'",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "Eventide harmonizer",
+        "detail": "split to both sides",
+        "sure": "documented"
+      }
+    ],
+    "note": "The 1984 cab and Variac voltage aren't documented; the Flying V on Hot for Teacher rests on a weaker source."
   }
 }

@@ -101,5 +101,23 @@
     "spreadEnabled": 1.0,
     "spreadWobbleEnabled": 1.0,
     "spreadWobble": 0.1
+  },
+  "record": {
+    "guitar": "a guitar 'he liked' (live: Strat)",
+    "chain": [
+      {
+        "kind": "rack",
+        "name": "Korg SDD-3000",
+        "detail": "350 + 531 ms taps, +10 dB",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Vox AC30",
+        "detail": "channel uncertain",
+        "sure": "documented"
+      }
+    ],
+    "note": "The studio take was mono, three components; the two-amp stereo split is the live Rattle and Hum setup."
   }
 }

@@ -1418,9 +1418,68 @@ CHORUS_LIMITS = {"rate_hz": (0.01, 20.0), "depth_ms": (0.1, 20.0), "mix": (0.0, 
 VIBE_LIMITS = {"rate_hz": (0.01, 20.0), "depth": (0.0, 10.0), "mix": (0.0, 1.0)}
 
 
+# A preset's `record`: the record's real rig, structured for GuitarMood (rigs/README.md, "The
+# record"). Each chain entry is one chip: what it is, a short name and detail, and how sure we are.
+RECORD_KINDS = ("pedal", "wah", "preamp", "amp", "power", "cab", "rack", "fx", "studio")
+RECORD_SURE = ("documented", "reported", "inferred")  # a cited source / secondhand / our inference
+RECORD_NAME_MAX, RECORD_DETAIL_MAX = 32, 28
+
+
+def validate_record(record):
+    """Errors in a preset's `record` block (shape, kinds, certainty, chip lengths)."""
+    if not isinstance(record, dict):
+        return ["record must be an object"]
+    errs = [f"record: unknown key {k!r}" for k in sorted(set(record) - {"guitar", "chain", "right", "note"})]
+    if not isinstance(record.get("note"), str):
+        errs.append('record.note must be a string ("" for none)')
+    lanes = [("record", record)]
+    if "right" in record:
+        if not isinstance(record["right"], dict):
+            return errs + ["record.right must be an object"]
+        errs += [f"record.right: unknown key {k!r}" for k in sorted(set(record["right"]) - {"guitar", "chain"})]
+        lanes.append(("record.right", record["right"]))
+    for where, lane in lanes:
+        if not isinstance(lane.get("guitar"), str):
+            errs.append(f'{where}.guitar must be a string ("" if unknown)')
+        chain = lane.get("chain")
+        if not isinstance(chain, list) or not chain:
+            errs.append(f"{where}.chain must be a non-empty list")
+            continue
+        for i, item in enumerate(chain):
+            at = f"{where}.chain[{i}]"
+            if not isinstance(item, dict):
+                errs.append(f"{at} must be an object")
+                continue
+            if extra := sorted(set(item) - {"kind", "name", "detail", "sure"}):
+                errs.append(f"{at}: unknown keys {extra}")
+            if item.get("kind") not in RECORD_KINDS:
+                errs.append(f"{at}.kind {item.get('kind')!r}: one of {', '.join(RECORD_KINDS)}")
+            if item.get("sure") not in RECORD_SURE:
+                errs.append(f"{at}.sure {item.get('sure')!r}: one of {', '.join(RECORD_SURE)}")
+            for key, most, need in (("name", RECORD_NAME_MAX, True), ("detail", RECORD_DETAIL_MAX, False)):
+                value = item.get(key, "" if not need else None)
+                if not isinstance(value, str) or (need and not value.strip()):
+                    errs.append(f"{at}.{key} must be a {'non-empty ' if need else ''}string")
+                elif len(value) > most:
+                    errs.append(f"{at}.{key} is {len(value)} chars (max {most}): {value!r}")
+    return errs
+
+
+def record_line(record):
+    """A preset's `record` as one line of prose for RIGS.md: guitar -> chain, uncertain items marked."""
+    def lane(l):
+        items = [x["name"] + (f" ({x['detail']})" if x.get("detail") else "")
+                 + ("" if x["sure"] == "documented" else f" [{x['sure']}]") for x in l["chain"]]
+        return " → ".join(([l["guitar"]] if l.get("guitar") else []) + items)
+    line = lane(record) + (f"; right: {lane(record['right'])}" if record.get("right") else "")
+    return line + (f". {record['note']}" if record.get("note") else "")
+
+
 def validate(rig):
     """Structural checks so footswitch slots line up across presets."""
     errs = []
+    if "record" in rig:  # every rigs/ file has one (guitarmood/tests/test_record.py); generated presets don't
+        errs += validate_record(rig["record"])
     for side, slots in (("left", ROLE_SLOTS), ("right", RIGHT_ROLE_SLOTS)):
         for i, spec in enumerate(rig.get(side, []), 1):
             want = slots.get(spec.get("role"))
@@ -1933,6 +1992,8 @@ def cli_docs(args):
         out += ["", f"## {r['name']}", "", f"**PC {r['pc']}**{stereo} — {r.get('reference', '')}", ""]
         if r.get("rig"):
             out += [f"*Original rig:* {r['rig']}", ""]
+        if r.get("record"):
+            out += [f"*The record:* {record_line(r['record'])}", ""]
         if v := r.get("voicing"):
             where = " / ".join(f"{k} {n}" for k, n in v.items()) if isinstance(v, dict) else v
             out += [f"*Voicing for the JP70 (rigs/README.md):* {where}"

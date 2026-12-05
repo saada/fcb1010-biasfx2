@@ -86,5 +86,53 @@
     "measured_peak_dbfs": -10.1,
     "method": "live sweep, user playing one riff, 10 s per preset, output +12 dB",
     "pedals": "pedal levels set from a live toggle sweep: drive on/off step ~1.5 dB, boosts raised where they measured negative"
+  },
+  "record": {
+    "guitar": "Hohner MadCat (single coils)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Boss SD-1",
+        "detail": "low-gain boost",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "Boss DS-1",
+        "detail": "solo",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "Boss DM-2",
+        "detail": "delay",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "Boss CE-2",
+        "detail": "chorus",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Mesa/Boogie Mark IIB",
+        "detail": "crystal clean",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Bag End sealed cabs",
+        "detail": "JBL D120F",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "Sunset Sound EMT plate",
+        "detail": "at the mix",
+        "sure": "documented"
+      }
+    ],
+    "note": "Recorded live at First Avenue in August 1983; the DS-1's solo settings aren't documented."
   }
 }

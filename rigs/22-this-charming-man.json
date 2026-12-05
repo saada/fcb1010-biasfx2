@@ -76,5 +76,23 @@
     "alignEnabled": 1.0,
     "alignWobbleEnabled": 1.0,
     "alignWobble": 0.1
+  },
+  "record": {
+    "guitar": "John Porter's '54 Telecaster",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Boss CE-1",
+        "detail": "likely, unconfirmed",
+        "sure": "reported"
+      },
+      {
+        "kind": "amp",
+        "name": "Fender Twin Reverb",
+        "detail": "his main amp",
+        "sure": "documented"
+      }
+    ],
+    "note": "About 15 guitar tracks, with a Rickenbacker layer, three acoustics and a backwards guitar."
   }
 }

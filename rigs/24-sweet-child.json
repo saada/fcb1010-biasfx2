@@ -65,5 +65,35 @@
       "mix": 0.1,
       "trim_seconds": 2.0
     }
-  ]
+  ],
+  "record": {
+    "guitar": "Derrig '59 Les Paul replica",
+    "chain": [
+      {
+        "kind": "wah",
+        "name": "wah",
+        "detail": "Sweet Child solo",
+        "sure": "reported"
+      },
+      {
+        "kind": "amp",
+        "name": "Marshall 1959 Super Lead",
+        "detail": "S.I.R. #36, modded",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Marshall 1960 4x12",
+        "detail": "V30s (Guitar World guess)",
+        "sure": "reported"
+      },
+      {
+        "kind": "studio",
+        "name": "Roland SRV-2000",
+        "detail": "WTTJ intro, 318 ms",
+        "sure": "documented"
+      }
+    ],
+    "note": "No mics are documented, and no delay on Sweet Child."
+  }
 }
