@@ -92,6 +92,27 @@ Rectangle {
         }
     }
 
+    // the record's cover, like a sleeve in the tile's upper half
+    Rectangle {
+        id: sleeve
+        visible: !!tile.s.cover
+        readonly property real side: Math.min(tile.width - 28 * tile.u, tile.height * 0.5)
+        width: side; height: side
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 34 * tile.u }
+        color: "#000"
+        radius: 4 * tile.u
+        border.width: Math.max(1, (tile.on ? 2 : 1) * tile.u)
+        border.color: tile.on ? tile.hue : Qt.rgba(0, 0, 0, 0.6)
+        opacity: tile.on ? 1 : 0.82
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Image {
+            anchors { fill: parent; margins: parent.border.width }
+            source: tile.s.cover || ""
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true; smooth: true; mipmap: true
+            sourceSize.width: 512
+        }
+    }
     Column {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14 * tile.u; bottomMargin: 20 * tile.u }
         spacing: 4 * tile.u
@@ -99,7 +120,7 @@ Rectangle {
             width: parent.width
             text: tile.s.label || ""
             color: tile.on ? tile.c.bright_foreground : (tile.known ? tile.c.foreground : tile.c.dark_foreground)
-            height: tile.height * 0.34
+            height: tile.s.cover ? Math.max(tile.height - sleeve.side - 104 * tile.u, 24 * tile.u) : tile.height * 0.34
             verticalAlignment: Text.AlignBottom
             font { family: rig.font; pixelSize: (tile.isScene ? 38 : 34) * tile.u; bold: true }
             wrapMode: Text.WordWrap

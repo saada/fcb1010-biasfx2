@@ -1,0 +1,231 @@
+{
+ "_doc": "The record each preset is after, for its cover art (GuitarMood shows covers from ~/.config/guitarmood/covers/, fetched from the Cover Art Archive by `guitarmood covers`; the images never go in the repo). Keyed by preset name; a preset with no album (a capture, not a record) has no entry.",
+ "Maiden Heavy": {
+  "artist": "Iron Maiden",
+  "album": "Brave New World",
+  "year": 2000,
+  "type": "album"
+ },
+ "Maiden Harmony": {
+  "artist": "Iron Maiden",
+  "album": "Brave New World",
+  "year": 2000,
+  "type": "album"
+ },
+ "Maiden Clean": {
+  "artist": "Iron Maiden",
+  "album": "Piece of Mind",
+  "year": 1983,
+  "type": "album"
+ },
+ "Maiden Acoustic": {
+  "artist": "Iron Maiden",
+  "album": "The X Factor",
+  "year": 1995,
+  "type": "album"
+ },
+ "Van Halen I Brown": {
+  "artist": "Van Halen",
+  "album": "Van Halen",
+  "year": 1978,
+  "type": "album"
+ },
+ "Van Halen 1984": {
+  "artist": "Van Halen",
+  "album": "1984",
+  "year": 1984,
+  "type": "album"
+ },
+ "Def Leppard Pyromania": {
+  "artist": "Def Leppard",
+  "album": "Pyromania",
+  "year": 1983,
+  "type": "album"
+ },
+ "Def Leppard Hysteria": {
+  "artist": "Def Leppard",
+  "album": "Hysteria",
+  "year": 1987,
+  "type": "album"
+ },
+ "U2 Streets": {
+  "artist": "U2",
+  "album": "The Joshua Tree",
+  "year": 1987,
+  "type": "album"
+ },
+ "Comfortably Numb": {
+  "artist": "Pink Floyd",
+  "album": "The Wall",
+  "year": 1979,
+  "type": "album"
+ },
+ "Radiohead": {
+  "artist": "Radiohead",
+  "album": "The Bends",
+  "year": 1995,
+  "type": "album"
+ },
+ "Nirvana": {
+  "artist": "Nirvana",
+  "album": "Nevermind",
+  "year": 1991,
+  "type": "album"
+ },
+ "Djent": {
+  "artist": "Periphery",
+  "album": "Periphery",
+  "year": 2010,
+  "type": "album"
+ },
+ "Purple Rain": {
+  "artist": "Prince and The Revolution",
+  "album": "Purple Rain",
+  "year": 1984,
+  "type": "album"
+ },
+ "Is This Love": {
+  "artist": "Whitesnake",
+  "album": "Whitesnake",
+  "year": 1987,
+  "type": "album"
+ },
+ "Rule the World": {
+  "artist": "Tears for Fears",
+  "album": "Songs from the Big Chair",
+  "year": 1985,
+  "type": "album"
+ },
+ "Every Breath You Take": {
+  "artist": "The Police",
+  "album": "Synchronicity",
+  "year": 1983,
+  "type": "album"
+ },
+ "Hysteria Clean": {
+  "artist": "Def Leppard",
+  "album": "Hysteria",
+  "year": 1987,
+  "type": "album"
+ },
+ "This Charming Man": {
+  "artist": "The Smiths",
+  "album": "This Charming Man",
+  "year": 1983,
+  "type": "single"
+ },
+ "Who's Crying Now": {
+  "artist": "Journey",
+  "album": "Escape",
+  "year": 1981,
+  "type": "album"
+ },
+ "Sweet Child O' Mine": {
+  "artist": "Guns N' Roses",
+  "album": "Appetite for Destruction",
+  "year": 1987,
+  "type": "album"
+ },
+ "Crazy Train": {
+  "artist": "Ozzy Osbourne",
+  "album": "Blizzard of Ozz",
+  "year": 1980,
+  "type": "album"
+ },
+ "Master of Puppets": {
+  "artist": "Metallica",
+  "album": "Master of Puppets",
+  "year": 1986,
+  "type": "album"
+ },
+ "Eruption": {
+  "artist": "Van Halen",
+  "album": "Van Halen",
+  "year": 1978,
+  "type": "album"
+ },
+ "Pride and Joy": {
+  "artist": "Stevie Ray Vaughan and Double Trouble",
+  "album": "Texas Flood",
+  "year": 1983,
+  "type": "album"
+ },
+ "Voodoo Child": {
+  "artist": "The Jimi Hendrix Experience",
+  "album": "Electric Ladyland",
+  "year": 1968,
+  "type": "album"
+ },
+ "Bohemian Rhapsody": {
+  "artist": "Queen",
+  "album": "A Night at the Opera",
+  "year": 1975,
+  "type": "album"
+ },
+ "Whole Lotta Love": {
+  "artist": "Led Zeppelin",
+  "album": "Led Zeppelin II",
+  "year": 1969,
+  "type": "album"
+ },
+ "Back in Black": {
+  "artist": "AC/DC",
+  "album": "Back in Black",
+  "year": 1980,
+  "type": "album"
+ },
+ "I&W Clean": {
+  "artist": "Dream Theater",
+  "album": "Images and Words",
+  "year": 1992,
+  "type": "album"
+ },
+ "I&W Rhythm": {
+  "artist": "Dream Theater",
+  "album": "Images and Words",
+  "year": 1992,
+  "type": "album"
+ },
+ "I&W Lead": {
+  "artist": "Dream Theater",
+  "album": "Images and Words",
+  "year": 1992,
+  "type": "album"
+ },
+ "Images and Words": {
+  "artist": "Dream Theater",
+  "album": "Images and Words",
+  "year": 1992,
+  "type": "album"
+ },
+ "ToT Clean": {
+  "artist": "Dream Theater",
+  "album": "Train of Thought",
+  "year": 2003,
+  "type": "album"
+ },
+ "As I Am": {
+  "artist": "Dream Theater",
+  "album": "Train of Thought",
+  "year": 2003,
+  "type": "album"
+ },
+ "ToT Rhythm": {
+  "artist": "Dream Theater",
+  "album": "Train of Thought",
+  "year": 2003,
+  "type": "album"
+ },
+ "ToT Lead": {
+  "artist": "Dream Theater",
+  "album": "Train of Thought",
+  "year": 2003,
+  "type": "album"
+ },
+ "Train of Thought": {
+  "artist": "Dream Theater",
+  "album": "Train of Thought",
+  "year": 2003,
+  "type": "album"
+ }
+}

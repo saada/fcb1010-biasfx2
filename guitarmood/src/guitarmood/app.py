@@ -3,6 +3,7 @@
   uv run guitarmood                 start (or join) the rig and show the board
   uv run guitarmood install         add GuitarMood to the Omarchy launcher (+ Hyprland rules)
   uv run guitarmood uninstall       take it out again
+  uv run guitarmood covers          fetch the presets' album covers (Cover Art Archive; kept locally)
 
 Environment, for testing without the rig:
   GUITARMOOD_NO_RIG=1               display only: never start or stop Qtractor
@@ -25,7 +26,7 @@ from PySide6.QtGui import QFont, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow  # noqa: F401 - root objects come back as QQuickWindow
 
-from . import calibrate, retune, theme, tuner
+from . import calibrate, covers, retune, theme, tuner
 from .board import Board
 from .engine import Engine
 from .state import RigState
@@ -398,6 +399,11 @@ def run():
 
         QTimer.singleShot(int(os.environ.get("GUITARMOOD_SNAPSHOT_MS", "1500")), grab)
     bridge.engine.start()
+    if not os.environ.get("GUITARMOOD_NO_COVERS") and covers.missing():  # fetch any missing album art, quietly
+        def fetch():
+            covers.fetch_missing(log=lambda *_: None)
+            bridge._dirty = True
+        threading.Thread(target=fetch, daemon=True, name="covers").start()
     code = app.exec()
     if bridge.calibration:  # never leave a pw-record behind (a snapshot exits without shutdown())
         bridge.calibration.cancel()
@@ -409,6 +415,8 @@ def run():
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "covers":  # fetch the presets' album covers into ~/.config/guitarmood/covers
+        return covers.main()
     if cmd in ("install", "uninstall"):
         from . import install
         return getattr(install, cmd)()

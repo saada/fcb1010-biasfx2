@@ -177,6 +177,12 @@ it again only focuses the window, so there is never a second rig.
     stomps that switch, exactly as the FCB would. A press from either flashes it. So the board
     shows SW1–SW5 (the scenes or songs) and UP/DOWN as tiles. The tuner is a pedal too, the first
     after the guitar (SW10, LED meter), and **▶ PLAY** on the tuner screen goes back.
+  - **Album covers** are on each song or scene tile (like a record sleeve), on the "now playing"
+    card and in the setlist. `rigs/albums/index.json` maps each preset to its record (artist,
+    album, year); captures that aren't records have none. The images come from the Cover Art
+    Archive (MusicBrainz) and are kept in `~/.config/guitarmood/covers/`, never in the repo.
+    GuitarMood fetches any missing ones in the background at launch, or run
+    `uv run --project guitarmood guitarmood covers`.
   - **The guitar lies on the board**, on its card, in the guitar list and in the top-bar chip. It
     shows its photo, `~/.config/guitarmood/guitars/<id>.png` (or .jpg/.webp, or the profile's
     `image`): a front shot with the background cut out (product shots on white work, for example
