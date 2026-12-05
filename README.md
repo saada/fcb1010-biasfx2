@@ -177,6 +177,12 @@ it again only focuses the window, so there is never a second rig.
     stomps that switch, exactly as the FCB would. A press from either flashes it. So the board
     shows SW1–SW5 (the scenes or songs) and UP/DOWN as tiles. The tuner is a pedal too, the first
     after the guitar (SW10, LED meter), and **▶ PLAY** on the tuner screen goes back.
+  - **Bank names:** each bank has a display name and a tagline (`guitarmood/src/guitarmood/bank_names.json`,
+    keyed by its rig.py title): Guitar Heroes, Arena Rock, Chorus & Jangle, Alt & Beyond, Modern
+    Metal, Legends, Iron Maiden, Dream Theater. They lead the header and the setlist.
+  - **Search (/ or Ctrl+K, or SEARCH in the top bar):** finds any scene or song across the banks by
+    song, artist, album, year, bank or preset (every word must match). ↑↓ choose, **Enter** loads
+    that bank and presses that switch, exactly as the pedal would. Esc closes.
   - **Album covers** are on each song or scene tile (like a record sleeve), on the "now playing"
     card and in the setlist. `rigs/albums/index.json` maps each preset to its record (artist,
     album, year); captures that aren't records have none. The images come from the Cover Art

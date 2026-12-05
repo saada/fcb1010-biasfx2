@@ -260,3 +260,16 @@ def test_pcs_run_without_gaps():
     """TONE3000 loads presets by position, so rigs/ files plus the generated harmony presets must
     run 0..N with no gap (tone3000.py build refuses one; D32 shipped 34-38 with 33 empty)."""
     assert [r["pc"] for r in t3k.load_rigs()] == list(range(len(t3k.load_rigs())))
+
+
+def test_banks_have_display_names_and_search_finds_presets_across_banks():
+    from guitarmood.board import Board
+    board = Board()
+    names = {b.title: b.name for b in board.banks.values()}
+    assert names.get("80s Leads") == "Guitar Heroes" and names.get("Maiden") == "Iron Maiden"
+    assert all(b.tagline for b in board.banks.values())
+    idx = board.index()
+    hit = [e for e in idx if all(w in e["text"] for w in ("ozzy", "1980"))]
+    assert [e["label"] for e in hit] == ["Crazy Train"] and hit[0]["bankName"] == "Guitar Heroes"
+    assert {e["kind"] for e in idx} == {"song", "scene"}
+    assert all(1 <= e["sw"] <= 5 for e in idx)

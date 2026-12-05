@@ -48,7 +48,7 @@ Rectangle {
         }
         Text {
             width: parent.width
-            text: step.target ? step.target.title : ""
+            text: step.target ? (step.target.name || step.target.title) : ""
             color: step.c.foreground
             font { family: rig.font; pixelSize: 19 * step.u; bold: true }
             wrapMode: Text.WordWrap
