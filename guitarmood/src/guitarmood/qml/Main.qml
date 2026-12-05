@@ -137,7 +137,9 @@ Window {
                             Layout.fillWidth: true
                             text: win.st.title
                             color: win.c.bright_foreground
-                            font { family: rig.font; pixelSize: 34 * win.u; bold: true }
+                            font { family: rig.font; pixelSize: 30 * win.u; bold: true }
+                            fontSizeMode: Text.HorizontalFit  // a long bank name shrinks before it elides
+                            minimumPixelSize: 16
                             elide: Text.ElideRight
                         }
                         Text {
@@ -146,6 +148,41 @@ Window {
                             color: win.c.dark_foreground
                             font { family: rig.font; pixelSize: 16 * win.u }
                             elide: Text.ElideRight
+                        }
+                    }
+                    Rectangle {  // SW10: the tuner (mutes the rig)
+                        id: tunerBtn
+                        readonly property var t: win.sw.find(s => s.key === "tuner")
+                        visible: !!t
+                        Layout.preferredWidth: tunerRow.implicitWidth + 24 * win.u
+                        Layout.preferredHeight: tunerRow.implicitHeight + 14 * win.u
+                        radius: 8 * win.u
+                        color: win.st.tuning ? Qt.rgba(win.yellow.r, win.yellow.g, win.yellow.b, 0.25)
+                               : tunerHit.containsMouse ? win.c.lighter_background : "transparent"
+                        border.width: Math.max(1, win.u)
+                        border.color: win.st.tuning ? win.yellow : win.c.selection
+                        Row {
+                            id: tunerRow
+                            anchors.centerIn: parent
+                            spacing: 7 * win.u
+                            Text {
+                                text: "♩ TUNER"
+                                color: win.st.tuning ? win.yellow : win.c.foreground
+                                font { family: rig.font; pixelSize: 14 * win.u; bold: true; letterSpacing: 1.5 * win.u }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "SW" + (tunerBtn.t ? tunerBtn.t.sw : 10)
+                                color: win.c.dark_foreground
+                                font { family: rig.font; pixelSize: 11 * win.u }
+                            }
+                        }
+                        MouseArea {
+                            id: tunerHit
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: rig.toggleTuner()
                         }
                     }
                     GuitarChip {
@@ -280,6 +317,7 @@ Window {
                             Layout.fillWidth: true
                             Layout.topMargin: 6 * win.u
                             chain: win.st.chain; c: win.c; u: win.u; fontFamily: rig.font
+                            pulse: win.st.presses; lastSw: win.st.lastSw; tuning: win.st.tuning
                         }
                         // the record's own rig, which the pedalboard above stands in for
                         Flow {
@@ -341,43 +379,36 @@ Window {
                         anchors.fill: parent
                         spacing: 14 * win.u
 
-                        GridLayout {
+                        // SW1-5: the scenes or songs. The effect switches (SW6-9) are the gear on
+                        // the pedalboard above, and the tuner (SW10) is in the top bar.
+                        RowLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            columns: 6
-                            rowSpacing: 14 * win.u
-                            columnSpacing: 14 * win.u
-                            Repeater {
-                                model: win.sw.slice(5, 10)
-                                SwitchTile {
-                                    Layout.fillWidth: true; Layout.fillHeight: true
-                                    Layout.preferredWidth: 100; Layout.preferredHeight: 100
-                                    s: modelData; u: win.u; hue: win.hueFor(modelData); pulse: win.st.presses
-                                    opacity: win.st.tuning && modelData.key !== "tuner" ? 0.35 : 1
-                                    onClicked: rig.pressSwitch(modelData.sw)
-                                }
-                            }
-                            BankStep {
-                                Layout.fillWidth: true; Layout.fillHeight: true
-                                Layout.preferredWidth: 100; Layout.preferredHeight: 100
-                                up: true; target: win.st.up; u: win.u
-                                onClicked: if (target) rig.loadBank(target.number)
-                            }
+                            spacing: 14 * win.u
                             Repeater {
                                 model: win.sw.slice(0, 5)
                                 SwitchTile {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Layout.preferredWidth: 100; Layout.preferredHeight: 100
                                     s: modelData; u: win.u; hue: win.hueFor(modelData); pulse: win.st.presses
-                                    opacity: win.st.tuning && modelData.key !== "tuner" ? 0.35 : 1
+                                    opacity: win.st.tuning ? 0.35 : 1
                                     onClicked: rig.pressSwitch(modelData.sw)
                                 }
                             }
-                            BankStep {
-                                Layout.fillWidth: true; Layout.fillHeight: true
-                                Layout.preferredWidth: 100; Layout.preferredHeight: 100
-                                up: false; target: win.st.down; u: win.u
-                                onClicked: if (target) rig.loadBank(target.number)
+                            ColumnLayout {
+                                Layout.fillHeight: true
+                                Layout.preferredWidth: 130 * win.u
+                                spacing: 14 * win.u
+                                BankStep {
+                                    Layout.fillWidth: true; Layout.fillHeight: true
+                                    up: true; target: win.st.up; u: win.u
+                                    onClicked: if (target) rig.loadBank(target.number)
+                                }
+                                BankStep {
+                                    Layout.fillWidth: true; Layout.fillHeight: true
+                                    up: false; target: win.st.down; u: win.u
+                                    onClicked: if (target) rig.loadBank(target.number)
+                                }
                             }
                         }
                         Pedal {
@@ -419,7 +450,7 @@ Window {
                         elide: Text.ElideRight
                     }
                     Text {
-                        text: "1–0 switches · ↑↓ bank · [ ] tuning · T tuner · G guitars · close to stop the rig"
+                        text: "click a pedal or press 1–0 · ↑↓ bank · [ ] tuning · T tuner · G guitars · close to stop the rig"
                         color: win.c.dark_foreground
                         font { family: rig.font; pixelSize: 14 * win.u }
                     }
