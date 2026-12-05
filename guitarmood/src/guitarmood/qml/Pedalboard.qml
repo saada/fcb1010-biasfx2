@@ -107,7 +107,7 @@ Item {
               MouseArea {
                   id: stompHit
                   x: slotBox.cableW; width: parent.width - slotBox.cableW; height: parent.height
-                  enabled: modelData.sw > 0 && !board.tuning
+                  enabled: modelData.sw > 0 && (!board.tuning || modelData.role === "tuner")
                   hoverEnabled: true
                   cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                   onClicked: rig.pressSwitch(modelData.sw)
@@ -151,30 +151,37 @@ Item {
                 readonly property real dim: on || unknown ? 1 : 0.45
                 Cable { visible: index > 0 }
 
-                // the guitar: a jack card
+                // the guitar: drawn (or its photo), with its name and match
                 Rectangle {
                     visible: slot.g.type === "jack"
-                    width: visible ? 104 * board.u : 0; height: board.h
+                    width: visible ? 150 * board.u : 0; height: board.h
                     radius: 12 * board.u
                     color: board.c.lighter_background
                     border.width: Math.max(1, 1.5 * board.u)
                     border.color: board.c.yellow
+                    GuitarArt {
+                        id: guitarArt
+                        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 6 * board.u }
+                        width: 52 * board.u
+                        look: slot.g.look || ({})
+                        image: slot.g.image || ""
+                    }
                     Column {
-                        anchors { fill: parent; margins: 10 * board.u }
-                        spacing: 4 * board.u
+                        anchors { left: guitarArt.right; right: parent.right; top: parent.top; margins: 8 * board.u; leftMargin: 4 * board.u }
+                        spacing: 3 * board.u
                         Text { text: "GUITAR"; color: board.c.yellow; font { family: board.fontFamily; pixelSize: 10 * board.u; bold: true; letterSpacing: 2 * board.u } }
                         Text {
                             width: parent.width
                             text: slot.g.model || ""
                             color: board.c.bright_foreground
                             wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight
-                            font { family: board.fontFamily; pixelSize: 14 * board.u; bold: true }
+                            font { family: board.fontFamily; pixelSize: 13 * board.u; bold: true }
                         }
                         Text {
                             width: parent.width
                             text: slot.g.sub || ""
                             color: board.c.dark_foreground
-                            wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                            wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight
                             font { family: board.fontFamily; pixelSize: 10 * board.u }
                         }
                     }
@@ -209,6 +216,28 @@ Item {
                     Led {
                         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 52 * board.u }
                         lit: slot.on; unknown: slot.unknown
+                    }
+                    Rectangle {  // a tuner's LED meter (flat · in tune · sharp)
+                        visible: !!slot.g.meter
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 12 * board.u }
+                        width: parent.width - 16 * board.u; height: 30 * board.u
+                        radius: 4 * board.u
+                        color: "#0c0c0e"
+                        border.width: Math.max(1, board.u); border.color: "#444"
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 2.5 * board.u
+                            Repeater {
+                                model: 9
+                                Rectangle {
+                                    width: 4.5 * board.u; height: (index === 4 ? 16 : 11) * board.u
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    radius: 1.5 * board.u
+                                    color: index === 4 ? "#36d66b" : index < 4 ? "#e0453a" : "#e0453a"
+                                    opacity: slot.on ? (index === 4 ? 1 : 0.55) : 0.18
+                                }
+                            }
+                        }
                     }
                     Column {
                         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 64 * board.u }

@@ -255,6 +255,12 @@ class RigState:
 
         add({"role": "guitar", "name": "Guitar", "label": g.get("name", "").replace("Strandberg ", "").replace("Sterling ", ""),
              "detail": "reference" if g["id"] == qr.guitars.REFERENCE else qr.guitars.summary(g), "on": True, "daw": True})
+        out[-1]["gear"]["look"] = g.get("look") or {}
+        img = qr.guitars.image_for(g)
+        out[-1]["gear"]["image"] = img.as_uri() if img else ""
+        if "tuner" in toggles:  # first on the board, like a real one: SW10 mutes the rig and tunes
+            add({"role": "tuner", "name": "Tuner", "label": "mutes the rig", "detail": "", "on": self.tuning, "daw": True},
+                sw=sw_of["tuner"])
         if "wah" in toggles and self.whammy_mode:  # SW6 + EXP A are the whammy with this guitar (D39)
             add({"role": "whammy", "name": "Whammy", "label": "EXP A", "detail": self.whammy_readout(),
                  "on": self.whammy["armed"], "daw": True}, sw=sw_of["wah"])

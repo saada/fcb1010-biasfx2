@@ -150,41 +150,6 @@ Window {
                             elide: Text.ElideRight
                         }
                     }
-                    Rectangle {  // SW10: the tuner (mutes the rig)
-                        id: tunerBtn
-                        readonly property var t: win.sw.find(s => s.key === "tuner")
-                        visible: !!t
-                        Layout.preferredWidth: tunerRow.implicitWidth + 24 * win.u
-                        Layout.preferredHeight: tunerRow.implicitHeight + 14 * win.u
-                        radius: 8 * win.u
-                        color: win.st.tuning ? Qt.rgba(win.yellow.r, win.yellow.g, win.yellow.b, 0.25)
-                               : tunerHit.containsMouse ? win.c.lighter_background : "transparent"
-                        border.width: Math.max(1, win.u)
-                        border.color: win.st.tuning ? win.yellow : win.c.selection
-                        Row {
-                            id: tunerRow
-                            anchors.centerIn: parent
-                            spacing: 7 * win.u
-                            Text {
-                                text: "♩ TUNER"
-                                color: win.st.tuning ? win.yellow : win.c.foreground
-                                font { family: rig.font; pixelSize: 14 * win.u; bold: true; letterSpacing: 1.5 * win.u }
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "SW" + (tunerBtn.t ? tunerBtn.t.sw : 10)
-                                color: win.c.dark_foreground
-                                font { family: rig.font; pixelSize: 11 * win.u }
-                            }
-                        }
-                        MouseArea {
-                            id: tunerHit
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: rig.toggleTuner()
-                        }
-                    }
                     GuitarChip {
                         guitars: rig.guitars; c: win.c; u: win.u; fontFamily: rig.font
                         onClicked: win.guitarsOpen = true

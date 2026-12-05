@@ -62,6 +62,21 @@ Rectangle {
                 elide: Text.ElideRight
                 font { family: view.fontFamily; pixelSize: 15 * view.u }
             }
+            Rectangle {  // back to playing (the same as SW10)
+                width: doneText.implicitWidth + 24 * view.u; height: 34 * view.u
+                radius: 8 * view.u
+                color: doneHit.containsMouse ? Qt.rgba(view.c.green.r, view.c.green.g, view.c.green.b, 0.3) : "transparent"
+                border.width: Math.max(1, view.u)
+                border.color: view.c.green
+                Text {
+                    id: doneText
+                    anchors.centerIn: parent
+                    text: "▶ PLAY"
+                    color: view.c.green
+                    font { family: view.fontFamily; pixelSize: 15 * view.u; bold: true; letterSpacing: 2 * view.u }
+                }
+                MouseArea { id: doneHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: rig.toggleTuner() }
+            }
             // A4 reference: − 440 Hz +
             Row {
                 spacing: 6 * view.u

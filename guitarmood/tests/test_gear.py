@@ -78,3 +78,17 @@ def test_every_gear_a_switch_toggles_carries_that_switch():
     assert by_role["boost"] == sw_of["boost"] and by_role["echo"] == sw_of["delay"]
     assert by_role["amp"] == 0 and by_role["guitar"] == 0  # not switchable
     assert st.snapshot()["lastSw"] == st.last_sw
+
+
+def test_the_tuner_is_the_first_pedal_and_the_guitar_carries_its_look(tmp_path, monkeypatch):
+    monkeypatch.setenv("GUITARMOOD_GUITARS", str(tmp_path))
+    from guitarmood.board import qr
+    board = Board()
+    st = RigState(board)
+    st.guitar = qr.guitars.get("boden-n27-voice2")
+    chain = st.chain()
+    assert [c["role"] for c in chain[:2]] == ["guitar", "tuner"]
+    assert chain[1]["sw"] == 10 and chain[1]["gear"]["meter"]
+    assert chain[0]["gear"]["look"]["shape"] == "headless" and chain[0]["gear"]["image"] == ""
+    (tmp_path / "boden-n27-voice2.jpg").write_bytes(b"\xff\xd8")  # a photo dropped next to the profile
+    assert st.chain()[0]["gear"]["image"].endswith("boden-n27-voice2.jpg")

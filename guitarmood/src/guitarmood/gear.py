@@ -151,6 +151,9 @@ def describe(block, rig=None, daw_settings=None):
     rig = rig or {}
     if role == "guitar":
         return {"type": "jack", "brand": "", "model": label, "sub": block.get("detail", ""), "knobs": []}
+    if role == "tuner":  # a chromatic tuner pedal: its LED meter, no knobs
+        return {"type": "stomp", "brand": "mutes the rig", "model": "TUNER", "sub": "", "body": "#2a2b30",
+                "ink": "#e6e6e6", "knobs": [], "meter": True}
     if role in ("amp", "stereo"):
         text = raw.get("label") or label
         for pat, brand, tolex, panel, ink in AMPS:

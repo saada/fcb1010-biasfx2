@@ -12,5 +12,26 @@
     "https://sterlingbymusicman.com/products/john-petrucci-jp70-stealth-black-guitar",
     "https://sterlingbymusicman.com/cdn/shop/files/JP70-cfd-0326.pdf"
   ],
-  "match": {"gain_db": 0.0, "eq_db": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+  "match": {
+    "gain_db": 0.0,
+    "eq_db": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "look": {
+    "shape": "superstrat",
+    "headstock": "4+3",
+    "colors": [
+      "#3a3a40",
+      "#1d1d21",
+      "#0e0e10"
+    ],
+    "hardware": "#2a2a2e",
+    "finish": "Stealth Black"
+  }
 }

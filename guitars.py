@@ -93,6 +93,20 @@ def load_all():
     return sorted(out.values(), key=lambda g: (g["id"] != REFERENCE, g.get("name", "").lower()))
 
 
+IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def image_for(guitar):
+    """A photo of this guitar, if there is one: its `image` (a path, relative to the saved
+    folder), or <saved folder>/<id>.png/.jpg/.jpeg/.webp. None = draw it (GuitarArt.qml)."""
+    folder = user_dir()
+    if img := guitar.get("image"):
+        path = Path(img).expanduser()
+        path = path if path.is_absolute() else folder / path
+        return path if path.is_file() else None
+    return next((folder / f"{guitar['id']}{ext}" for ext in IMAGE_TYPES if (folder / f"{guitar['id']}{ext}").is_file()), None)
+
+
 def get(gid):
     return next((g for g in load_all() if g["id"] == gid), None)
 
