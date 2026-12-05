@@ -12,8 +12,8 @@ Workflow, from words to sound:
 3. `sim`: render the affected presets offline (`affected()` + `build_presets()`) before `build` puts them on the rig.
 
 `tone3000.py build` turns every `NN-slug.json` here into a TONE3000 preset and
-loads them into PC order (`pc` 0–39; bank 2 = Maiden scene presets, banks 0, 1 and 3–8 = song
-switches: Images and Words PC 33–35, Train of Thought PC 36–39, 80s PC 3–7, 80s Clean PC 18–22, Variety PC 8–12, Modern PC 13–17, 80s Leads PC 23–27, Legends PC 28–32; `rig.py` SONGS
+loads them into PC order (`pc` 0–36; bank 1 = Maiden scene presets, banks 0 and 2–7 = song
+switches: Dream Theater PC 33–36 (one preset per album and its clean, D41), 80s PC 3–7, 80s Clean PC 18–22, Variety PC 8–12, Modern PC 13–17, 80s Leads PC 23–27, Legends PC 28–32; `rig.py` SONGS
 maps PCs to switches, so a new bank takes the next free PCs). `rigs/archive/` keeps retired presets (the seven Maiden era banks and the song
 presets no longer on the board) for their research; the builder only reads `rigs/*.json`. Captures and
 IRs come from the public [TONE3000](https://www.tone3000.com) catalog by id.
@@ -123,6 +123,23 @@ deepest notches, the Uni-Vibe's Chorus mode; higher leans to its Vibrato mode) a
 missing keys take `VIBE_DEFAULT` (1.5 Hz, 1.0, 1.0). `qtractor_rig.vibe_ccs(pc)` turns them
 into CC 93/94/95 after the PC. Only presets with a `vibe` block send them, so every preset in a
 bank whose SW7 is VIBE needs one (else the last song's rate stays). Not in tone.csv or the simulator.
+
+### Dream Theater: one preset per album, the lead as a pedal (experiments D41)
+
+The two album presets (`34-images-and-words`, `36-train-of-thought`) load as the rhythm and use
+the slots so that the lead is two stomps on any rhythm, without a Program Change:
+
+| slot | block | at load | switch |
+|---|---|---|---|
+| 1 `boost` | the album's lead pedal, with a pre-model mid push in its `eq` (-2 / 0 / +3 / +2 / 0 / -2) | off | SW8 LEAD (CC 26) |
+| 2 `drive` | ToT: the TS9 tight push | on | — |
+| 5 `echo` / R3 | the lift: an `echo` with `wet_db` -90 (only its dry impulse) at mix 1 and `out_db` | off | SW8 LEAD (CC 26) |
+| 6 `echo2` / R4 | the solo delay | off | SW9 DELAY (CC 30) |
+| 7+ `ambience` | the room | on | — |
+
+The lift needs `out_db` +21.9 for +3 dB: TONE3000 plays a single-impulse IR about 18 dB down
+(JUCE's fixed IR normalisation), so the gain is measured, not assumed (rigsim with a sheet that
+sets `boost_on` and `echo_on`). GuitarMood draws the lift as its own small pedal with the SW8 badge.
 
 ### Block types
 
@@ -366,7 +383,7 @@ for chorus-like movement and note the gap in `notes`; for a real chorus, give th
 `chorus` block (the DAW chorus above). Since v0.0.11 it can pitch-shift the whole
 input (see Useful `params`), but with no dry blend and no scale awareness.
 
-## Scene bank (Iron Maiden, FCB bank 2)
+## Scene bank (Iron Maiden, FCB bank 1)
 
 The Maiden bank has three presets: heavy on the Brave New World / Dance of Death chain,
 clean on Strat-voiced Fender Twins with the DAW's Clean Chorus for the Revelations and Infinite

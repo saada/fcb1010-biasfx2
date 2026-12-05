@@ -51,15 +51,21 @@ def test_echo_and_room_knobs_follow_the_preset():
 def test_the_chain_draws_every_block_and_both_sides():
     board = Board()
     st = RigState(board)
-    pc = next(pc for pc, r in board.rigs.items() if r["name"] == "ToT Rhythm")
+    pc = next(pc for pc, r in board.rigs.items() if r["name"] == "Train of Thought")
     for ev in [("pc", 0, pc), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]:
         st.feed(ev)
     chain = st.chain()
     kinds = [(c["name"], c["gear"]["type"]) for c in chain]
     assert kinds[0] == ("Guitar", "jack")
     assert ("Amp", "amp") in kinds and ("R Amp", "amp") in kinds and ("R Cab", "cab") in kinds
-    boost = next(c for c in chain if c["role"] == "boost")
-    assert boost["on"] is True and boost["gear"]["model"] == "TS9"  # always on in ToT Rhythm
+    drive = next(c for c in chain if c["role"] == "drive")
+    assert drive["on"] is True and drive["gear"]["model"] == "TS9"  # the tight push, always on
+    lead = next(c for c in chain if c["role"] == "boost")
+    assert lead["on"] is False and lead["sw"] == 8 and lead["gear"]["model"].startswith("TS808")  # the LEAD pedal
+    lift = next(c for c in chain if c["role"] == "echo" and not c.get("side"))
+    assert lift["sw"] == 8 and lift["gear"]["model"] == "Lift" and lift["gear"]["sub"] == "+3.0 dB"  # stomps with it
+    delay = next(c for c in chain if c["role"] == "echo2" and not c.get("side"))
+    assert delay["sw"] == 9 and delay["gear"]["model"] == "Delay"
     snap = st.snapshot()
     assert snap["chain"] == chain and "record" in snap
 

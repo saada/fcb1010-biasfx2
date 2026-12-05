@@ -254,7 +254,8 @@ class RigState:
     # ---------------------------------------------------------------- the signal path
     # TONE3000 blocks (left chain index) each toggle switches; "lead" = boost + echo together.
     BLOCK_TOGGLES = {0: ("boost", "lead"), 1: ("drive",), 4: ("delay", "lead"), 5: ("delay2",)}
-    ROLE_NAMES = {"boost": "Boost", "drive": "Drive", "amp": "Amp", "cab": "Cab", "echo": "Delay", "ambience": "Room"}
+    ROLE_NAMES = {"boost": "Boost", "drive": "Drive", "amp": "Amp", "cab": "Cab", "echo": "Delay", "echo2": "Delay",
+                  "ambience": "Room"}
 
     def chain(self):
         """What the guitar goes through right now, in order: the guitar match, the DAW stages

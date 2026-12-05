@@ -1,0 +1,182 @@
+{
+  "pc": 34,
+  "name": "Images and Words",
+  "reference": "Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): the Pull Me Under / Take the Time rhythms and the Under a Glass Moon solos; one preset, LEAD and DELAY as pedals",
+  "rig": "Six-string in standard E (Pull Me Under per Line 6's tour template), Petrucci's first Ibanez 'Picasso'. A Mesa Quad Preamp in the studio and two TriAxis live into a Simul-Class 2:90 (Thomann); a 4x12 with Vintage 30s and a DBX 166 compressor in Line 6's tour template. Forum posts also name a Mark IIC+ or Mark IV. EQ settings, cab and mics on the record aren't documented. Leads: Same rig as the rhythm (Mesa Quad / TriAxis into a 2:90, Thomann, which calls the tone 'warm, fluid... drenched in delay'), with a TC 2290 ducked delay and a Lexicon PCM70 (Line 6's tour template). Times aren't documented. Petrucci's later rule for solos: more gain and more mids than rhythm, never scooped, highs trimmed (MusicRadar)",
+  "sources": [
+    "https://www.thomannmusic.com/blog/?p=10096799",
+    "https://line6.com/tone-templates-diagrams/john-petrucci--images-and-words-tour-rig.html",
+    "https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/",
+    "https://boogieforum.com/threads/dream-theater-petrucci-amp-on-images-words-cd.9604/",
+    "https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762"
+  ],
+  "notes": "One preset for the album (experiments D41; it replaces I&W Rhythm and I&W Lead, now in rigs/archive). Rhythm at load, as I&W Rhythm: double-tracked hard left/right, left a Mesa TriAxis Lead 2 Yellow full rig (5-band GEQ, Marshall 1982B 4x12), right a Mark IIC+ 'Tight Rhythm' into a Mesa 4x12 V30 SM57 with a gentle V, align wobble between the sides, a small room. LEAD (SW8, CC 26) = the Ibanez TS9 push (D0 T6 L10) with the same pre-amp mid push as Train of Thought (-2 dB 100 Hz, +3 dB 650 Hz, +2 dB 1.6 kHz, -2 dB 8 kHz) plus a post-amp level lift of about 3 dB; on the IIC+ side it lands within 0.72 dB of the old I&W Lead preset (IIC+ Creamy Lead + TS9) (D41; there's no record reference for I&W). DELAY (SW9, CC 30) = the TC 2290-style 420 ms delay of the old lead preset. Levelled offline with rigsim --exact to -14 LUFS rhythm.",
+  "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+  },
+  "left": [
+    {
+      "role": "boost",
+      "type": "nam",
+      "tone_id": 86314,
+      "model_id": 733129,
+      "enabled": false,
+      "eq": [
+        -2.0,
+        0.0,
+        3.0,
+        2.0,
+        0.0,
+        -2.0
+      ],
+      "label": "Ibanez TS9, D0 T6 L10, mids pushed (LEAD)"
+    },
+    {
+      "role": "drive",
+      "type": "insert"
+    },
+    {
+      "role": "amp",
+      "type": "nam",
+      "tone_id": 75919,
+      "model_id": 665175,
+      "enabled": true,
+      "label": "Mesa TriAxis Lead 2 Yellow, 5-band GEQ, Marshall 1982B 4x12, SM57/R121 (full rig)"
+    },
+    {
+      "role": "cab",
+      "type": "insert"
+    },
+    {
+      "role": "echo",
+      "type": "echo",
+      "delay_ms": 5,
+      "feedback": 0.0,
+      "cutoff_hz": 8000.0,
+      "mix": 1.0,
+      "wet_db": -90.0,
+      "out_db": 21.9,
+      "enabled": false,
+      "label": "Lead lift (LEAD)"
+    },
+    {
+      "role": "echo2",
+      "type": "echo",
+      "delay_ms": 420,
+      "feedback": 0.3,
+      "cutoff_hz": 4500.0,
+      "mix": 0.22,
+      "enabled": false,
+      "label": "TC 2290-style delay 420 ms (DELAY)"
+    },
+    {
+      "role": "ambience",
+      "type": "ir",
+      "tone_id": 88464,
+      "model_id": 745823,
+      "enabled": true,
+      "label": "Lexicon 480L Small Wood Room",
+      "mix": 0.08,
+      "trim_seconds": 1.0
+    }
+  ],
+  "split_after": 2,
+  "right": [
+    {
+      "role": "amp",
+      "type": "nam",
+      "tone_id": 2561,
+      "model_id": 419235,
+      "enabled": true,
+      "label": "Mesa Mark IIC+ Tight Rhythm"
+    },
+    {
+      "role": "cab",
+      "type": "ir",
+      "tone_id": 45023,
+      "model_id": 239354,
+      "enabled": true,
+      "label": "Mesa 4x12 Celestion V30, SM57",
+      "eq": [
+        2.0,
+        0.0,
+        -3.0,
+        0.0,
+        0.0,
+        2.0
+      ]
+    },
+    {
+      "role": "echo",
+      "type": "echo",
+      "delay_ms": 5,
+      "feedback": 0.0,
+      "cutoff_hz": 8000.0,
+      "mix": 1.0,
+      "wet_db": -90.0,
+      "out_db": 21.9,
+      "enabled": false,
+      "label": "Lead lift (LEAD)"
+    },
+    {
+      "role": "echo2",
+      "type": "echo",
+      "delay_ms": 420,
+      "feedback": 0.3,
+      "cutoff_hz": 4500.0,
+      "mix": 0.22,
+      "enabled": false,
+      "label": "TC 2290-style delay 420 ms (DELAY)"
+    },
+    {
+      "role": "ambience",
+      "type": "ir",
+      "tone_id": 88464,
+      "model_id": 745823,
+      "enabled": true,
+      "label": "Lexicon 480L Small Wood Room",
+      "mix": 0.08,
+      "trim_seconds": 1.0
+    }
+  ],
+  "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+  },
+  "record": {
+    "guitar": "Ibanez 'Picasso' (six-string)",
+    "chain": [
+      {
+        "kind": "preamp",
+        "name": "Mesa Quad Preamp",
+        "detail": "studio",
+        "sure": "documented"
+      },
+      {
+        "kind": "power",
+        "name": "Mesa Simul-Class 2:90",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "rack",
+        "name": "dbx 166 compressor",
+        "detail": "tour template",
+        "sure": "reported"
+      },
+      {
+        "kind": "cab",
+        "name": "4x12",
+        "detail": "Vintage 30s, tour template",
+        "sure": "reported"
+      }
+    ],
+    "note": "Forum posts also name a Mark IIC+ or Mark IV; the record's EQ, cab and mics aren't documented."
+  }
+}
