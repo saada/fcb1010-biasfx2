@@ -71,7 +71,7 @@ EVERY BANK:  EXP A = wah sweep (CC 27)    EXP B = volume (CC 7): heel silent, to
 | SW7 HARMONY / CHORUS / VIBE / OCTAVER | CC 25 / CC 31 / CC 92 / CC 21 (toggle) | Maiden: twin-lead harmony a third up in E minor; 80s, 80s Clean and 80s Leads: a real stereo chorus (LSP, DAW) at the song's rate, depth and mix; Legends: a Uni-Vibe-style 4-stage phaser (LSP, DAW, before the amp) at the song's rate, depth and mix (CC 93–95); Variety/Modern: octave down |
 | 80s / 80s Clean / 80s Leads / Legends SW8 BOOST / SW9 DELAY | CC 22 / CC 24 (toggle) | the preset's lead boost (on by default in Who's Crying Now, Pride and Joy and Bohemian Rhapsody); the song's delay (on by default in U2 Streets, Is This Love, Rule the World, Hysteria Clean, Who's Crying Now and Eruption) |
 | Variety/Modern SW8 LEAD / SW9 DRIVE | CC 26 / CC 23 (toggle) | boost + solo echo together; the song's drive pedal (Modern: the Fortin 33 or Solar CHUG) |
-| SW10 TUNER | CC 28 (toggle) | mutes the rig and opens the Fretwise tuner (Omarchy bar plugin) on the clean input; press again to play |
+| SW10 TUNER | CC 28 (toggle) | mutes the rig and turns GuitarMood into a tuner on the dry input (without GuitarMood: the Fretwise bar plugin); press again to play |
 
 The two Maiden delays are blocks in the heavy TONE3000 preset, so they work in RHYTHM, LEAD
 and CRUNCH, and a RHYTHM press (it reloads the preset) turns them off. They don't reach
@@ -141,6 +141,21 @@ it again only focuses the window, so there is never a second rig.
     guitar keeps its own tone and only its level is matched.
   - Calibrating the JP70 itself measures today's input gain against the takes the presets were
     levelled on.
+- **Now playing:** under the top bar, the sound that's on (scene or song), the record it's after,
+  and its signal path as a strip: the plugged-in guitar's match, the DAW stages this bank switches
+  (wah, vibe, octaver, chorus, harmony) and the preset's blocks (boost, drive, amp, cab, delay,
+  room, the second rig of a dual preset). Lit means it's in the sound now. A block a footswitch
+  toggles follows your presses, and "?" means a joined rig can't know until the next press. Every
+  press flashes the switch it landed on, from the pedal or the screen.
+- **Tuner (SW10, or T):** the rig mutes as before (Qtractor's Tuner Mute) and the window turns into
+  a tuner reading the dry input, before the Guitar Match stage. It shows the note and octave, a
+  needle over ±50 cents with a green ±2-cent zone, and a strobe that drifts right when sharp, left
+  when flat, and stands still in tune. Below that is every string of the plugged-in guitar's
+  tuning (its profile's `tuning`) with the one you're playing lit, its cents, and a ✓ once it has
+  held in tune. A ring closes around the note when it's held. A4 is adjustable from 425 to 455 Hz
+  and kept in `~/.config/guitarmood/tuner.json`. Accuracy: under 0.3 cents on synthetic strings,
+  and under 0.25 cents with stiff wound strings, where period-only tracking reads 2–7 cents sharp
+  (experiments D40). `GUITARMOOD_FRETWISE=1` brings back the Fretwise panel.
 - **Autoscale:** everything is sized from the window, so any tile works. A wide tile adds the
   setlist; a small one shrinks to the scene name plus the toggles that are lit.
 - **Themed:** colours come from the active Omarchy theme (`colors.toml`) and follow a theme
@@ -179,7 +194,7 @@ Tests replay a real session from the FCB (`guitarmood/tests/fixtures/fcb-live.lo
 ### Every session
 
 1. Plug in the Scarlett (guitar in **Input 2**) and the FCB, then open **GuitarMood** (SUPER+SPACE). It takes about 10 s and starts on the Maiden bank (bank 1; Dream Theater is one DOWN, bank 0).
-2. **Tune:** press SW10. The rig mutes and Fretwise opens in the bar on your guitar. Tune, then press SW10 again.
+2. **Tune:** press SW10 (or **T** in GuitarMood). The rig mutes and GuitarMood becomes a tuner: the note, a needle and a strobe, and every string of the plugged-in guitar. Tune, then press SW10 again.
 3. **Pick a bank** with UP/DOWN. In the Maiden bank press **RHYTHM, CLEAN or ACOUSTIC** first: those load it. LEAD and CRUNCH only change drive, so they assume the bank is already loaded. In the Dream Theater, 80s, 80s Clean, Variety, Modern, 80s Leads and Legends banks each of SW1–5 is a song. Dream Theater is the first bank, one DOWN from Maiden. 80s Leads is one UP from Modern, and Legends, the last bank, one UP from 80s Leads; its SW7 is **VIBE** (a Uni-Vibe-style phaser at each song's rate) instead of the chorus. The 80s Clean bank is one UP from the 80s bank: stomp **SW7 CHORUS** for the chorus these songs live on (it stays on across songs until you press it again). Each song carries its own rate, depth and mix (`chorus` in its preset, sent as CC 89–91 by `qtractor_rig.chorus_ccs` from whatever reads the FCB); until that is wired, the session default plays: 0.6 Hz, 4 ms, 50 % wet.
 4. Play along with the track in Spotify or YouTube.
 5. **Record** a take: `uv run qtractor_rig.py record` / `stop`. It saves the full rig and the dry DI in `~/Music/fcb-rig/`, so you can re-amp later.

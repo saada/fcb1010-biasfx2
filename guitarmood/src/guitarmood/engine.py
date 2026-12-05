@@ -75,6 +75,8 @@ class Engine:
         self.actions = queue.Queue()
         self.tuner_proc = None
         self.tuning = False
+        # SW10 shows GuitarMood's own tuner; GUITARMOOD_FRETWISE=1 brings back the bar panel.
+        self.in_app_tuner = not os.environ.get("GUITARMOOD_FRETWISE")
         self.settings = qr.song_settings()
 
     def status(self, engine, detail="", **extra):
@@ -217,7 +219,11 @@ class Engine:
                     qr.send_song(port, arg, self.settings)
                 elif kind == "tuner":
                     self.tuning = arg
-                    self.tuner_proc = qr.set_tuning(arg, port, self.tuner_proc)
+                    if self.in_app_tuner:  # GuitarMood's own tuner (tuner.py): only mute the rig here
+                        subprocess.run(["aseqsend", "-p", port, *midi_hex(("cc", 0, qr.CC_TUNER_MUTE, 127 if arg else 0))],
+                                       check=True)
+                    else:
+                        self.tuner_proc = qr.set_tuning(arg, port, self.tuner_proc)
                 elif kind == "retune":
                     self._retune(arg)
                 elif kind == "guitar":  # the Guitar Match stage to this guitar, live (guitars.match_ccs)
