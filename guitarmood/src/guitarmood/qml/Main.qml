@@ -265,7 +265,7 @@ Window {
                             Layout.fillWidth: true
                             text: win.active ? win.active.label : (win.st.synced ? "—" : "?")
                             color: win.active ? win.c.bright_foreground : win.c.muted
-                            font { family: rig.font; pixelSize: 54 * win.u; bold: true }
+                            font { family: rig.font; pixelSize: 46 * win.u; bold: true }
                             elide: Text.ElideRight
                         }
                         Text {
@@ -276,10 +276,57 @@ Window {
                             font { family: rig.font; pixelSize: 16 * win.u }
                             elide: Text.ElideRight
                         }
-                        ChainStrip {
+                        Pedalboard {
                             Layout.fillWidth: true
-                            Layout.topMargin: 4 * win.u
+                            Layout.topMargin: 6 * win.u
                             chain: win.st.chain; c: win.c; u: win.u; fontFamily: rig.font
+                        }
+                        // the record's own rig, which the pedalboard above stands in for
+                        Flow {
+                            Layout.fillWidth: true
+                            visible: !!win.st.record
+                            spacing: 6 * win.u
+                            Text {
+                                text: "THE RECORD"
+                                color: win.c.dark_foreground
+                                font { family: rig.font; pixelSize: 12 * win.u; bold: true; letterSpacing: 2.5 * win.u }
+                                topPadding: 3 * win.u
+                            }
+                            Text {
+                                visible: !!win.st.record && !!win.st.record.guitar
+                                text: win.st.record ? win.st.record.guitar + " ›" : ""
+                                color: win.c.light_foreground
+                                font { family: rig.font; pixelSize: 13 * win.u; bold: true }
+                                topPadding: 2 * win.u
+                            }
+                            Repeater {
+                                model: win.st.record ? win.st.record.chain : []
+                                Rectangle {
+                                    // documented = solid; reported = dashed-ish (dim border); inferred = dim and italic
+                                    readonly property string sure: modelData.sure || "inferred"
+                                    width: rc.implicitWidth + 16 * win.u
+                                    height: rc.implicitHeight + 6 * win.u
+                                    radius: 6 * win.u
+                                    color: sure === "documented" ? win.c.selection : "transparent"
+                                    border.width: Math.max(1, win.u)
+                                    border.color: sure === "documented" ? win.c.selection : win.c.muted
+                                    opacity: sure === "inferred" ? 0.7 : 1
+                                    Text {
+                                        id: rc
+                                        anchors.centerIn: parent
+                                        text: modelData.name + (modelData.detail ? " · " + modelData.detail : "") + (parent.sure === "documented" ? "" : parent.sure === "reported" ? " ?" : " ~")
+                                        color: parent.sure === "documented" ? win.c.light_foreground : win.c.foreground
+                                        font { family: rig.font; pixelSize: 12 * win.u; italic: parent.sure === "inferred" }
+                                    }
+                                }
+                            }
+                            Text {
+                                visible: !!win.st.record && !!win.st.record.right
+                                text: win.st.record && win.st.record.right ? "  ·  2nd guitar: " + win.st.record.right.chain.map(x => x.name).join(" › ") : ""
+                                color: win.c.dark_foreground
+                                font { family: rig.font; pixelSize: 12 * win.u }
+                                topPadding: 3 * win.u
+                            }
                         }
                     }
                 }

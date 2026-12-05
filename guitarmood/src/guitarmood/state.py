@@ -15,6 +15,7 @@ The FCB's UP/DOWN pedals send nothing, so the bank shown is the one the last pre
 import re
 import time
 
+from . import gear
 from .board import TOGGLES, Board, fcb, key_name, qr, short, t3k
 
 LINE = re.compile(r"(Program change|Control change)\s+(\d+), (?:program (\d+)|controller (\d+), value (\d+))")
@@ -201,7 +202,8 @@ class RigState:
 
     def chain(self):
         """What the guitar goes through right now, in order: the guitar match, the DAW stages
-        this bank switches, the playing preset's blocks, each lit or not (None = unknown)."""
+        this bank switches, the playing preset's blocks (both sides of a dual rig), each lit or
+        not (None = unknown), with how it looks on the pedalboard (gear.describe)."""
         b = self.board
         bank = b.banks[self.bank]
         toggles = {s.key for s in bank.switches.values() if s.kind == "toggle"}
@@ -209,36 +211,53 @@ class RigState:
         pc = self.clean_pc if clean else self.heavy_pc
         rig = b.rigs.get(pc) or {}
         g = self.guitar
-        out = [{"role": "guitar", "name": "Guitar", "label": g.get("name", "").replace("Strandberg ", "").replace("Sterling ", ""),
-                "detail": "reference" if g["id"] == qr.guitars.REFERENCE else qr.guitars.summary(g), "on": True, "daw": True}]
+        out = []
+
+        def add(entry, raw=None, daw=None):
+            entry["gear"] = gear.describe(dict(entry, _block=raw or {}), rig, daw)
+            out.append(entry)
+
+        add({"role": "guitar", "name": "Guitar", "label": g.get("name", "").replace("Strandberg ", "").replace("Sterling ", ""),
+             "detail": "reference" if g["id"] == qr.guitars.REFERENCE else qr.guitars.summary(g), "on": True, "daw": True})
         if "wah" in toggles:
-            out.append({"role": "wah", "name": "Wah", "label": "EXP A", "detail": "", "on": self.daw["wah"], "daw": True})
+            add({"role": "wah", "name": "Wah", "label": "EXP A", "detail": "", "on": self.daw["wah"], "daw": True})
         if "vibe" in toggles:
-            out.append({"role": "vibe", "name": "Vibe", "label": "Uni-Vibe-style", "detail": "", "on": self.daw["vibe"], "daw": True})
-        for i, blk in enumerate(rig.get("left", [])):
-            if blk.get("type") == "insert":
-                continue
-            default = bool(blk.get("enabled", True))
-            on = default
-            if not clean:
-                hits = [t for t in self.BLOCK_TOGGLES.get(i, ()) if t in toggles]
-                if hits and not self.t3k_known:
-                    on = None
-                elif hits:
-                    on = default ^ (sum(self.flips.get(t, 0) for t in hits) % 2 == 1)
-            role = blk.get("role", blk.get("type", ""))
-            detail = f"{blk['delay_ms']} ms" if blk.get("type") == "echo" and blk.get("delay_ms") else ""
-            out.append({"role": role, "name": self.ROLE_NAMES.get(role, role.title()), "label": short_label(blk.get("label", "")),
-                        "detail": detail, "on": on, "daw": False})
-        if rig.get("right") and rig.get("split_after") is not None:
-            out.append({"role": "stereo", "name": "Dual", "label": short_label(next((x.get("label", "") for x in rig["right"]
-                        if x.get("role") == "amp"), "right rig")), "detail": "right side", "on": True, "daw": False})
+            add({"role": "vibe", "name": "Vibe", "label": "Uni-Vibe-style", "detail": "", "on": self.daw["vibe"], "daw": True},
+                daw=b.vibe.get(self.heavy_pc))
+        sides = [("", rig.get("left", []))] + ([("R", rig["right"])] if rig.get("right") else [])
+        for side, blocks in sides:
+            for i, blk in enumerate(blocks):
+                if blk.get("type") == "insert":
+                    continue
+                default = bool(blk.get("enabled", True))
+                on = default
+                if not clean and not side:
+                    hits = [t for t in self.BLOCK_TOGGLES.get(i, ()) if t in toggles]
+                    if hits and not self.t3k_known:
+                        on = None
+                    elif hits:
+                        on = default ^ (sum(self.flips.get(t, 0) for t in hits) % 2 == 1)
+                role = blk.get("role", blk.get("type", ""))
+                if side and role not in ("amp", "cab"):
+                    continue  # the right side's echo / room mirror the left's
+                detail = f"{blk['delay_ms']} ms" if blk.get("type") == "echo" and blk.get("delay_ms") else ""
+                add({"role": role, "name": ("R " if side else "") + self.ROLE_NAMES.get(role, role.title()),
+                     "label": short_label(blk.get("label", "")), "detail": detail, "on": on, "daw": False, "side": side}, blk)
         for tid, name in (("octaver", "Octaver"), ("chorus", "Chorus"), ("harmony", "Harmony")):
             if tid in toggles:
-                out.append({"role": tid, "name": name, "label": "", "detail": "", "on": self.daw[tid], "daw": True})
+                add({"role": tid, "name": name, "label": "", "detail": "", "on": self.daw[tid], "daw": True},
+                    daw=b.chorus.get(self.heavy_pc) if tid == "chorus" else None)
         if clean and "chorus" in rig:
-            out.append({"role": "chorus", "name": "Chorus", "label": "clean", "detail": "", "on": True, "daw": True})
+            add({"role": "chorus", "name": "Chorus", "label": "clean", "detail": "", "on": True, "daw": True},
+                daw=qr.CHORUS_DEFAULT | rig["chorus"])
         return out
+
+    def record(self):
+        """The record's own rig for the playing preset (its `record` field), or None."""
+        if not self.synced:
+            return None
+        pc = self.clean_pc if self.select > 63 else self.heavy_pc
+        return (self.board.rigs.get(pc) or {}).get("record")
 
     # ---------------------------------------------------------------- output
     def snapshot(self):
@@ -292,6 +311,7 @@ class RigState:
                      "readout": volume_readout(self.volume_cc)},
             "tuning": self.tuning,
             "chain": self.chain(),
+            "record": self.record(),
             "reference": self._reference(),
             "presses": self.presses,
             "last": self.last + (" · on screen" if self.via == "screen" else ""),
