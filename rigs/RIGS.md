@@ -53,6 +53,8 @@ Every capture links to its TONE3000 page (free download).
 
 *Original rig:* Reunion three-guitar line-up, recorded live in the studio with the amps in the room. Dave Murray (left): Fender Custom Shop Strat with Seymour Duncan Hot Rails -> Pete Cornish routing -> Marshall JMP-1 valve MIDI preamp -> Marshall JFX-1 / TC Electronic G-Force -> Marshall 9200 power amp (JCM2000 heads as power amps on tour) -> Marshall 1960BV 4x12 Vintage 30. Adrian Smith (right): Fender Strat (DiMarzio Super Distortion bridge) or Les Paul/Jackson on BNW -> Ibanez TS9 (tech-switched) -> Marshall JCM2000 Dual Super Lead, Ultra Gain channel ('used since the return to the band'; 30th Anniversary 6100LM heads by 2006) -> Marshall 1960A 4x12 G12T-75. Janick Gers (not modelled as a side): Strat -> Ibanez TS9 + Boss GE-7 -> Marshall rack -> 1960B. Shirley miked each 4x12 with a Beyer M201 + Shure SM57 at 90 degrees ~6 in from the cone, Neve 8069 pres -> Drawmer 1961 -> UREI 1176; on Dance of Death he added no reverb, only the studio room mics, and fitted the guitars together with panning
 
+*The record:* Fender Strat, Hot Rails (Murray) → Pete Cornish routing → Marshall JMP-1 (valve MIDI preamp) → Marshall JFX-1 / TC G-Force (rack effects) → Marshall 9200 (power amp) → Marshall 1960BV 4x12 (Vintage 30) → Beyer M201 + SM57 (Neve > Drawmer > 1176); right: Strat / Les Paul / Jackson (Smith) → Ibanez TS9 (tech-switched) [reported] → Marshall JCM2000 DSL (Ultra Gain channel) [reported] → Marshall 1960A 4x12 (G12T-75) [reported] → Beyer M201 + SM57 (Neve > Drawmer > 1176). Smith's Brave New World-era studio amp is undocumented (his side follows Equipboard and a 2006 rig diagram); Janick Gers, the third guitar, isn't shown.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -82,6 +84,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* No source documents these two clean parts track by track, and no effect settings are published. Nearest evidence: Dave Murray's '57 Stratocaster (documented, Boost Guitar Pedals citing Guitar World); Adrian Smith's HSH Jackson coil-split for a 'Knopfler-y Strat sound' (documented January 1986, use here inferred); Smith's Boss chorus (documented, Guitar World 1983); a Gallien-Krueger 250ML with stereo chorus on Seventh Son (a weak community listing). ToneMirror lists a Dave Murray Stratocaster and a JCM800 2203 for both songs, says to reach the Revelations intro by rolling the guitar volume well back, and names the neck pickup for Infinite Dreams; it gives no clean settings and doesn't say where its numbers come from. Built as a clean Strat into clean Fender amps rather than the Marshalls those sources name, because the owner likes Strat cleans and the rolled-back Marshall distorted far more under the JP70 (experiments D31)
 
+*The record:* Dave Murray's '57 Stratocaster → Boss chorus (Smith's (1983); use inferred) [inferred] → Marshall JCM800 2203 (volume rolled back) [reported]. No source documents these clean parts track by track; the amp is ToneMirror's unsourced listing, and a GK 250ML with chorus on Seventh Son is a weak listing.
+
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
 | Slot | Role | Block | Default |
@@ -108,6 +112,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* One transcription (Karlsson's tab) marks the 2 A.M. intro and verse as acoustic, with a clean electric adding fills and distortion on the chorus; confirm by ear. The acoustic model, the player and any effects aren't documented, and a mic or DI is inferred. ToneMirror's 2 A.M. page is a JCM800 crunch setting for the electric only, so it doesn't apply here. Emulated as a double-tracked steel string from the electric alone: Diamond optical compressor, then two steel-string acoustic body IRs panned apart, then one small wooden room
 
+*The record:* steel-string acoustic (model undocumented) → undocumented (mic or DI, no effects named) [inferred]. Only a tab marks the intro and verse as acoustic; the instrument, player and effects aren't documented.
+
 | Slot | Role | Block | Default |
 |---|---|---|---|
 | L1 | boost | [Diamond Compressor - Original Through Hole Version!](https://www.tone3000.com/tones/88975) — Diamond Compressor, Comp 5 / EQ 6.5 / Vol 5 (levels the picking) | on |
@@ -127,6 +133,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 3** · dual-rig stereo — Ain't Talkin' 'bout Love (~139 BPM) / Runnin' with the Devil (~96 BPM): Van Halen (1978, Sunset Sound, prod. Ted Templeman, eng. Donn Landee)
 
 *Original rig:* Frankenstrat (one wax-potted PAF bridge humbucker, one volume knob) or Ibanez Destroyer (Runnin') -> stock 1968 Marshall 1959 Super Lead 100 W, everything on 10, mains lowered to ~89-90 V with a Variac, dummy load -> two basket-weave Marshall 4x12s (one G12M-25 Greenback, one JBL D120F), SM57s; Sunset Sound Studio 1 live echo chamber panned opposite the guitar
+
+*The record:* Frankenstrat (or Ibanez Destroyer) → MXR Phase 90 (Ain't Talkin', slow speed) → Marshall 1959 Super Lead 100 W (1968, dimed, Variac ~90 V) → Two Marshall 4x12s (Greenback + JBL D120F) → Sunset Sound echo chamber (panned opposite)
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
@@ -154,6 +162,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Kramer 5150 (Panama) / 1958 Gibson Flying V (Hot for Teacher, weaker source) -> 'the magic Marshall Plexi was still his only amp', behind isolation panels; single-tracked guitars; a subtle Eventide harmonizer on every song, used 'to split my guitar signal so it came out of both sides'
 
+*The record:* Kramer 5150 (Panama) → Marshall Plexi ('still his only amp') → Eventide harmonizer (split to both sides). The 1984 cab and Variac voltage aren't documented; the Flying V on Hot for Teacher rests on a weaker source.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -173,6 +183,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 5** · dual-rig stereo — Photograph (~124 BPM) / Rock of Ages (~106 BPM): Def Leppard, Pyromania (1982 sessions at Park Gate and Battery Studios, prod. Robert John 'Mutt' Lange, eng. Mike Shipley)
 
 *Original rig:* Pete Willis and Steve Clark rhythm beds (Les Paul low end, SG mids, Telecaster top, up to six tracks), Phil Collen solos (Photograph: Ibanez Destroyer into a 50 W Marshall); Shipley: 'we ended up with just a little Marshall combo amp', miked with Neumann U87 / U67s; guitars recorded dry, to a Linn LM-1 click
+
+*The record:* Les Paul / SG (Willis, Clark beds) → Marshall combo ('a little' one (Shipley)) → Neumann U87 / U67 (guitars recorded dry); right: Telecaster (Clark's top-end layer) → Marshall combo ('a little' one (Shipley)) → Neumann U87 / U67 (guitars recorded dry). Collen's Photograph solo went through a 50 W Marshall; Equipboard's 100 W 2203 heads conflict with Shipley.
 
 *Voicing for the JP70 (rigs/README.md):* left humbucker / right single-coil
 
@@ -200,6 +212,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Lange moved Collen and Clark from Marshalls to custom-modified Tom Scholz Rockman headphone amps (Scholz changed the distortion and turned the chorus and reverb off), because 15-16 guitar tracks of Marshalls wouldn't fit; Nigel Green also used a JHS Rock Box and sometimes a Roland studio flanger on power chords. Collen: 'Felix', a '78 Japanese Strat with a DiMarzio Super Distortion; Clark: a three-pickup Les Paul
 
+*The record:* Strat 'Felix' (Collen) / Les Paul (Clark) → Rockman headphone amp (Scholz-modified, chorus off) → Roland studio flanger (some power chords) → recorded direct (no cab) [inferred]. Nigel Green also used a JHS Rock-Box.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -218,6 +232,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 7** · dual-rig stereo — Where the Streets Have No Name: U2, The Joshua Tree (1987, Windmill Lane, prod. Brian Eno and Daniel Lanois), ~126 BPM, D major
 
 *Original rig:* Lanois: 'just a guitar he liked through a Korg SDD-3000 digital delay into a Vox. Three components, mono'; the SDD-3000's level switch hits the amp with ~10 dB more. Live (Rattle and Hum): a Strat, 352 ms (3/16) at ~70% to amp 1 panned right and 523 ms (9/32) at ~50% to amp 2 panned left; the studio take shows 350 and 531 ms taps
+
+*The record:* a guitar 'he liked' (live: Strat) → Korg SDD-3000 (350 + 531 ms taps, +10 dB) → Vox AC30 (channel uncertain). The studio take was mono, three components; the two-amp stereo split is the live Rattle and Hum setup.
 
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
@@ -243,6 +259,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Black Strat (DiMarzio FS-1 bridge) -> MXR Dyna Comp -> Big Muff (Ram's Head c.1974 on The Wall, Sovtek 'Civil War' on PULSE) + Chandler/BK Butler Tube Driver -> Hiwatt DR103 (linked inputs, Normal 7 / Brill 4.5, B6 M4 T5 P6, master 5) into WEM Starfinder 4x12 w/ Fane Crescendos, split to Yamaha RA-200 rotary (Doppola live) -> MXR DDL / TC 2290 delay (~440-500 ms, 3-4 repeats) -> studio plate / Lexicon reverb
 
+*The record:* Black Strat (DiMarzio FS-1) → MXR Dyna Comp → Big Muff (Ram's Head) (c.1974, The Wall) → Hiwatt DR103 (linked, Normal 7 / Brill 4.5) → WEM Starfinder 4x12 (Fane Crescendos) → Yamaha RA-200 rotary (split, studio) → MXR DDL delay (~440-500 ms, 3-4 repeats) → studio plate reverb (at the mix). The Tube Driver, Sovtek Muff, Doppola rotary and TC 2290 belong to the live 1988 and 1994 rigs.
+
 *Voicing for the JP70 (rigs/README.md):* single-coil, on the drive capture
 
 | Slot | Role | Block | Default |
@@ -262,6 +280,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 9** · dual-rig stereo — The Bends (1995) / OK Computer (1997), prod. John Leckie / Nigel Godrich: Just, My Iron Lung, Airbag, Paranoid Android, Let Down
 
 *Original rig:* Jonny Greenwood: Fender Telecaster Plus (Lace Sensors) -> Marshall ShredMaster (gain 3 o'clock, contour min) -> Roland RE-201 Space Echo -> 1987 Fender Eighty-Five (clean ch., T4 M4 B4), Vox AC30 for cleans on OKC (left). Ed O'Brien: Rickenbacker/Strat -> MXR phaser, Korg A2, Boss DD-5 delay -> Vox AC30 Top Boost clean (right). OKC tracked at St Catherine's Court (ballroom/hall natural ambience)
+
+*The record:* Fender Telecaster Plus (Jonny) → Marshall ShredMaster (gain 3 o'clock, contour min) → Roland RE-201 Space Echo (tape echo) → Fender Eighty-Five (clean channel, T4 M4 B4) → St Catherine's Court (ballroom ambience (OKC)); right: Rickenbacker / Strat (Ed) → MXR phaser → Korg A2 → Boss DD-5 (delay) → Vox AC30 Top Boost (clean) → St Catherine's Court (ballroom ambience (OKC)). Jonny's OK Computer cleans went through an AC30; per-song settings vary across both albums.
 
 *Voicing for the JP70 (rigs/README.md):* left humbucker / right single-coil
 
@@ -289,6 +309,8 @@ Slots L1–L1 feed both rigs; left and right are panned apart.
 
 *Original rig:* Kurt Cobain: '69 Fender Competition Mustang / '65 Jaguar (DiMarzio Super Distortion) -> Boss DS-1 (tone ~10 o'clock, level max) [+ ProCo RAT, EHX Small Clone] -> Mesa/Boogie Studio Preamp -> Crown Power Base 2 -> 4x12, double-tracked with a Fender Bassman on the heavy parts (AC30 for cleans); SM57/U87/414 close, very little room
 
+*The record:* Fender Mustang / Jaguar → Boss DS-1 (tone ~10 o'clock, level max) → ProCo RAT → EHX Small Clone (chorus) → Mesa/Boogie Studio Preamp → Crown Power Base 2 → 4x12 → SM57 / U87 / 414 close (very little room); right: Fender Mustang / Jaguar → Boss DS-1 (tone ~10 o'clock, level max) → Fender Bassman (doubles the heavy parts) → SM57 / U87 / 414 close (very little room). Kurt's preamp settings and the Bassman's year are unknown; an AC30 played the cleans.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -314,6 +336,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Ernie Ball JP7 / Blackmachine B6 (DiMarzio humbuckers) -> Maxon OD808 at zero drive (Fortin 33 on Meshuggah side) -> Axe-FX Ultra 'FAS Modern' (P1) / Axe-FX II preamp into a Peavey 5150 power section (P2) -> mic'd Mesa 4x12 V30; tight gate, dry rhythms, quad-tracked with contrasting amp voicings
 
+*The record:* Ernie Ball JP7 / Blackmachine B6 → Maxon OD808 (zero drive) [reported] → Axe-Fx II (amp model as preamp (P2)) → Peavey 5150 (power section (P2)) → Mesa 4x12 (Vintage 30s, miked) [reported]. Periphery II is the Axe-Fx through a 5150 power section; the debut's Axe-Fx Ultra, the OD808 and the cab are forum reports, and obZen used a Fortin 33 into a Dual Rectifier.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -338,6 +362,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Hohner MadCat (single coils) -> Boss SD-1 (low-gain boost) / DS-1 (solo) / DM-2, CE-2 chorus -> Mesa/Boogie Mark IIB set crystal-clean (1981 heads; converted to IIC+ spec only for the 1984 tour) -> Bag End sealed cabs with JBL D120F 12s; Sunset Sound EMT plate at mix
 
+*The record:* Hohner MadCat (single coils) → Boss SD-1 (low-gain boost) → Boss DS-1 (solo) → Boss DM-2 (delay) → Boss CE-2 (chorus) → Mesa/Boogie Mark IIB (crystal clean) → Bag End sealed cabs (JBL D120F) → Sunset Sound EMT plate (at the mix). Recorded live at First Avenue in August 1983; the DS-1's solo settings aren't documented.
+
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
 | Slot | Role | Block | Default |
@@ -359,6 +385,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Ola Englund -> Fortin 33 boost (3 o'clock, per the @nillmtd capture) -> Randall Satan head -> cab (the capture uses the Res New Old Dude IR)
 
+*The record:* Fortin 33 (3 o'clock) [reported] → Randall Satan (Ola Englund's own) [reported] → Res 'New Old Dude' IR (baked into the capture) [reported]. Not a record: a community full-rig capture said to be Ola Englund's own amp.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -377,6 +405,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 14** — Satan 50 'Modern' + Fortin 33 at 3 o'clock: the same recipe from separate captures
 
 *Original rig:* Ola Englund -> Fortin 33 boost (3 o'clock, per the @nillmtd capture) -> Randall Satan head -> Warren Huart's Marshall 4x12 with V25s
+
+*The record:* Fortin 33 (3 o'clock) [reported] → Randall Satan (Ola Englund's head) [reported] → Warren Huart's Marshall 4x12 (V25s (our IR pick)) [inferred]. Not a record: Ola Englund's rig as a community capture describes it; the cab is our IR pick (experiments D18).
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
@@ -398,6 +428,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Ola Englund -> Fortin 33 boost (3 o'clock, per the @nillmtd capture) -> Randall Satan head -> Cameron Webb's Bogner Uberschall 4x12 (V30s) on an SM57
 
+*The record:* Fortin 33 (3 o'clock) [reported] → Randall Satan (Ola Englund's head) [reported] → Bogner Uberschall 4x12 (V30s, SM57 (our IR pick)) [inferred]. Not a record: Ola Englund's rig as a community capture describes it; the cab is our IR pick (experiments D18).
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -418,6 +450,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Ola Englund -> Fortin 33 boost (3 o'clock, per the @nillmtd capture) -> Randall Satan head -> Ulrich Wild's Albion 4x12 on an Audix D4
 
+*The record:* Fortin 33 (3 o'clock) [reported] → Randall Satan (Ola Englund's head) [reported] → Albion 4x12 (Audix D4 (our IR pick)) [inferred]. Not a record: Ola Englund's rig as a community capture describes it; the cab is our IR pick (experiments D18).
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -437,6 +471,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 17** · dual-rig stereo — Glenn Fricker's free Stormblade A2 NAM, double-tracked through a UK V30 4x12 on two mics
 
 *Original rig:* Stormblade A2 (Spectre Media Group NAM) -> SMG UK V30 4x12: SM57 left, Sennheiser MD 440 right
+
+*The record:* Stormblade A2 (Glenn Fricker's NAM model) → SMG UK V30 4x12 (SM57 + MD 440). Not a record: Spectre Media Group's free amp model and its two cab IRs.
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
@@ -462,6 +498,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 18** · dual-rig stereo — Is This Love: Whitesnake, Whitesnake (1987; Sykes' guitars finished with Mike Stone in London 1986, mixed by Keith Olsen in LA), ~92 BPM, A: the chorused clean arpeggios
 
 *Original rig:* John Sykes on a 1961 Fender Stratocaster, which he used in the studio for clean tones and which is named for this song. Forum accounts (not first-hand) describe two Mesa/Boogie Mark III (Coliseum) heads, the signal split: one side dry to one stack, the other through a Lexicon PCM41 with a very short delay into the second, for 'a slight bit of chorusing'; Sykes' wide finger vibrato adds the rest. The same thread says he also used a Roland JC-120 for some cleans, and a Rig-Talk post says Olsen recorded him on a JCM800 combo (hearsay)
+
+*The record:* 1961 Fender Stratocaster → Mesa/Boogie Mark III (Coliseum head, dry stack) [reported]; right: 1961 Fender Stratocaster → Lexicon PCM41 (very short delay) [reported] → Mesa/Boogie Mark III (Coliseum head, 2nd stack) [reported]. The split stack is forum hearsay, which also names a Roland JC-120 and a JCM800 combo; the amp is unresolved.
 
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
@@ -489,6 +527,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Roland Orzabal's walnut Fender 'The Strat' (the 1980-83 deluxe model); Orzabal and Neil Taylor played the electric parts, Taylor the ending solo in two takes. Orzabal wrote it on acoustic with the low E dropped to D, 'square against the shuffled beat'; the 'crazy guitar intro' came last. No song-level amp or effects source exists: a Pete Cornish board credited to Orzabal carried a Boss CE-2 chorus, CS-2 compressor, SD-1, VB-2 and a digital delay, 'possibly' into a JC-120 (Cornish called the amp speculative)
 
+*The record:* Fender 'The Strat' (walnut) → Boss CS-2 (compressor, Cornish board) [inferred] → Boss CE-2 (chorus, Cornish board) [inferred] → digital delay (Cornish board) [inferred] → Roland JC-120 ('possibly' (Cornish)) [inferred]. No song-level amp or effects source exists; this is the Pete Cornish board credited to Orzabal.
+
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
 | Slot | Role | Block | Default |
@@ -509,6 +549,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 20** · dual-rig stereo — Every Breath You Take: The Police, Synchronicity (1983, AIR Montserrat, prod. Hugh Padgham and the Police), ~117 BPM, C#/Db major
 
 *Original rig:* Andy Summers' modded Telecaster (his '61/'63 Tele with a Gibson PAF humbucker in the neck, stock bridge pickup, phase switch and an onboard preamp), which his site lists for this song, into a Roland JC-120 with its stereo chorus. Padgham close-miked each 12-inch speaker with an SM57, one speaker straight and one detuned by the chorus, and panned the two mics hard left and right; sometimes the part was doubled with the sides swapped. A Fender Twin Reverb supplied straighter, sharper parts. The arpeggio was one take; no guitar delay is documented (Padgham's 300 ms delay was on the hi-hat)
+
+*The record:* Modded Telecaster (neck PAF) → Roland JC-120 (stereo chorus) → Two SM57s, hard L/R (one dry, one chorused). A Fender Twin Reverb played the straighter parts; no guitar delay is documented.
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
@@ -536,6 +578,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Rick Savage played about 80% of the album's jangle guitars, on a Telecaster through the JHS Rock-Box, which had separate reverb and chorus buttons ('only Mutt and Nigel Green knew' the settings). The pre-chorus and bridge chords were recorded one note at a time; Collen counts 'probably eight guitar parts' on the chorus. Clark and Collen played the solo live, 'plugged into a Rockman each'. Equipboard credits Clark with a Boss CE-2 on the album (weak)
 
+*The record:* Telecaster (Rick Savage) → Boss CE-2 (Clark, per Equipboard) [reported] → JHS Rock-Box (reverb + chorus buttons). Only Lange and Nigel Green knew the Rock-Box settings; Clark and Collen played the solo through Rockmans.
+
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
 | Slot | Role | Block | Default |
@@ -555,6 +599,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 22** — This Charming Man: The Smiths (single, Oct 1983, Strawberry Studios, Stockport, prod. John Porter), ~104 BPM: Johnny Marr's bright, ringing single-note and thirds riff
 
 *Original rig:* Marr played producer John Porter's '54 Telecaster ('it's really a '54 Tele'), tracked with a Rickenbacker (a black 330 per Ground Guitar; Mixdown says a 12-string only 'for moments'), tuned up to F# and fingered in G so it sounds in A. About 15 guitar tracks, including three acoustics and a backwards guitar with a long reverb; the knife-on-strings part went through a Fender Twin Reverb 'with the vibrato on'. The Twin Reverb was his main amp on 'probably all' Smiths records ('the Fender has also got the best reverb', 1985); a Boss CE-1 on early recordings is likely but unconfirmed
+
+*The record:* John Porter's '54 Telecaster → Boss CE-1 (likely, unconfirmed) [reported] → Fender Twin Reverb (his main amp). About 15 guitar tracks, with a Rickenbacker layer, three acoustics and a backwards guitar.
 
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
@@ -578,6 +624,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Documented: Schon's black 1977 Gibson Les Paul Pro/Deluxe (originally P-90s, maple neck, ebony board; Schon: 'That's the guitar on a lot of Frontiers, Escape ... and on solos like Who's Crying Now', 'It has a nice, natural compression to it'). Undocumented: the amp, cab and pedals for Escape. The only named amp is Steve Perry's recollection of telling Schon, about this solo, 'I saw you play the Starwood with a Fender Twin ... just plug it in and sketch a little bit'; forum hearsay says Fender Twin with a wah slightly open, or 'a little Roland amp'. Elson: 'Neal always used his own effects', guitars miked with Sony C37, AKG 414 and SM57 (his memory of Open Arms), Neve 8108 / Studer A800, EMT plates and tape delay in the room. Perry: the solo was the simplest take, built from about four drop-in sections, and he refused the label's request to fade it.
 
+*The record:* 1977 Gibson Les Paul Pro Deluxe → wah (slightly open (hearsay)) [reported] → Fender Twin (Perry's recollection) [reported] → EMT plates, tape delay (Fantasy Studios) [reported]. The Escape amp, cab and pedals are undocumented; the Twin is Steve Perry's recollection.
+
 *Voicing for the JP70 (rigs/README.md):* p90
 
 | Slot | Role | Block | Default |
@@ -597,6 +645,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 24** — Sweet Child O' Mine (125 BPM) / Welcome to the Jungle (123 BPM): Guns N' Roses, Appetite for Destruction (1987, prod. Mike Clink; Rumbo, Take One, Can Am)
 
 *Original rig:* Kris Derrig '59 Les Paul replica (Seymour Duncan Alnico II Pro humbuckers), Eb standard -> S.I.R. rental Stock #36, a 1959 Super Lead modded by Frank Levi in 1986 into a #39 copy (always-on extra gain stage + master volume) -> Marshall 1960 4x12 (Vintage 30s per Guitar World's estimate); Welcome to the Jungle intro: Mike Clink's Roland SRV-2000 in its hidden delay mode, 318 ms, feedback 30, output 50 (the rest of the track dry). Clink: 'it was that Les Paul into a Marshall.'
+
+*The record:* Derrig '59 Les Paul replica → wah (Sweet Child solo) [reported] → Marshall 1959 Super Lead (S.I.R. #36, modded) → Marshall 1960 4x12 (V30s (Guitar World guess)) [reported] → Roland SRV-2000 (WTTJ intro, 318 ms). No mics are documented, and no delay on Sweet Child.
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
@@ -618,6 +668,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* 1974 Les Paul Custom (stock, bridge pickup) -> MXR Distortion+ (Output 10, Distortion 4, almost always on) -> MXR 10-band EQ (125 Hz +3, 250 +7, 500 +10, 1k +6, 2k +3, 4k -2, 16k +3) -> Marshall 100 W 1959 Super Lead on a Variac at ~90-92 V -> two 4x12s (1960A/B with Altec 417-8H per Guitar World); amps in Ridge Farm's stone room, SM58 close, AKG 451 a few feet back, SM87 room mics. Rhythm double-tracked L/R; solos triple-tracked; Max Norman's AMS DMX 15-80S detune at mixdown.
 
+*The record:* 1974 Les Paul Custom → MXR Distortion+ (almost always on) → MXR 10-band EQ (mid boost) → Marshall 1959 Super Lead (Variac ~90-92 V) → Two Marshall 4x12s (Altec 417-8H (Guitar World)) [reported] → AMS DMX 15-80S (detune at mixdown). Guitar World's knob and EQ settings are by-ear estimates.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -638,6 +690,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 26** · dual-rig stereo — Master of Puppets (~212 BPM): Metallica, Master of Puppets (1986, Sweet Silence, Copenhagen; prod. Flemming Rasmussen)
 
 *Original rig:* Jackson King V -> Mesa/Boogie Mark IIC+ 'modified to work as a preamp' -> power amp disputed (a Marshall 2203, or a modified 100 W JCM800) -> speakers undocumented (Rasmussen left 'no notes indicating the successful candidate'); SM57 at the cone centre, B&K 4006, an AKG tube mic at 45 degrees ~4 ft back; no compression, a short Quantec QRS room; 'the rhythm at no point was less than four guitars'.
+
+*The record:* Jackson King V → Mesa/Boogie Mark IIC+ (used as a preamp) → Marshall 2203 / JCM800 (disputed) [reported] → undocumented (no notes kept) [inferred] → Quantec QRS room (short; no compression). Rasmussen left no notes on the speakers; sources disagree on the power amp.
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
@@ -665,6 +719,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Frankenstrat (one wax-potted PAF bridge humbucker, stock Strat vibrato), tuned down a half step -> MXR Phase 90 (speed 9-10 o'clock) -> stock 1968 Marshall 1959 Super Lead 100 W, everything on 10, Variac at ~89-90 V -> two basket-weave Marshall 4x12s (G12M-25 Greenback and JBL D120F), SM57s; two Univox EC-80 echo boxes on the tail and the closing 12th-fret harmonic ('That's not an Echoplex'), repeat rate set by the motor speed; Sunset Sound live echo chamber.
 
+*The record:* Frankenstrat → MXR Phase 90 (speed 9-10 o'clock) → Marshall 1959 Super Lead 100 W (1968, dimed, Variac ~90 V) → Two Marshall 4x12s (Greenback + JBL D120F) → Two Univox EC-80 echoes (the tail and last harmonic) → Sunset Sound echo chamber (panned opposite)
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -690,6 +746,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 28** · dual-rig stereo — Pride and Joy (126 BPM shuffle, Eb): Stevie Ray Vaughan and Double Trouble, Texas Flood (1983; cut Nov 24 1982 at Jackson Browne's Down Town Studio, LA, eng. Richard Mullen, mixed by Lincoln Clapp)
 
 *Original rig:* 'Number One' Strat (1962 body, 1963 neck, '59 pickup; .013-.058 strings, tuned down a half step) -> Ibanez Tube Screamer (the only effect: Drive off or low, Level full, Tone 12-3 o'clock) -> two Fender Vibroverbs (15-inch) plus Jackson Browne's 150 W Dumble ('Dumbleland') into a 4x12; one SM57 on a Vibroverb and one on the Dumble cab, 3-4 in off at ~45 degrees. Mullen: 'his sound came from a combination of the Fender and Dumble amps'. Ambience at the mix: an EMT plate.
+
+*The record:* 'Number One' Stratocaster → Ibanez Tube Screamer (TS9 vs TS808 contested) → Two Fender Vibroverbs (15-inch) → EMT plate (at the mix); right: 'Number One' Stratocaster → Ibanez Tube Screamer (TS9 vs TS808 contested) → Dumble 'Dumbleland' (150 W, Jackson Browne's) → 4x12 → EMT plate (at the mix). The sound was the Fender and Dumble together (Mullen); which amp carries this song is undocumented.
 
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
@@ -718,6 +776,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Fender Stratocaster (tuned down a half step) -> wah (intro; model undocumented, the Vox V846 is his only named one) -> Dallas Arbiter Fuzz Face (germanium; his main fuzz, inferred for this take) -> 100 W Marshall stacks (groundguitar documents the JTM45/100 Super 100 with 4x12s; no exact record for this session). Kramer screened the amp and miked it with a U67 and/or a Beyer M160, with compression, EQ and desk reverb; the room 'just resonates'. Eighth take is the master. No delay or modulation on the studio take.
 
+*The record:* Fender Stratocaster → wah (intro; model undocumented) → Dallas Arbiter Fuzz Face (germanium) [inferred] → Marshall 100 W stack (JTM45/100 (groundguitar)) [reported] → U67 / Beyer M160 (comp, EQ, desk reverb). No exact record of this session's amp exists; no delay or modulation on the studio take.
+
 *Voicing for the JP70 (rigs/README.md):* single-coil, on the drive capture
 
 | Slot | Role | Block | Default |
@@ -739,6 +799,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 30** — Bohemian Rhapsody, guitar solo (ballad ~72 BPM, Eb major): Queen, A Night at the Opera (1975; Rockfield, Roundhouse, Sarm, Scorpio, Wessex; prod. Roy Thomas Baker, eng. Mike Stone)
 
 *Original rig:* Red Special (Burns Tri-Sonics, neck and middle 'set against each other', i.e. out of phase; a sixpence pick) -> treble booster (by 1975 a silicon BC149 unit, not the original germanium Rangemaster, lost in 1973) -> Vox AC30. May: 'the fundamental tone that you hear is the guitar and the treble booster and the AC30'. Recorded on one track, few takes. The Deacy amp is on the outro's twin melody, not the solo. Studio delay undocumented.
+
+*The record:* Red Special (Burns Tri-Sonics) → treble booster (silicon BC149 by 1975) → Vox AC30. The number of AC30s, their settings and any studio delay on the solo are undocumented.
 
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
@@ -762,6 +824,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* 1959 Les Paul Standard (bought from Joe Walsh in early 1969, 'used to record Zeppelin II') -> on the solo a wah held in one position ('a depressed wah-wah pedal, as on Communication Breakdown') -> Page (Total Guitar, 2020): 'I was using the Super Beatle amps with the [Rickenbacker] Transonic cabinets... That's exactly what's on Whole Lotta Love' (a solid-state Vox; J.J. Blair's multitrack analysis agrees; John Paul Jones: 'a really small amplifier', close-miked). Middle section: theremin, the Les Paul, backwards echo and console 'knob twiddling'.
 
+*The record:* 1959 Les Paul Standard → wah, held in one position (the solo) → Vox Super Beatle (solid state) → Rickenbacker Transonic → backwards echo (middle section). Page named the amp in 2020; Songfacts says a 100 W Plexi.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -782,6 +846,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 32** · dual-rig stereo — Back in Black (94 BPM, E): AC/DC, Back in Black (1980; tracked April 1980 at Compass Point, Nassau, overdubs and mix at Electric Lady NYC; prod. Mutt Lange, eng. Tony Platt)
 
 *Original rig:* Malcolm (screened left): 1963 Gretsch Jet Firebird 'The Beast' (one bridge Filter'Tron) -> a 1971 Marshall Super Bass. Angus (right): 1971 Gibson SG Standard -> a 1970s 1959 Super Lead and a 1966-67 JTM50; Celestion G12-65 speakers; Schaffer-Vega wireless for the solos only (Platt). Several 50 W and 100 W heads, turned up only until the cabs sounded right; U67s (or U67 + U87) on different speakers, per song. 'AC/DC didn't want to hear effects': a little delay to spread the guitars, Compass Point's fairly dead room.
+
+*The record:* Gretsch Jet Firebird (Malcolm) → 1971 Marshall Super Bass → U67s, slight delay (Compass Point's dead room); right: Gibson SG (Angus) → Schaffer-Vega wireless (solos only) → Marshall 1959 Super Lead (1970s; also a JTM50) → Marshall 4x12 (Celestion G12-65) → U67s, slight delay (Compass Point's dead room). Angus's SG year is contested (1971 Standard or 1970 Custom); the delay time is undocumented.
 
 *Voicing for the JP70 (rigs/README.md):* left filtertron / right humbucker
 
@@ -810,6 +876,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* The album is all six-string: Petrucci dates his first seven-string to Awake (1994) (musicplayers.com 2007). He got his first Ibanez 'Picasso' for the record; the pickups are disputed (DiMarzio Humbucker From Hell + Tone Zone per Equipboard, Air Norton + Steve's Special per a fan wiki), and the fan wiki says the cleans used the middle position's inner coils. Rig: a Mesa Quad Preamp in the studio, two TriAxis live, into a Simul-Class 2:90 (Thomann), with a TC 2290 doing delay and modulation 'from the beginning' and a Lexicon PCM70 (Line 6's tour template). The clean amp itself isn't documented; forum posts name a Roland JC-120, which is what this uses. Rates and times aren't documented
 
+*The record:* Ibanez 'Picasso' (six-string) → Roland JC-120 (per forum posts) [reported] → TC 2290 (delay + modulation) [reported] → Lexicon PCM70 (reverb) [reported]. The studio rig was a Mesa Quad Preamp into a Simul-Class 2:90; the clean amp, rates and times aren't documented, and the rack is from the tour template.
+
 *Voicing for the JP70 (rigs/README.md):* single-coil
 
 | Slot | Role | Block | Default |
@@ -830,6 +898,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 34** · dual-rig stereo — The rhythm tone of Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): Pull Me Under, Take the Time
 
 *Original rig:* Six-string in standard E (Pull Me Under per Line 6's tour template), Petrucci's first Ibanez 'Picasso'. A Mesa Quad Preamp in the studio and two TriAxis live into a Simul-Class 2:90 (Thomann); a 4x12 with Vintage 30s and a DBX 166 compressor in Line 6's tour template. Forum posts also name a Mark IIC+ or Mark IV. EQ settings, cab and mics on the record aren't documented
+
+*The record:* Ibanez 'Picasso' (six-string) → Mesa Quad Preamp (studio) → Mesa Simul-Class 2:90 → dbx 166 compressor (tour template) [reported] → 4x12 (Vintage 30s, tour template) [reported]. Forum posts also name a Mark IIC+ or Mark IV; the record's EQ, cab and mics aren't documented.
 
 *Voicing for the JP70 (rigs/README.md):* left humbucker / right humbucker
 
@@ -856,6 +926,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Same rig as the rhythm (Mesa Quad / TriAxis into a 2:90, Thomann, which calls the tone 'warm, fluid... drenched in delay'), with a TC 2290 ducked delay and a Lexicon PCM70 (Line 6's tour template). Times aren't documented. Petrucci's later rule for solos: more gain and more mids than rhythm, never scooped, highs trimmed (MusicRadar)
 
+*The record:* Ibanez 'Picasso' (six-string) → Mesa Quad Preamp (studio) → Mesa Simul-Class 2:90 → TC 2290 (ducked delay) [reported] → Lexicon PCM70 (reverb) [reported]. The rack is from the tour template and no delay times are documented.
+
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
 | Slot | Role | Block | Default |
@@ -875,6 +947,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 36** — The cleans of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the Endless Sacrifice intro, In the Name of God
 
 *Original rig:* Petrucci used 'one head and one 4x12 cabinet for everything', miked, recorded 'mostly dry', with 'a couple of songs where I recorded through a chorus pedal at the front' (BOSS Users Group); which songs isn't documented. The head was a Mesa Road King with a Rectifier 4x12 of Vintage 30s (musicplayers.com). Endless Sacrifice is D standard and In the Name of God C standard (forum lore). The clean channel's settings aren't documented
+
+*The record:* chorus pedal ('a couple of songs') → Mesa/Boogie Road King (clean settings unknown) → Mesa Rectifier 4x12 (Vintage 30s) → recorded mostly dry. Which songs used the chorus, and which guitar, aren't documented.
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 
@@ -896,6 +970,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 37** · dual-rig stereo — As I Am (Dream Theater, Train of Thought, 2003, prod. Petrucci and Portnoy): the rhythm tone
 
 *Original rig:* One Mesa Road King Series I and one 4x12 for 'the rhythms, the leads, the cleans, everything', recorded 'mostly dry', effects added in the mix (BOSS Users Group 2004; Road Kings 'starting with Train of Thought', 'a Rectifier sound... more saturated... a ton of gain', Music Player 2007). The 4x12 is his Rectifier Traditional with Vintage 30s ('ever since' Falling Into Infinity). Recorded on Long Island (Cove City), engineered by Doug Oberkircher, mixed by Kevin Shirley. As I Am is a six-string in C standard (Songsterr track tunings). No knob settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm and channel 3 Vintage for leads. Tempo about 130 BPM (Shazam 129); the solo has a delay
+
+*The record:* six-string, C standard → Mesa/Boogie Road King Series I (settings undocumented) → Mesa Rectifier 4x12 (Vintage 30s) → solo delay (added in the mix) [reported]. No knob settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm.
 
 *Voicing for the JP70 (rigs/README.md):* left humbucker / right humbucker
 
@@ -923,6 +999,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Original rig:* Petrucci recorded Train of Thought (2003) through one Mesa Road King Series I and his Rectifier Traditional 4x12 of Vintage 30s for 'the rhythms, the leads, the cleans, everything', 'mostly dry', effects added in the mix (BOSS Users Group 2004; Music Player 2007: 'a more saturated sound... a ton of gain'). His tech describes the Road King setup as channels one and three with six presets: two clean, two rhythm, two lead (Equipboard, a later tour, not the album). Forum lore: channel 4 Modern for rhythm, a lead mode for solos, and 'occasionally' a Tube Screamer-type pedal in front (Boogie Board, Grailtone); no album settings, mics or delay times are documented. This Dying Soul is a seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in C standard (Ernie Ball forum, unofficial)
 
+*The record:* seven-string (B) or six (C) → Tube Screamer-type ('occasionally' (forum)) [reported] → Mesa/Boogie Road King Series I (settings undocumented) → Mesa Rectifier 4x12 (Vintage 30s) → effects added in the mix (recorded mostly dry). No album settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm.
+
 *Voicing for the JP70 (rigs/README.md):* left humbucker / right humbucker
 
 | Slot | Role | Block | Default |
@@ -948,6 +1026,8 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 **PC 39** — The lead tone of Train of Thought (Dream Theater, 2003): the As I Am, This Dying Soul and Stream of Consciousness solos
 
 *Original rig:* Petrucci recorded Train of Thought (2003) through one Mesa Road King Series I and his Rectifier Traditional 4x12 of Vintage 30s for 'the rhythms, the leads, the cleans, everything', 'mostly dry', effects added in the mix (BOSS Users Group 2004; Music Player 2007: 'a more saturated sound... a ton of gain'). His tech describes the Road King setup as channels one and three with six presets: two clean, two rhythm, two lead (Equipboard, a later tour, not the album). Forum lore: channel 4 Modern for rhythm, a lead mode for solos, and 'occasionally' a Tube Screamer-type pedal in front (Boogie Board, Grailtone); no album settings, mics or delay times are documented. This Dying Soul is a seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in C standard (Ernie Ball forum, unofficial). Petrucci's own rule for solos: more gain and more mids than the rhythm, never scooped, highs trimmed (MusicRadar)
+
+*The record:* seven-string (B) or six (C) → Tube Screamer-type ('occasionally' (forum)) [reported] → Mesa/Boogie Road King Series I (settings undocumented) → Mesa Rectifier 4x12 (Vintage 30s) → effects added in the mix (recorded mostly dry). No album settings, mics or delay times are documented; forum lore says a lead mode for solos.
 
 *Voicing for the JP70 (rigs/README.md):* humbucker
 

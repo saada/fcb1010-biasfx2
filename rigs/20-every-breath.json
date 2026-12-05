@@ -105,5 +105,23 @@
     "chainPanRight": 1.0,
     "chainPanLinked": 1.0,
     "spreadEnabled": 0.0
+  },
+  "record": {
+    "guitar": "Modded Telecaster (neck PAF)",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "Roland JC-120",
+        "detail": "stereo chorus",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "Two SM57s, hard L/R",
+        "detail": "one dry, one chorused",
+        "sure": "documented"
+      }
+    ],
+    "note": "A Fender Twin Reverb played the straighter parts; no guitar delay is documented."
   }
 }

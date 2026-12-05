@@ -20,5 +20,15 @@
     {"role": "cab", "type": "ir", "tone_id": 45023, "model_id": 239354, "enabled": true, "label": "Mesa 4x12 Celestion V30, SM57"},
     {"role": "echo", "type": "echo", "delay_ms": 380, "feedback": 0.2, "cutoff_hz": 4500.0, "mix": 0.15, "enabled": true, "label": "Delay 380 ms"},
     {"role": "ambience", "type": "ir", "tone_id": 88464, "model_id": 745826, "enabled": true, "label": "Lexicon 480L Small Plate", "mix": 0.12, "trim_seconds": 1.5}
-  ]
+  ],
+  "record": {
+    "guitar": "",
+    "chain": [
+      {"kind": "pedal", "name": "chorus pedal", "detail": "'a couple of songs'", "sure": "documented"},
+      {"kind": "amp", "name": "Mesa/Boogie Road King", "detail": "clean settings unknown", "sure": "documented"},
+      {"kind": "cab", "name": "Mesa Rectifier 4x12", "detail": "Vintage 30s", "sure": "documented"},
+      {"kind": "studio", "name": "recorded mostly dry", "detail": "", "sure": "documented"}
+    ],
+    "note": "Which songs used the chorus, and which guitar, aren't documented."
+  }
 }

@@ -64,5 +64,29 @@
     "measured_lufs": -13.9,
     "measured_peak_dbfs": -5.0,
     "method": "bench: dry DI loop into Qtractor:Guitar/in_*, PCs into the FCB port at DI loop boundaries, 10.5 s of Qtractor:Rig/out per preset on one persistent pw-record node (compressor bypassed, limiter on); experiments D18"
+  },
+  "record": {
+    "guitar": "",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Fortin 33",
+        "detail": "3 o'clock",
+        "sure": "reported"
+      },
+      {
+        "kind": "amp",
+        "name": "Randall Satan",
+        "detail": "Ola Englund's head",
+        "sure": "reported"
+      },
+      {
+        "kind": "cab",
+        "name": "Albion 4x12",
+        "detail": "Audix D4 (our IR pick)",
+        "sure": "inferred"
+      }
+    ],
+    "note": "Not a record: Ola Englund's rig as a community capture describes it; the cab is our IR pick (experiments D18)."
   }
 }

@@ -111,5 +111,76 @@
       -14.4
     ],
     "pedals": "pedal levels set from a live toggle sweep: drive on/off step ~1.5 dB, boosts raised where they measured negative"
+  },
+  "record": {
+    "guitar": "Fender Mustang / Jaguar",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Boss DS-1",
+        "detail": "tone ~10 o'clock, level max",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "ProCo RAT",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "EHX Small Clone",
+        "detail": "chorus",
+        "sure": "documented"
+      },
+      {
+        "kind": "preamp",
+        "name": "Mesa/Boogie Studio Preamp",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "power",
+        "name": "Crown Power Base 2",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "4x12",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "SM57 / U87 / 414 close",
+        "detail": "very little room",
+        "sure": "documented"
+      }
+    ],
+    "right": {
+      "guitar": "Fender Mustang / Jaguar",
+      "chain": [
+        {
+          "kind": "pedal",
+          "name": "Boss DS-1",
+          "detail": "tone ~10 o'clock, level max",
+          "sure": "documented"
+        },
+        {
+          "kind": "amp",
+          "name": "Fender Bassman",
+          "detail": "doubles the heavy parts",
+          "sure": "documented"
+        },
+        {
+          "kind": "studio",
+          "name": "SM57 / U87 / 414 close",
+          "detail": "very little room",
+          "sure": "documented"
+        }
+      ]
+    },
+    "note": "Kurt's preamp settings and the Bassman's year are unknown; an AC30 played the cleans."
   }
 }

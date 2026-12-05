@@ -112,5 +112,40 @@
     "alignEnabled": 1.0,
     "alignWobbleEnabled": 1.0,
     "alignWobble": 0.2
+  },
+  "record": {
+    "guitar": "Les Paul / SG (Willis, Clark beds)",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "Marshall combo",
+        "detail": "'a little' one (Shipley)",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "Neumann U87 / U67",
+        "detail": "guitars recorded dry",
+        "sure": "documented"
+      }
+    ],
+    "right": {
+      "guitar": "Telecaster (Clark's top-end layer)",
+      "chain": [
+        {
+          "kind": "amp",
+          "name": "Marshall combo",
+          "detail": "'a little' one (Shipley)",
+          "sure": "documented"
+        },
+        {
+          "kind": "studio",
+          "name": "Neumann U87 / U67",
+          "detail": "guitars recorded dry",
+          "sure": "documented"
+        }
+      ]
+    },
+    "note": "Collen's Photograph solo went through a 50 W Marshall; Equipboard's 100 W 2203 heads conflict with Shipley."
   }
 }

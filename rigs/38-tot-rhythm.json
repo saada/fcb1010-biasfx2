@@ -114,5 +114,35 @@
     "alignWobbleEnabled": 1.0,
     "alignWobble": 0.25,
     "spreadEnabled": 0.0
+  },
+  "record": {
+    "guitar": "seven-string (B) or six (C)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Tube Screamer-type",
+        "detail": "'occasionally' (forum)",
+        "sure": "reported"
+      },
+      {
+        "kind": "amp",
+        "name": "Mesa/Boogie Road King Series I",
+        "detail": "settings undocumented",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Mesa Rectifier 4x12",
+        "detail": "Vintage 30s",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "effects added in the mix",
+        "detail": "recorded mostly dry",
+        "sure": "documented"
+      }
+    ],
+    "note": "No album settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm."
   }
 }

@@ -113,5 +113,58 @@
     "depth": 1.0,
     "mix": 0.5,
     "note": "Not on Pride and Joy: SRV's Fender Vibratone (Leslie) on Cold Shot / Couldn't Stand the Weather, slow rotor, low in the mix; a phaser approximates the rotor (no Doppler or horn)"
+  },
+  "record": {
+    "guitar": "'Number One' Stratocaster",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Ibanez Tube Screamer",
+        "detail": "TS9 vs TS808 contested",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Two Fender Vibroverbs",
+        "detail": "15-inch",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "EMT plate",
+        "detail": "at the mix",
+        "sure": "documented"
+      }
+    ],
+    "right": {
+      "guitar": "'Number One' Stratocaster",
+      "chain": [
+        {
+          "kind": "pedal",
+          "name": "Ibanez Tube Screamer",
+          "detail": "TS9 vs TS808 contested",
+          "sure": "documented"
+        },
+        {
+          "kind": "amp",
+          "name": "Dumble 'Dumbleland'",
+          "detail": "150 W, Jackson Browne's",
+          "sure": "documented"
+        },
+        {
+          "kind": "cab",
+          "name": "4x12",
+          "detail": "",
+          "sure": "documented"
+        },
+        {
+          "kind": "studio",
+          "name": "EMT plate",
+          "detail": "at the mix",
+          "sure": "documented"
+        }
+      ]
+    },
+    "note": "The sound was the Fender and Dumble together (Mullen); which amp carries this song is undocumented."
   }
 }

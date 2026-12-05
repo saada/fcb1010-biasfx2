@@ -110,5 +110,34 @@
     "alignWobbleEnabled": 1.0,
     "alignWobble": 0.35,
     "spreadEnabled": 0.0
+  },
+  "record": {
+    "guitar": "1961 Fender Stratocaster",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "Mesa/Boogie Mark III",
+        "detail": "Coliseum head, dry stack",
+        "sure": "reported"
+      }
+    ],
+    "right": {
+      "guitar": "1961 Fender Stratocaster",
+      "chain": [
+        {
+          "kind": "rack",
+          "name": "Lexicon PCM41",
+          "detail": "very short delay",
+          "sure": "reported"
+        },
+        {
+          "kind": "amp",
+          "name": "Mesa/Boogie Mark III",
+          "detail": "Coliseum head, 2nd stack",
+          "sure": "reported"
+        }
+      ]
+    },
+    "note": "The split stack is forum hearsay, which also names a Roland JC-120 and a JCM800 combo; the amp is unresolved."
   }
 }

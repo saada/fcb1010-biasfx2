@@ -77,5 +77,23 @@
   "vibe": {
     "rate_hz": 1.5,
     "note": "Not on the record: the default slow throb"
+  },
+  "record": {
+    "guitar": "Red Special (Burns Tri-Sonics)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "treble booster",
+        "detail": "silicon BC149 by 1975",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Vox AC30",
+        "detail": "",
+        "sure": "documented"
+      }
+    ],
+    "note": "The number of AC30s, their settings and any studio delay on the solo are undocumented."
   }
 }

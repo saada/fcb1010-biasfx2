@@ -59,5 +59,29 @@
     "measured_lufs": -14.1,
     "measured_peak_dbfs": -3.3,
     "method": "bench: dry DI loop into Qtractor:Guitar/in_*, PCs into the FCB port, 5.2 s of Qtractor:Rig/out per preset (compressor bypassed, limiter on); experiments D17"
+  },
+  "record": {
+    "guitar": "",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Fortin 33",
+        "detail": "3 o'clock",
+        "sure": "reported"
+      },
+      {
+        "kind": "amp",
+        "name": "Randall Satan",
+        "detail": "Ola Englund's own",
+        "sure": "reported"
+      },
+      {
+        "kind": "cab",
+        "name": "Res 'New Old Dude' IR",
+        "detail": "baked into the capture",
+        "sure": "reported"
+      }
+    ],
+    "note": "Not a record: a community full-rig capture said to be Ola Englund's own amp."
   }
 }

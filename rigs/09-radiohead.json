@@ -138,5 +138,70 @@
       -17.1
     ],
     "pedals": "pedal levels set from a live toggle sweep: drive on/off step ~1.5 dB, boosts raised where they measured negative"
+  },
+  "record": {
+    "guitar": "Fender Telecaster Plus (Jonny)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Marshall ShredMaster",
+        "detail": "gain 3 o'clock, contour min",
+        "sure": "documented"
+      },
+      {
+        "kind": "fx",
+        "name": "Roland RE-201 Space Echo",
+        "detail": "tape echo",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Fender Eighty-Five",
+        "detail": "clean channel, T4 M4 B4",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "St Catherine's Court",
+        "detail": "ballroom ambience (OKC)",
+        "sure": "documented"
+      }
+    ],
+    "right": {
+      "guitar": "Rickenbacker / Strat (Ed)",
+      "chain": [
+        {
+          "kind": "pedal",
+          "name": "MXR phaser",
+          "detail": "",
+          "sure": "documented"
+        },
+        {
+          "kind": "rack",
+          "name": "Korg A2",
+          "detail": "",
+          "sure": "documented"
+        },
+        {
+          "kind": "pedal",
+          "name": "Boss DD-5",
+          "detail": "delay",
+          "sure": "documented"
+        },
+        {
+          "kind": "amp",
+          "name": "Vox AC30 Top Boost",
+          "detail": "clean",
+          "sure": "documented"
+        },
+        {
+          "kind": "studio",
+          "name": "St Catherine's Court",
+          "detail": "ballroom ambience (OKC)",
+          "sure": "documented"
+        }
+      ]
+    },
+    "note": "Jonny's OK Computer cleans went through an AC30; per-song settings vary across both albums."
   }
 }

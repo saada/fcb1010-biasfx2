@@ -108,5 +108,23 @@
       -17.0
     ],
     "method": "bench: dry DI loop into Qtractor:Guitar/in_*, PCs into the FCB port at DI loop boundaries, 10.5 s of Qtractor:Rig/out per preset on one persistent pw-record node (compressor bypassed, limiter on); experiments D18"
+  },
+  "record": {
+    "guitar": "",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "Stormblade A2",
+        "detail": "Glenn Fricker's NAM model",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "SMG UK V30 4x12",
+        "detail": "SM57 + MD 440",
+        "sure": "documented"
+      }
+    ],
+    "note": "Not a record: Spectre Media Group's free amp model and its two cab IRs."
   }
 }

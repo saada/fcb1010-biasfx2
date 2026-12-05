@@ -68,5 +68,23 @@
     "alignEnabled": 1.0,
     "alignWobbleEnabled": 1.0,
     "alignWobble": 0.25
+  },
+  "record": {
+    "guitar": "Telecaster (Rick Savage)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Boss CE-2",
+        "detail": "Clark, per Equipboard",
+        "sure": "reported"
+      },
+      {
+        "kind": "preamp",
+        "name": "JHS Rock-Box",
+        "detail": "reverb + chorus buttons",
+        "sure": "documented"
+      }
+    ],
+    "note": "Only Lange and Nigel Green knew the Rock-Box settings; Clark and Collen played the solo through Rockmans."
   }
 }

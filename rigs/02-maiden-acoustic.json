@@ -107,5 +107,17 @@
   "levels": {
     "target_lufs": -15.0,
     "method": "offline: experiments/level_loop.py over rigsim --exact (D18 DI bench, rig bus limiter)"
+  },
+  "record": {
+    "guitar": "steel-string acoustic (model undocumented)",
+    "chain": [
+      {
+        "kind": "studio",
+        "name": "undocumented",
+        "detail": "mic or DI, no effects named",
+        "sure": "inferred"
+      }
+    ],
+    "note": "Only a tab marks the intro and verse as acoustic; the instrument, player and effects aren't documented."
   }
 }

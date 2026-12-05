@@ -104,5 +104,35 @@
       -6.1,
       -29.4
     ]
+  },
+  "record": {
+    "guitar": "Ernie Ball JP7 / Blackmachine B6",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Maxon OD808",
+        "detail": "zero drive",
+        "sure": "reported"
+      },
+      {
+        "kind": "preamp",
+        "name": "Axe-Fx II",
+        "detail": "amp model as preamp (P2)",
+        "sure": "documented"
+      },
+      {
+        "kind": "power",
+        "name": "Peavey 5150",
+        "detail": "power section (P2)",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Mesa 4x12",
+        "detail": "Vintage 30s, miked",
+        "sure": "reported"
+      }
+    ],
+    "note": "Periphery II is the Axe-Fx through a 5150 power section; the debut's Axe-Fx Ultra, the OD808 and the cab are forum reports, and obZen used a Fortin 33 into a Dual Rectifier."
   }
 }

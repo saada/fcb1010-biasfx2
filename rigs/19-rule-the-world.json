@@ -69,5 +69,35 @@
   "params": {
     "spreadEnabled": 1.0,
     "spreadWobbleEnabled": 0.0
+  },
+  "record": {
+    "guitar": "Fender 'The Strat' (walnut)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Boss CS-2",
+        "detail": "compressor, Cornish board",
+        "sure": "inferred"
+      },
+      {
+        "kind": "pedal",
+        "name": "Boss CE-2",
+        "detail": "chorus, Cornish board",
+        "sure": "inferred"
+      },
+      {
+        "kind": "pedal",
+        "name": "digital delay",
+        "detail": "Cornish board",
+        "sure": "inferred"
+      },
+      {
+        "kind": "amp",
+        "name": "Roland JC-120",
+        "detail": "'possibly' (Cornish)",
+        "sure": "inferred"
+      }
+    ],
+    "note": "No song-level amp or effects source exists; this is the Pete Cornish board credited to Orzabal."
   }
 }

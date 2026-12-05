@@ -81,5 +81,53 @@
     "measured_peak_dbfs": 0.8,
     "method": "live sweep, user playing one riff, 10 s per preset, output +12 dB",
     "pedals": "pedal levels set from a live toggle sweep: drive on/off step ~1.5 dB, boosts raised where they measured negative"
+  },
+  "record": {
+    "guitar": "Black Strat (DiMarzio FS-1)",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "MXR Dyna Comp",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "Big Muff (Ram's Head)",
+        "detail": "c.1974, The Wall",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Hiwatt DR103",
+        "detail": "linked, Normal 7 / Brill 4.5",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "WEM Starfinder 4x12",
+        "detail": "Fane Crescendos",
+        "sure": "documented"
+      },
+      {
+        "kind": "fx",
+        "name": "Yamaha RA-200 rotary",
+        "detail": "split, studio",
+        "sure": "documented"
+      },
+      {
+        "kind": "fx",
+        "name": "MXR DDL delay",
+        "detail": "~440-500 ms, 3-4 repeats",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "studio plate reverb",
+        "detail": "at the mix",
+        "sure": "documented"
+      }
+    ],
+    "note": "The Tube Driver, Sovtek Muff, Doppola rotary and TC 2290 belong to the live 1988 and 1994 rigs."
   }
 }

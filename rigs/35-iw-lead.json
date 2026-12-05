@@ -17,5 +17,15 @@
     {"role": "cab", "type": "ir", "tone_id": 45023, "model_id": 239354, "enabled": true, "label": "Mesa 4x12 Celestion V30, SM57", "eq": [0.0, 0.0, 1.0, 0.0, -1.5, -2.0]},
     {"role": "echo", "type": "echo", "delay_ms": 420, "feedback": 0.3, "cutoff_hz": 4500.0, "mix": 0.22, "enabled": true, "label": "TC 2290-style delay 420 ms"},
     {"role": "ambience", "type": "ir", "tone_id": 88464, "model_id": 745818, "enabled": true, "label": "Lexicon 480L Large Hall (PCM70 stand-in)", "mix": 0.15, "trim_seconds": 2.0}
-  ]
+  ],
+  "record": {
+    "guitar": "Ibanez 'Picasso' (six-string)",
+    "chain": [
+      {"kind": "preamp", "name": "Mesa Quad Preamp", "detail": "studio", "sure": "documented"},
+      {"kind": "power", "name": "Mesa Simul-Class 2:90", "detail": "", "sure": "documented"},
+      {"kind": "rack", "name": "TC 2290", "detail": "ducked delay", "sure": "reported"},
+      {"kind": "rack", "name": "Lexicon PCM70", "detail": "reverb", "sure": "reported"}
+    ],
+    "note": "The rack is from the tour template and no delay times are documented."
+  }
 }

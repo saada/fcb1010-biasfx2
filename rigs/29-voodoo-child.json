@@ -72,5 +72,35 @@
     "depth": 1.0,
     "mix": 1.0,
     "note": "Not on the 1968 studio take: Hendrix's live Uni-Vibe (1969-70, Woodstock, Band of Gypsys), slow and fully mixed"
+  },
+  "record": {
+    "guitar": "Fender Stratocaster",
+    "chain": [
+      {
+        "kind": "wah",
+        "name": "wah",
+        "detail": "intro; model undocumented",
+        "sure": "documented"
+      },
+      {
+        "kind": "pedal",
+        "name": "Dallas Arbiter Fuzz Face",
+        "detail": "germanium",
+        "sure": "inferred"
+      },
+      {
+        "kind": "amp",
+        "name": "Marshall 100 W stack",
+        "detail": "JTM45/100 (groundguitar)",
+        "sure": "reported"
+      },
+      {
+        "kind": "studio",
+        "name": "U67 / Beyer M160",
+        "detail": "comp, EQ, desk reverb",
+        "sure": "documented"
+      }
+    ],
+    "note": "No exact record of this session's amp exists; no delay or modulation on the studio take."
   }
 }

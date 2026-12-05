@@ -26,5 +26,15 @@
     {"role": "echo", "type": "echo", "delay_ms": 420, "feedback": 0.25, "cutoff_hz": 5000.0, "mix": 0.15, "enabled": false, "label": "Delay 420 ms (SW9)"},
     {"role": "ambience", "type": "ir", "tone_id": 88464, "model_id": 745823, "enabled": true, "label": "Lexicon 480L Small Wood Room", "mix": 0.08, "trim_seconds": 1.0}
   ],
-  "params": {"chainPanLeft": 0.0, "chainPanRight": 1.0, "chainPanLinked": 1.0, "alignEnabled": 1.0, "alignWobbleEnabled": 1.0, "alignWobble": 0.25, "spreadEnabled": 0.0}
+  "params": {"chainPanLeft": 0.0, "chainPanRight": 1.0, "chainPanLinked": 1.0, "alignEnabled": 1.0, "alignWobbleEnabled": 1.0, "alignWobble": 0.25, "spreadEnabled": 0.0},
+  "record": {
+    "guitar": "Ibanez 'Picasso' (six-string)",
+    "chain": [
+      {"kind": "preamp", "name": "Mesa Quad Preamp", "detail": "studio", "sure": "documented"},
+      {"kind": "power", "name": "Mesa Simul-Class 2:90", "detail": "", "sure": "documented"},
+      {"kind": "rack", "name": "dbx 166 compressor", "detail": "tour template", "sure": "reported"},
+      {"kind": "cab", "name": "4x12", "detail": "Vintage 30s, tour template", "sure": "reported"}
+    ],
+    "note": "Forum posts also name a Mark IIC+ or Mark IV; the record's EQ, cab and mics aren't documented."
+  }
 }

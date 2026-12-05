@@ -117,5 +117,23 @@
   "levels": {
     "target_lufs": -15.0,
     "method": "offline: experiments/level_loop.py over rigsim --exact (D18 DI bench, rig bus limiter); the DAW chorus isn't simulated"
+  },
+  "record": {
+    "guitar": "Dave Murray's '57 Stratocaster",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "Boss chorus",
+        "detail": "Smith's (1983); use inferred",
+        "sure": "inferred"
+      },
+      {
+        "kind": "amp",
+        "name": "Marshall JCM800 2203",
+        "detail": "volume rolled back",
+        "sure": "reported"
+      }
+    ],
+    "note": "No source documents these clean parts track by track; the amp is ToneMirror's unsourced listing, and a GK 250ML with chorus on Seventh Son is a weak listing."
   }
 }

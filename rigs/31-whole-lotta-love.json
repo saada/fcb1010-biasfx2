@@ -64,5 +64,35 @@
   "vibe": {
     "rate_hz": 1.5,
     "note": "Not on the record: the default slow throb"
+  },
+  "record": {
+    "guitar": "1959 Les Paul Standard",
+    "chain": [
+      {
+        "kind": "wah",
+        "name": "wah, held in one position",
+        "detail": "the solo",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Vox Super Beatle",
+        "detail": "solid state",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Rickenbacker Transonic",
+        "detail": "",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "backwards echo",
+        "detail": "middle section",
+        "sure": "documented"
+      }
+    ],
+    "note": "Page named the amp in 2020; Songfacts says a 100 W Plexi."
   }
 }

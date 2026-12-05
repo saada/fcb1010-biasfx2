@@ -110,5 +110,41 @@
     "spreadEnabled": 1.0,
     "spreadWobbleEnabled": 1.0,
     "spreadWobble": 0.3
+  },
+  "record": {
+    "guitar": "Frankenstrat",
+    "chain": [
+      {
+        "kind": "pedal",
+        "name": "MXR Phase 90",
+        "detail": "speed 9-10 o'clock",
+        "sure": "documented"
+      },
+      {
+        "kind": "amp",
+        "name": "Marshall 1959 Super Lead 100 W",
+        "detail": "1968, dimed, Variac ~90 V",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Two Marshall 4x12s",
+        "detail": "Greenback + JBL D120F",
+        "sure": "documented"
+      },
+      {
+        "kind": "fx",
+        "name": "Two Univox EC-80 echoes",
+        "detail": "the tail and last harmonic",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "Sunset Sound echo chamber",
+        "detail": "panned opposite",
+        "sure": "documented"
+      }
+    ],
+    "note": ""
   }
 }

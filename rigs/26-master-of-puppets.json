@@ -111,5 +111,35 @@
     "alignEnabled": 1.0,
     "alignWobbleEnabled": 1.0,
     "alignWobble": 0.15
+  },
+  "record": {
+    "guitar": "Jackson King V",
+    "chain": [
+      {
+        "kind": "preamp",
+        "name": "Mesa/Boogie Mark IIC+",
+        "detail": "used as a preamp",
+        "sure": "documented"
+      },
+      {
+        "kind": "power",
+        "name": "Marshall 2203 / JCM800",
+        "detail": "disputed",
+        "sure": "reported"
+      },
+      {
+        "kind": "cab",
+        "name": "undocumented",
+        "detail": "no notes kept",
+        "sure": "inferred"
+      },
+      {
+        "kind": "studio",
+        "name": "Quantec QRS room",
+        "detail": "short; no compression",
+        "sure": "documented"
+      }
+    ],
+    "note": "Rasmussen left no notes on the speakers; sources disagree on the power amp."
   }
 }
