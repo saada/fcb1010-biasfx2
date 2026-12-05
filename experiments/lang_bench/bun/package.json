@@ -1,0 +1,8 @@
+{
+  "name": "lang-bench-bun",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "webview-bun": "^2.4.0"
+  }
+}

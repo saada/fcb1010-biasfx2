@@ -1,0 +1,8 @@
+lang,component,op,n,unit,best_ms,median_ms,repeats,note
+bun-jit,tuner,Estimator.feed per hop (all),1358,hop,0.0746,0.6212,1358,p99 1.246 ms max 3.748 ms; read+FFT tables 8.5 ms
+bun-jit,tuner,Estimator.feed per hop (pitched),1084,hop,0.4986,0.6460,1084,p99 1.258 ms
+bun-jit,echo,"analog_echo(320.0, 0.35, 8, 3500.0)",1,call,11.2479,13.2549,5,279482 bytes
+bun-jit,echo,"analog_echo(375.0, 0.3, 8, 5000.0)",1,call,5.2502,6.6454,5,272978 bytes
+bun-jit,echo,"analog_echo(440.0, 0.3, 8, 3200.0)",1,call,5.1588,5.3858,5,319814 bytes
+bun-jit,echo,"analog_echo(550.0, 0.5, 8, 2800.0)",1,call,7.0142,7.1808,5,636668 bytes
+bun-jit,echo,"analog_echo(300.0, 0.6, 8, 2800.0)",1,call,4.3099,4.5591,5,348698 bytes

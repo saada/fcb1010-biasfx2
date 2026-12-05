@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The minimal GuitarMood-like window as a web page (experiments D43): what a Bun webview UI renders.
+     ?drive=self: the page animates itself at 100 Hz after IDLE ms (the WebKitGTK run);
+     otherwise the host calls set(v) (Bun.WebView over CDP). -->
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; width: 800px; height: 480px; background: #1e1e2e; font-family: sans-serif; overflow: hidden }
+#t { position: absolute; left: 32px; top: 32px; color: #cdd6f4; font-size: 32px }
+#v { position: absolute; left: 32px; top: 96px; color: #a6adc8; font-size: 24px }
+#bar { position: absolute; left: 32px; top: 150px; width: 736px; height: 40px; background: #313244; border-radius: 6px }
+#fill { width: 0; height: 40px; background: #a6e3a1; border-radius: 6px }
+</style></head><body>
+<div id="t">GuitarMood · minimal</div><div id="v">EXP A  0</div><div id="bar"><div id="fill"></div></div>
+<script>
+var frames = 0;
+function set(v) { document.getElementById("v").textContent = "EXP A  " + v;
+  document.getElementById("fill").style.width = (736 * v / 127) + "px"; }
+function count() { frames++; requestAnimationFrame(count); }
+var q = new URLSearchParams(location.search);
+if (q.get("drive") === "self") {
+  setTimeout(function () { var k = 0; setInterval(function () { k++; var ph = (k % 200) / 200;
+    set(Math.round(127 * Math.abs(1 - 2 * ph))); }, 10); }, Number(q.get("idle") || 30000));
+}
+requestAnimationFrame(function () { requestAnimationFrame(function () {
+  document.title = "FIRST_FRAME"; }); });
+</script></body></html>

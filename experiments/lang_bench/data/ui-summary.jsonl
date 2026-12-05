@@ -1,0 +1,1 @@
+{"variant": "gm-pyside", "first_frame_s": [0.643, 0.428], "idle_cpu_pct": 0.35, "stream_cpu_pct": 22.89, "idle_pss_mb": 131.17, "idle_rss_mb": 171.96, "stream_pss_mb": 131.82, "threads": 29, "procs": 2, "frames": ["FRAMES idle 4 stream 940"], "err_before": "17:40:33,8544,3156,0.42", "err_after": "17:41:10,8726,3220,0.85", "at": "17:41:11"}

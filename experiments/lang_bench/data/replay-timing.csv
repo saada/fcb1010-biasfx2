@@ -1,0 +1,6 @@
+lang,ns_per_action_best,ns_per_action_median,identical_to_python
+python,1843,1910,yes
+rust,40,42,yes
+bun-jit,130,154,yes
+bun-bytecode,126,153,yes
+bun-aot,163,170,yes

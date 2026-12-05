@@ -1,0 +1,32 @@
+tid,name,cpu_pct
+1222505,guitarmood,1.65
+1222464,guitarmood,0.565
+1222988,guitarmood,0.089
+1222480,guitarmood,0.0
+1222481,guitarmood,0.0
+1222482,guitarmood,0.0
+1222483,guitarmood,0.0
+1222484,guitarmood,0.0
+1222485,guitarmood,0.0
+1222486,guitarmood,0.0
+1222487,guitarmood,0.0
+1222488,guitarmood,0.0
+1222489,guitarmood,0.0
+1222490,guitarmood,0.0
+1222491,QDBusConnection,0.0
+1222492,[pango] fontcon,0.0
+1222493,pool-spawner,0.0
+1222495,gmain,0.0
+1222497,gdbus,0.0
+1222498,dconf worker,0.0
+1222499,WaylandEventThr,0.0
+1222500,WaylandEventThr,0.0
+1222502,QQmlThread,0.0
+1222503,python:disk$0,0.0
+1222504,python:sh0,0.0
+1222506,guitarmood,0.0
+1222512,QSGRenderThread,0.0
+1222513,python:traceq0,0.0
+1222514,python:gdrv0,0.0
+1222516,python:traceq0,0.0
+1222517,python:gdrv0,0.0
