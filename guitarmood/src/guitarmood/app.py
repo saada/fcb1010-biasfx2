@@ -47,6 +47,7 @@ class Bridge(QObject):
     _status = Signal(object)
     _adopt = Signal(object)
     guitarsChanged = Signal()
+    pedalsChanged = Signal()
     tunerChanged = Signal()
     vibeChanged = Signal()
     _vibePatch = Signal(object)
@@ -59,6 +60,8 @@ class Bridge(QObject):
         self.board = Board()
         self.rig = RigState(self.board)
         self._state = self.rig.snapshot()
+        self._pedalsv = {k: self._state[k] for k in ("expA", "expB")}
+        self._pedal_dirty = False
         self._statusv = {"engine": "starting", "detail": "", "fcb": None, "fcbDetail": "", "warning": "",
                          "pitch": self._pitch_at_start()}
         self._colors, self._stamp = theme.palette(), theme.stamp()
@@ -176,7 +179,12 @@ class Bridge(QObject):
         rows = [{"id": j["id"], "prompt": j["prompt"], "kind": j["kind"], "state": j["state"],
                  "elapsed": round(j.get("elapsed") or 0), "cost": j.get("cost") or 0,
                  "result": j.get("result") or {}, "error": j.get("error", "")} for j in jobs]
-        self._on_vibe_patch({"jobs": rows, "selected": sel, "log": vibe.log(sel) if sel else []})
+        patch = {"jobs": rows, "selected": sel, "log": vibe.log(sel) if sel else []}
+        if any(self._vibev.get(k) != v for k, v in patch.items()):  # unchanged: no redraw (D44)
+            self._on_vibe_patch(patch)
+        # every second while a job runs or the panel is open, else every 15 s (the top-bar badge)
+        busy = self.vibe_open or any(r["state"] == "running" for r in rows)
+        self._vibeTimer.setInterval(1000 if busy else 15000)
 
     @Slot(str, str)
     def vibeStart(self, prompt, kind):
@@ -191,6 +199,14 @@ class Bridge(QObject):
             except Exception as e:  # noqa: BLE001
                 self._vibePatch.emit({"busy": "", "error": f"{type(e).__name__}: {e}"})
         threading.Thread(target=run, daemon=True, name="vibe-start").start()
+
+    vibe_open = False
+
+    @Slot(bool)
+    def setVibeOpen(self, is_open):
+        self.vibe_open = is_open
+        if is_open:
+            self._vibe_poll()
 
     @Slot(str)
     def vibeSelect(self, job_id):
@@ -457,13 +473,18 @@ class Bridge(QObject):
 
     # ---------------------------------------------------------------- internals
     def _on_event(self, ev, via="pedal"):
-        if not (ev[0] == "cc" and ev[2] in self.rig.exp):  # rocking a pedal isn't a press
+        pedal = ev[0] in ("pb", "whammy") or (ev[0] == "cc" and ev[2] in self.rig.exp)
+        if not pedal:  # rocking a pedal isn't a press
             self.rig.via = via
+        armed = self.rig.whammy["armed"]
         if action := self.rig.feed(ev):
             self.engine.act(action)
             if action[0] == "tuner":
                 self._tuner(action[1])
-        self._dirty = True
+        if pedal and self.rig.whammy["armed"] == armed:
+            self._pedal_dirty = True  # only the pedal readouts move: no board rebuild (D44)
+        else:
+            self._dirty = True
 
     @staticmethod
     def _pitch_at_start():
@@ -495,9 +516,22 @@ class Bridge(QObject):
 
     def _flush(self):
         if self._dirty:
-            self._dirty = False
+            self._dirty = self._pedal_dirty = False
             self._state = self.rig.snapshot()
+            self._pedalsv = {k: self._state[k] for k in ("expA", "expB")}
             self.stateChanged.emit()
+            self.pedalsChanged.emit()
+        elif self._pedal_dirty:
+            self._pedal_dirty = False
+            pedals = self.rig.pedals()
+            if pedals != self._pedalsv:
+                self._pedalsv = pedals
+                self.pedalsChanged.emit()
+
+    @Property("QVariantMap", notify=pedalsChanged)
+    def pedals(self):
+        """EXP A / EXP B (and the whammy's live pitch): the fast channel."""
+        return self._pedalsv
 
     def _check_theme(self):
         if (s := theme.stamp()) != self._stamp:

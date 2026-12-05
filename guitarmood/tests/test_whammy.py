@@ -220,8 +220,9 @@ def test_the_board_shows_the_whammy_for_the_hardtail():
     snap = rig.snapshot()
     assert snap["expA"]["readout"] == "-7.0 st" and snap["expA"]["value"] == pytest.approx(52 / 127)
     stage = next(s for s in rig.chain() if s["role"] == "whammy")
-    assert stage["detail"] == "-7.0 st" and stage["on"] is True
-    assert (stage["gear"]["type"], stage["gear"]["model"], stage["gear"]["sub"]) == ("wah", "Whammy", "-7.0 st")
+    assert stage["on"] is True and stage["detail"] == ""  # the live pitch rides the fast pedal channel (D44)
+    assert rig.pedals()["expA"]["readout"] == "-7.0 st"
+    assert (stage["gear"]["type"], stage["gear"]["model"]) == ("wah", "Whammy")  # the treadle reads its pitch from rig.pedals
     assert not any(s["role"] == "wah" for s in rig.chain())
     rig.feed(("cc", 0, qr.CC_WAH, 127))  # an on-screen SW6: the router reports the arm, never the wah
     assert rig.daw["wah"] is False

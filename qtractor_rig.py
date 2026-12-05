@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["alsa-midi>=1.0.4"]
+# dependencies = ["alsa-midi>=1.0.4", "numpy"]
 # ///
 """Run the FCB1010 + TONE3000 rig inside Qtractor — generated, never clicked.
 

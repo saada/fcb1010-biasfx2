@@ -312,7 +312,7 @@ Item {
                         anchors { left: parent.left; bottom: parent.bottom; margins: 7 * board.u }
                         Text {
                             visible: slot.g.model === "Whammy"
-                            text: slot.g.sub || ""
+                            text: rig.pedals && rig.pedals.expA && rig.pedals.expA.readout ? rig.pedals.expA.readout : ""  // live pitch
                             color: "#f5f5f5"
                             font { family: board.fontFamily; pixelSize: 10 * board.u; bold: true }
                         }

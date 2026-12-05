@@ -45,7 +45,7 @@ Rectangle {
             height: parent.height * pedal.level
             radius: parent.radius
             color: pedal.p.live ? pedal.hue : pedal.c.muted
-            Behavior on height { NumberAnimation { duration: 60 } }
+            // no Behavior: the pedal already streams at up to 100 Hz; an animation per value kept it redrawing every frame (D44)
         }
     }
     Text {  // a pedal with a readout (EXP B: the volume stage's dB) shows it under the travel %

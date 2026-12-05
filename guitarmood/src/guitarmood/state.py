@@ -287,7 +287,7 @@ class RigState:
             add({"role": "tuner", "name": "Tuner", "label": "mutes the rig", "detail": "", "on": self.tuning, "daw": True},
                 sw=sw_of["tuner"])
         if "wah" in toggles and self.whammy_mode:  # SW6 + EXP A are the whammy with this guitar (D39)
-            add({"role": "whammy", "name": "Whammy", "label": "EXP A", "detail": self.whammy_readout(),
+            add({"role": "whammy", "name": "Whammy", "label": "EXP A", "detail": "",  # its live pitch: pedals()
                  "on": self.whammy["armed"], "daw": True}, sw=sw_of["wah"])
         elif "wah" in toggles:
             add({"role": "wah", "name": "Wah", "label": "EXP A", "detail": "", "on": self.daw["wah"], "daw": True}, sw=sw_of["wah"])
@@ -332,6 +332,20 @@ class RigState:
         return (self.board.rigs.get(pc) or {}).get("record")
 
     # ---------------------------------------------------------------- output
+    def pedals(self):
+        """The expression pedals alone: they stream (EXP at ~100 Hz, the whammy's glide at 250 Hz), so
+        GuitarMood sends them on their own small channel instead of rebuilding the whole board."""
+        return {
+            "expA": ({"cc": qr.CC_WAH_SWEEP, "label": "Whammy", "live": self.whammy["armed"],
+                      "value": None if self.whammy["raw"] is None else self.whammy["raw"] / 127,
+                      "readout": self.whammy_readout(), "whammy": True}
+                     if self.whammy_mode else
+                     {"cc": qr.CC_WAH_SWEEP, "label": "Wah sweep", "value": self.exp[qr.CC_WAH_SWEEP],
+                      "live": self.daw["wah"]}),
+            "expB": {"cc": fcb.VOLUME_CC, "label": "Volume", "value": self.exp[fcb.VOLUME_CC], "live": True,
+                     "readout": volume_readout(self.volume_cc)},
+        }
+
     def snapshot(self):
         b = self.board
         bank = b.banks[self.bank]
@@ -383,14 +397,7 @@ class RigState:
             "name": bank.name, "tagline": bank.tagline,
             "facts": facts, "playing": playing, "synced": self.synced,
             "switches": switches,
-            "expA": ({"cc": qr.CC_WAH_SWEEP, "label": "Whammy", "live": self.whammy["armed"],
-                      "value": None if self.whammy["raw"] is None else self.whammy["raw"] / 127,
-                      "readout": self.whammy_readout(), "whammy": True}
-                     if self.whammy_mode else
-                     {"cc": qr.CC_WAH_SWEEP, "label": "Wah sweep", "value": self.exp[qr.CC_WAH_SWEEP],
-                      "live": self.daw["wah"]}),
-            "expB": {"cc": fcb.VOLUME_CC, "label": "Volume", "value": self.exp[fcb.VOLUME_CC], "live": True,
-                     "readout": volume_readout(self.volume_cc)},
+            **self.pedals(),
             "tuning": self.tuning,
             "chain": self.chain(),
             "record": self.record(),

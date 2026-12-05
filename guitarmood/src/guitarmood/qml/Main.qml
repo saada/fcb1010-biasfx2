@@ -456,12 +456,12 @@ Window {
                         Pedal {
                             Layout.fillHeight: true
                             Layout.preferredWidth: 104 * win.u
-                            name: "EXP A"; p: win.st.expA; u: win.u; hue: win.c.magenta
+                            name: "EXP A"; p: rig.pedals.expA; u: win.u; hue: win.c.magenta
                         }
                         Pedal {
                             Layout.fillHeight: true
                             Layout.preferredWidth: 104 * win.u
-                            name: "EXP B"; p: win.st.expB; u: win.u; hue: win.c.accent
+                            name: "EXP B"; p: rig.pedals.expB; u: win.u; hue: win.c.accent
                         }
                     }
 
@@ -657,6 +657,7 @@ Window {
         id: vibePanel
         anchors.fill: parent
         visible: win.vibeOpen
+        onVisibleChanged: rig.setVibeOpen(visible)
         c: win.c; u: win.compact ? win.u * 0.9 : win.u * 1.1; fontFamily: rig.font
         onClose: win.vibeOpen = false
     }

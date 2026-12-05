@@ -1841,3 +1841,32 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   - My own: the first full `cargo build` (all cores, nice 19) coincided with ERR 0 → 9, and the Slint build's fat-LTO link (nice 19, -j2) with a 115-xrun burst at 17:08:34–17:09:05 (B/Q 0.45 → ~1.0, package 96–97 °C). Plex Media Server restarted a minute later, so I can't separate the causes, but builds at nice 19 do not protect the rig: they heat the package and Qtractor's DSP slows. I stopped building after that.
   - The ERR log stopped updating at 17:41:15 (the UI runs after that aren't covered); `errcheck` at 17:45 read Qtractor ERR 1 070 on a restarted Qtractor.
 - **Not measured:** an interleaved rerun under identical load (`bench_interleaved.py` is written, not run), and closed-loop throughput (the open-loop flood overran every router's input FIFO: ENOSPC — the Python router would raise and restart there too; the fixed probe isn't rebuilt). On-screen (GPU, Wayland) UI CPU: all UI numbers are offscreen software rendering, and Bun.WebView is headless only. cxx-qt itself (the Qt runner stands in). The Qt runner's first frame. Rig impact per language: confounded, above. Nothing was sent to the live FCB/Qtractor ports; `~/.config/TONE3000` and `rig.qtr` were not touched.
+
+## D44 — The three fixes D43 pointed at: the board while a pedal streams, preset builds, rig start
+
+- **Question:** D43 found Python's control-plane cost was not audible. The real costs were the full board at 23 % of a core while an EXP pedal streams, a 14.6 s cold preset build, and a slow start. Can targeted fixes close them, before considering Rust or Bun?
+- **Method:**
+  - **UI:** GuitarMood display-only, offscreen, fed `ui/exp_stream.py` (3 s idle, then CC 27 at 100 Hz). Per-thread CPU over 10 s, from /proc by PID. main (89bcfd4) against this branch, same machine, back to back. Frames counted with `frameSwapped`.
+  - **Build:** cProfile of `tone3000.build` with the cache off.
+  - **Gate:** every preset and DAW tail built with the old and the new code, block UUIDs made deterministic, compared byte for byte. A control built the old code twice.
+  - **Start:** each pre-Qtractor step timed on a scratch copy of the presets folder.
+- **Result, UI:**
+  - **Pedal streaming:** 14.5 % → **6.7 %** of a core.
+  - **Idle:** 1.77 % → 0.42 %, and zero frames after startup, where it drew about 9 a second before.
+  - **Causes:**
+    - Every EXP CC and every whammy glide step (250 Hz) rebuilt the whole board snapshot: banks, switches, gear, covers. QML then re-created every tile and pedal. The pedals now ride their own small `pedals` property.
+    - The pedal meter animated each value, which kept it drawing every frame.
+    - The VIBE poll republished every second even when nothing had changed. It now republishes on change only, and polls every 15 s unless a job runs or the panel is open.
+- **Result, build** (cProfile): `wav_read` 20 s and `wav_write` 11 s of a 48 s profiled build, then the max/abs and normalise sums in `analog_echo` and the `resample` loop.
+  - numpy versions keep the same operations in the same order: `rint` is round-half-even like `round()`, and the BBD recursion stays a loop.
+  - All 54 presets and tails were **byte-identical** to the old code (the control: 54/54).
+  - A cold build of everything went **16.7 s → 3.9 s**.
+  - `tone3000.py` and `qtractor_rig.py` now declare numpy (GuitarMood already ships it). It's imported inside the functions, so the CLI's other commands don't load it.
+- **Result, start:**
+  - `juce_b64decode`, a per-character loop over the 3.7 M-character TONE3000 state, ran once per instance (3 × ~0.7 s). It's now numpy (70 ms) and cached, so the session is written in 0.34 s instead of about 1 s.
+  - The 2.8 s numpy import in D43 was a cold disk cache: warm, `import guitarmood.app` is 0.2 s with numpy at 46 ms. Lazy imports would save nothing, since a rig start needs numpy anyway.
+  - The first start after this merge rebuilds every preset once, because the build cache is keyed on tone3000.py's source: about 4 s cold, 28 s with the old code.
+- **Conclusion:**
+  - The streaming cost halved, idle redraws stopped, and builds are 4× faster, all without a new language.
+  - What remains while streaming (about 6 %) is mostly QML redrawing on the main thread at the pedal's rate. Rust/Slint measured about 1 % for a minimal window in D43. Revisit only if the live number on the real GPU path stays high.
+- **Not measured:** the live rig. The offscreen QPA renders in software, while the real screen uses the GPU (scene-graph thread), so the live figures will differ.

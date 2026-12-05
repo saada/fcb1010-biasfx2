@@ -1,5 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
+# dependencies = ["numpy"]
 # ///
 """Build the FCB1010 rig for the TONE3000 plugin (NAM captures + IRs).
 
@@ -255,7 +256,28 @@ B64 = ".ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+"
 B64_INDEX = {ch: i for i, ch in enumerate(B64)}
 
 
+
+
+@functools.lru_cache(maxsize=4)
 def juce_b64decode(s):
+    """JUCE's MemoryBlock base64: character k carries bits 6k..6k+5 of one little-endian bit stream,
+    so every 4 characters are 3 bytes. Vectorised with numpy: the per-character loop was the slowest
+    step of a rig start (D44). Cached: the session asks for the same state once per instance."""
+    import numpy as np  # imported here: the CLI's other commands don't pay for it
+    size, _, chars = s.partition(".")
+    size = int(size)
+    if not chars:
+        return bytes(size)
+    lut = np.zeros(256, np.uint32)
+    lut[np.frombuffer(B64.encode("ascii"), np.uint8)] = np.arange(64, dtype=np.uint32)
+    v = lut[np.frombuffer(chars.encode("ascii"), np.uint8)]
+    v = np.concatenate([v, np.zeros(-len(v) % 4, np.uint32)]).reshape(-1, 4)
+    w = v[:, 0] | (v[:, 1] << 6) | (v[:, 2] << 12) | (v[:, 3] << 18)  # 4 chars = 24 bits = 3 bytes
+    out = np.stack([w & 0xFF, (w >> 8) & 0xFF, (w >> 16) & 0xFF], axis=1).astype(np.uint8).tobytes()
+    return out[:size] + bytes(max(0, size - len(out)))
+
+
+def _juce_b64decode_loop(s):  # the reference implementation (tests compare against it)
     size, _, chars = s.partition(".")
     out, acc, nbits = bytearray(), 0, 0
     for ch in chars:
@@ -546,27 +568,33 @@ def wav_read(raw):
         elif cid == b"data":
             break
         pos += 8 + size + (size & 1)
+    import numpy as np  # vectorised (D44): the same values as the per-sample loop, 30x faster
     tag, nch, rate, _, _, bits = fmt
     width = bits // 8
     frames = len(body) // (width * nch)
+    n = frames * nch
     if tag == 3:
-        vals = struct.unpack(f"<{frames * nch}f", body[:frames * nch * 4])
+        vals = np.frombuffer(body, "<f4", n).astype(np.float64)
     elif width == 2:
-        vals = [v / 32768 for v in struct.unpack(f"<{frames * nch}h", body[:frames * nch * 2])]
+        vals = np.frombuffer(body, "<i2", n) / 32768
     elif width == 3:
-        vals = [int.from_bytes(body[i:i + 3], "little", signed=True) / 8388608
-                for i in range(0, frames * nch * 3, 3)]
+        b = np.frombuffer(body, np.uint8, n * 3).reshape(-1, 3).astype(np.int32)
+        vals = (((b[:, 0] | (b[:, 1] << 8) | (b[:, 2] << 16)) << 8) >> 8) / 8388608
     else:
-        vals = [v / 2147483648 for v in struct.unpack(f"<{frames * nch}i", body[:frames * nch * 4])]
-    return [list(vals[c::nch]) for c in range(nch)], rate
+        vals = np.frombuffer(body, "<i4", n) / 2147483648
+    vals = vals.reshape(-1, nch)
+    return [vals[:, c].tolist() for c in range(nch)], rate
 
 
 def wav_write(samples, rate=48000):
     """Mono 24-bit PCM WAV. Always an even number of frames: TONE3000 loads a WAV
     whose data chunk has an odd byte length as silence."""
-    samples = list(samples) + ([0.0] if len(samples) % 2 else [])
-    pcm = b"".join(max(-8388608, min(8388607, int(round(v * 8388607)))).to_bytes(3, "little", signed=True)
-                   for v in samples)
+    import numpy as np  # vectorised (D44): rint = round-half-even, as round() did, so the bytes are the same
+    x = np.asarray(samples, np.float64)
+    if len(x) % 2:
+        x = np.append(x, 0.0)
+    q = np.clip(np.rint(x * 8388607), -8388608, 8388607).astype("<i4")
+    pcm = q.view(np.uint8).reshape(-1, 4)[:, :3].tobytes()
     fmt = struct.pack("<HHIIHH", 1, 1, rate, rate * 3, 3, 24)
     return (b"RIFF" + struct.pack("<I", 4 + 8 + len(fmt) + 8 + len(pcm)) + b"WAVE"
             + b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(pcm)) + pcm)
@@ -586,14 +614,14 @@ def resample(x, src, dst=48000):
     """Linear-interpolation resample (fine for reverb tails)."""
     if src == dst:
         return x
+    import numpy as np  # vectorised (D44), same operations in the same order
     n = int(len(x) * dst / src)
-    out = []
-    for i in range(n):
-        t = i * src / dst
-        j = int(t)
-        f = t - j
-        out.append(x[j] * (1 - f) + (x[j + 1] if j + 1 < len(x) else 0.0) * f)
-    return out
+    xs = np.asarray(x, np.float64)
+    t = (np.arange(n, dtype=np.int64) * src) / dst
+    j = t.astype(np.int64)
+    f = t - j
+    nxt = np.append(xs, 0.0)[j + 1]
+    return (xs[j] * (1 - f) + nxt * f).tolist()
 
 
 def trimmed_ir(raw, seconds, channel=0):
@@ -621,8 +649,9 @@ def analog_echo(delay_ms=300.0, feedback=0.6, repeats=8, cutoff_hz=2800.0, rate=
         rev, _ = reverb
         peak = max(abs(v) for v in rev)
         return wav_write([v / peak * 0.9 for v in rev], rate)
+    import numpy as np  # the per-sample sums and scalings vectorised (D44); the BBD recursion stays a loop
     d = int(rate * delay_ms / 1000)
-    h = [0.0] * (d * (repeats + 1) + rate // 10)
+    h = np.zeros(d * (repeats + 1) + rate // 10)
     a = math.exp(-2 * math.pi * cutoff_hz / rate)
     pulse = [1.0] + [0.0] * (rate // 20)
     for k in range(1, repeats + 1):
@@ -634,25 +663,25 @@ def analog_echo(delay_ms=300.0, feedback=0.6, repeats=8, cutoff_hz=2800.0, rate=
         for v in y:
             prev = (1 - a) * v + a * prev
             pulse.append(prev * (feedback if k > 1 else 1.0))
-        for i, v in enumerate(pulse):
-            h[k * d + i] += v
-    peak = max(abs(v) for v in h)
-    end = max(i for i, v in enumerate(h) if abs(v) > peak * 1e-3) + rate // 50  # -60 dB tail
-    h = [v / peak for v in h[:end]]  # shorter IR = cheaper convolution
+        h[k * d:k * d + len(pulse)] += np.asarray(pulse)
+    peak = float(np.abs(h).max())
+    end = int(np.nonzero(np.abs(h) > peak * 1e-3)[0].max()) + rate // 50  # -60 dB tail
+    h = h[:end] / peak  # shorter IR = cheaper convolution
     if reverb:
         rev, level_db = reverb
-        g = 10 ** (level_db / 20) / max(abs(v) for v in rev)
-        h += [0.0] * max(0, len(rev) - len(h))
-        for i, v in enumerate(rev):
-            h[i] += v * g
-    peak = max(abs(v) for v in h)
+        rev = np.asarray(rev, np.float64)
+        g = 10 ** (level_db / 20) / float(np.abs(rev).max())
+        if len(rev) > len(h):
+            h = np.concatenate([h, np.zeros(len(rev) - len(h))])
+        h[:len(rev)] += rev * g
+    peak = float(np.abs(h).max())
     if wet_db is not None:  # the first echo's peak is 1 here: put it wet_db under a unit dry impulse
         g = 10 ** (wet_db / 20) / peak
-        h = [v * g for v in h]
+        h = h * g
         h[0] += 1.0
-        peak = max(abs(v) for v in h)
-        return wav_write([v / peak * 0.9 for v in h], rate)
-    h = [v / peak * 0.9 for v in h]
+        peak = float(np.abs(h).max())
+        return wav_write(h / peak * 0.9, rate)
+    h = h / peak * 0.9
     if not reverb:  # h starts with one delay time of zeros, which TONE3000 would trim (D26)
         h[0] = ECHO_TRIM_GUARD
     return wav_write(h, rate)
