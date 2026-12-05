@@ -14,8 +14,11 @@ Item {
     property int lastSw: 0     // the footswitch that press was
     property bool tuning: false
     readonly property real h: 124 * u
-    readonly property real fit: row.implicitWidth > 0 ? Math.min(1.45, width / row.implicitWidth) : 1  // fill the card: shrink to fit, grow up to 1.45x
+    // One size everywhere: a pedal is the same size in every bank, however long the chain. A chain
+    // longer than the card scrolls sideways (wheel or drag), with a fade at the edge that hides.
+    readonly property real fit: 1.2
     implicitHeight: (h + 10 * u) * fit + 4 * u
+    clip: true
 
     // ---------------------------------------------------------------- parts
     component Knob: Item {
@@ -91,6 +94,19 @@ Item {
     }
 
     // ---------------------------------------------------------------- the board
+    Flickable {
+        id: scroller
+        anchors.fill: parent
+        contentWidth: row.implicitWidth * board.fit
+        contentHeight: height
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentWidth > width
+        WheelHandler {  // the mouse wheel scrolls the chain sideways
+            enabled: scroller.interactive
+            onWheel: event => scroller.contentX = Math.max(0, Math.min(scroller.contentWidth - scroller.width,
+                                                                       scroller.contentX - (event.angleDelta.y || event.angleDelta.x)))
+        }
     Row {
         id: row
         y: 8 * board.u * board.fit
@@ -402,6 +418,29 @@ Item {
                 }
             }
             }
+        }
+    }
+    }
+    Rectangle {  // more chain to the right
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 48 * board.u
+        visible: scroller.contentX + scroller.width < scroller.contentWidth - 2
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 1; color: board.c.background }
+        }
+        Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 4 * board.u }
+               text: "›"; color: board.c.foreground; font { family: board.fontFamily; pixelSize: 26 * board.u; bold: true } }
+    }
+    Rectangle {  // more chain to the left
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+        width: 48 * board.u
+        visible: scroller.contentX > 2
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: board.c.background }
+            GradientStop { position: 1; color: "transparent" }
         }
     }
 }

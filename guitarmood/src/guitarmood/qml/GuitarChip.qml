@@ -49,10 +49,7 @@ Rectangle {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: chip.listening ? "● listening"
-                  : !chip.cur ? ""
-                  : chip.cur.reference ? "reference"
-                  : chip.cur.calibrated ? chip.cur.summary : "not calibrated"
+            text: chip.listening ? "● listening" : chip.cur && !chip.cur.calibrated && !chip.cur.reference ? "●" : ""
             color: chip.hue
             font { family: chip.fontFamily; pixelSize: 13 * chip.u; bold: chip.listening }
         }
