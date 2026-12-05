@@ -130,7 +130,7 @@ Rectangle {
                             Rectangle {
                                 readonly property bool on: modelData.id === panel.guitars.active
                                 width: list.width
-                                height: col.implicitHeight + 18 * panel.u
+                                height: Math.max(col.implicitHeight + 18 * panel.u, 76 * panel.u)
                                 radius: 10 * panel.u
                                 color: on ? panel.c.selection : rowHit.containsMouse ? panel.c.lighter_background : "transparent"
                                 border.width: on ? Math.max(1, 2 * panel.u) : Math.max(1, panel.u)
@@ -143,9 +143,16 @@ Rectangle {
                                     enabled: panel.phase !== "listening"
                                     onClicked: rig.selectGuitar(modelData.id)
                                 }
+                                GuitarArt {
+                                    id: rowArt
+                                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 6 * panel.u }
+                                    width: 34 * panel.u
+                                    look: modelData.look || ({})
+                                    image: modelData.image || ""
+                                }
                                 Column {
                                     id: col
-                                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 * panel.u }
+                                    anchors { left: rowArt.right; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 * panel.u; leftMargin: 8 * panel.u }
                                     spacing: 2 * panel.u
                                     Text {
                                         width: parent.width

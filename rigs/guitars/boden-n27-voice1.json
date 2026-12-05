@@ -1,7 +1,7 @@
 {
   "id": "boden-n27-voice1",
   "name": "Strandberg Boden Original N2.7",
-  "setting": "bridge humbucker · Voice 1 (Dynamic)",
+  "setting": "bridge humbucker \u00b7 Voice 1 (Dynamic)",
   "strings": 7,
   "tuning": "B E A D G B E",
   "scale": "25.5\"-26.25\" multiscale",
@@ -13,5 +13,25 @@
     "https://www.thomannmusic.com/strandberg_boden_original_n27_sunset.htm",
     "https://www.peachguitars.com/strandberg-boden-original-n2-7-sunset-coral-burst-satin.htm"
   ],
-  "match": {"gain_db": 0.0, "eq_db": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+  "match": {
+    "gain_db": 0.0,
+    "eq_db": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "look": {
+    "shape": "headless",
+    "colors": [
+      "#ffb48a",
+      "#f06a4c",
+      "#7e2a25"
+    ],
+    "hardware": "#c9c9c9",
+    "finish": "Sunset Coral Burst, satin"
+  }
 }

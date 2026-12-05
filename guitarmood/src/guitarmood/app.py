@@ -160,7 +160,9 @@ class Bridge(QObject):
                          "calibrated": bool(cal) or it["id"] == g.REFERENCE, "quality": cal.get("quality", ""),
                          "at": (cal.get("at") or "").replace("T", " ")[:16], "mode": cal.get("mode", ""),
                          "saved": it.get("origin") == "saved", "shipped": bool(it.get("shipped")),
-                         "eq": it["match"]["eq_db"], "gain": it["match"]["gain_db"], "error": it.get("error", "")})
+                         "eq": it["match"]["eq_db"], "gain": it["match"]["gain_db"], "error": it.get("error", ""),
+                         "look": it.get("look") or {},
+                         "image": (lambda img: img.as_uri() if img else "")(g.image_for(it) if not it.get("error") else None)})
         cur = next((r for r in rows if r["id"] == active), rows[0] if rows else {})
         if hasattr(self, "rig"):
             self.rig.guitar = g.active()
