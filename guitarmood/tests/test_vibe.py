@@ -58,7 +58,7 @@ def wait_for(job_id, state, timeout=15):
 
 def test_a_job_runs_detached_streams_and_finishes(fake_claude):
     job = vibe.start("Dream Theater, Octavarium", "album")
-    assert job["state"] == "running" and job["branch"].startswith("vibe/")
+    assert job["state"] == "running" and job["branch"].startswith("vibes/")
     assert any(a[:2] == ("worktree", "add") for a in fake_claude), "its own worktree off origin/main"
     st = wait_for(job["id"], "done")
     assert st["result"]["pr_number"] == 99 and st["cost"] == 1.5

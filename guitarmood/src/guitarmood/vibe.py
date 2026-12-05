@@ -175,8 +175,11 @@ def start(prompt, kind="song"):
     repo = main_repo()
     _git("fetch", "-q", "origin", "main", cwd=repo)
     tree = repo / ".claude" / "worktrees" / f"vibe-{job_id}"
-    branch = f"vibe/{job_id}"
-    _git("worktree", "add", "-q", "-b", branch, str(tree), "origin/main", cwd=repo)
+    branch = f"vibes/{job_id}"  # not vibe/: a local branch named "vibe" would block every vibe/* ref
+    made = _git("worktree", "add", "-q", "-b", branch, str(tree), "origin/main", cwd=repo, check=False)
+    if made.returncode:
+        shutil.rmtree(d, ignore_errors=True)
+        raise RuntimeError("git worktree add: " + (made.stderr or made.stdout).strip()[-300:])
     system = SYSTEM.format(kind_text=KINDS[kind], prompt=prompt.replace('"', "'"), result=d / "result.json")
     cmd = ["claude", "-p", f"Build this for the owner's rig: {prompt}", "--model", MODEL,
            "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits",
