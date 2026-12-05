@@ -62,3 +62,19 @@ def test_the_chain_draws_every_block_and_both_sides():
     assert boost["on"] is True and boost["gear"]["model"] == "TS9"  # always on in ToT Rhythm
     snap = st.snapshot()
     assert snap["chain"] == chain and "record" in snap
+
+
+def test_every_gear_a_switch_toggles_carries_that_switch():
+    """The pedalboard is the footswitch row: each toggled block or DAW stage knows its SW."""
+    board = Board()
+    st = RigState(board)
+    pc = next(pc for pc, r in board.rigs.items() if r["name"] == "Eruption")
+    for ev in [("pc", 0, pc), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]:
+        st.feed(ev)
+    by_role = {c["role"]: c["sw"] for c in st.chain() if not c.get("side")}
+    bank = board.banks[st.bank]
+    sw_of = {s.key: sw for sw, s in bank.switches.items() if s.kind == "toggle"}
+    assert by_role["wah"] == sw_of["wah"] and by_role["chorus"] == sw_of["chorus"]
+    assert by_role["boost"] == sw_of["boost"] and by_role["echo"] == sw_of["delay"]
+    assert by_role["amp"] == 0 and by_role["guitar"] == 0  # not switchable
+    assert st.snapshot()["lastSw"] == st.last_sw

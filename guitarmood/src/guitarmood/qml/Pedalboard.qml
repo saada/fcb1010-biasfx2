@@ -10,9 +10,12 @@ Item {
     required property var c
     required property real u
     required property string fontFamily
+    property int pulse: 0      // the rig's press counter: a press flashes the gear it landed on
+    property int lastSw: 0     // the footswitch that press was
+    property bool tuning: false
     readonly property real h: 124 * u
     readonly property real fit: row.implicitWidth > 0 ? Math.min(1.45, width / row.implicitWidth) : 1  // fill the card: shrink to fit, grow up to 1.45x
-    implicitHeight: h * fit + 4 * u
+    implicitHeight: (h + 10 * u) * fit + 4 * u
 
     // ---------------------------------------------------------------- parts
     component Knob: Item {
@@ -90,10 +93,56 @@ Item {
     // ---------------------------------------------------------------- the board
     Row {
         id: row
+        y: 8 * board.u * board.fit
         scale: board.fit
         transformOrigin: Item.TopLeft
         Repeater {
             model: board.chain || []
+            Item {
+              id: slotBox
+              width: slot.implicitWidth; height: board.h
+              readonly property real cableW: index > 0 ? 12 * board.u : 0
+              // The gear IS the footswitch: click it to stomp (the same messages as the FCB), and a
+              // press from either flashes it. Its switch number sits on top, like tape on a board.
+              MouseArea {
+                  id: stompHit
+                  x: slotBox.cableW; width: parent.width - slotBox.cableW; height: parent.height
+                  enabled: modelData.sw > 0 && !board.tuning
+                  hoverEnabled: true
+                  cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                  onClicked: rig.pressSwitch(modelData.sw)
+                  z: 5
+              }
+              Rectangle {  // hover sheen + press flash, over the gear
+                  x: slotBox.cableW; width: parent.width - slotBox.cableW; height: parent.height
+                  radius: 10 * board.u
+                  color: "white"
+                  opacity: stompHit.containsMouse ? 0.07 : 0
+                  z: 4
+                  NumberAnimation on opacity { id: flashAnim; running: false; from: 0.5; to: 0; duration: 450; easing.type: Easing.OutCubic }
+                  Connections {
+                      target: board
+                      function onPulseChanged() { if (modelData.sw > 0 && modelData.sw === board.lastSw) flashAnim.restart() }
+                  }
+              }
+              Rectangle {  // the switch number
+                  visible: modelData.sw > 0
+                  z: 6
+                  x: slotBox.cableW + (parent.width - slotBox.cableW - width) / 2
+                  y: -height * 0.35
+                  width: swText.implicitWidth + 10 * board.u; height: swText.implicitHeight + 4 * board.u
+                  radius: height / 2
+                  color: slot.on ? board.c.accent : board.c.background
+                  border.width: Math.max(1, board.u)
+                  border.color: slot.on ? board.c.accent : board.c.muted
+                  Text {
+                      id: swText
+                      anchors.centerIn: parent
+                      text: "SW" + modelData.sw
+                      color: slot.on ? board.c.background : board.c.foreground
+                      font { family: board.fontFamily; pixelSize: 10 * board.u; bold: true; letterSpacing: 0.5 * board.u }
+                  }
+              }
             Row {
                 id: slot
                 readonly property var g: modelData.gear || ({})
@@ -316,6 +365,7 @@ Item {
                         font { family: board.fontFamily; pixelSize: 9 * board.u; bold: true }
                     }
                 }
+            }
             }
         }
     }

@@ -206,24 +206,27 @@ class RigState:
         not (None = unknown), with how it looks on the pedalboard (gear.describe)."""
         b = self.board
         bank = b.banks[self.bank]
-        toggles = {s.key for s in bank.switches.values() if s.kind == "toggle"}
+        sw_of = {s.key: sw for sw, s in bank.switches.items() if s.kind == "toggle"}  # toggle id -> its footswitch
+        toggles = set(sw_of)
         clean = self.select > 63
         pc = self.clean_pc if clean else self.heavy_pc
         rig = b.rigs.get(pc) or {}
         g = self.guitar
         out = []
 
-        def add(entry, raw=None, daw=None):
+        def add(entry, raw=None, daw=None, sw=None):
+            # sw: the footswitch that toggles this piece of gear in this bank (the pedal is the switch)
             entry["gear"] = gear.describe(dict(entry, _block=raw or {}), rig, daw)
+            entry["sw"] = sw or 0
             out.append(entry)
 
         add({"role": "guitar", "name": "Guitar", "label": g.get("name", "").replace("Strandberg ", "").replace("Sterling ", ""),
              "detail": "reference" if g["id"] == qr.guitars.REFERENCE else qr.guitars.summary(g), "on": True, "daw": True})
         if "wah" in toggles:
-            add({"role": "wah", "name": "Wah", "label": "EXP A", "detail": "", "on": self.daw["wah"], "daw": True})
+            add({"role": "wah", "name": "Wah", "label": "EXP A", "detail": "", "on": self.daw["wah"], "daw": True}, sw=sw_of["wah"])
         if "vibe" in toggles:
             add({"role": "vibe", "name": "Vibe", "label": "Uni-Vibe-style", "detail": "", "on": self.daw["vibe"], "daw": True},
-                daw=b.vibe.get(self.heavy_pc))
+                daw=b.vibe.get(self.heavy_pc), sw=sw_of["vibe"])
         sides = [("", rig.get("left", []))] + ([("R", rig["right"])] if rig.get("right") else [])
         for side, blocks in sides:
             for i, blk in enumerate(blocks):
@@ -231,6 +234,7 @@ class RigState:
                     continue
                 default = bool(blk.get("enabled", True))
                 on = default
+                hits = []
                 if not clean and not side:
                     hits = [t for t in self.BLOCK_TOGGLES.get(i, ()) if t in toggles]
                     if hits and not self.t3k_known:
@@ -242,11 +246,12 @@ class RigState:
                     continue  # the right side's echo / room mirror the left's
                 detail = f"{blk['delay_ms']} ms" if blk.get("type") == "echo" and blk.get("delay_ms") else ""
                 add({"role": role, "name": ("R " if side else "") + self.ROLE_NAMES.get(role, role.title()),
-                     "label": short_label(blk.get("label", "")), "detail": detail, "on": on, "daw": False, "side": side}, blk)
+                     "label": short_label(blk.get("label", "")), "detail": detail, "on": on, "daw": False, "side": side}, blk,
+                    sw=sw_of[hits[0]] if hits else None)
         for tid, name in (("octaver", "Octaver"), ("chorus", "Chorus"), ("harmony", "Harmony")):
             if tid in toggles:
                 add({"role": tid, "name": name, "label": "", "detail": "", "on": self.daw[tid], "daw": True},
-                    daw=b.chorus.get(self.heavy_pc) if tid == "chorus" else None)
+                    daw=b.chorus.get(self.heavy_pc) if tid == "chorus" else None, sw=sw_of[tid])
         if clean and "chorus" in rig:
             add({"role": "chorus", "name": "Chorus", "label": "clean", "detail": "", "on": True, "daw": True},
                 daw=qr.CHORUS_DEFAULT | rig["chorus"])
@@ -314,6 +319,7 @@ class RigState:
             "record": self.record(),
             "reference": self._reference(),
             "presses": self.presses,
+            "lastSw": self.last_sw or 0,
             "last": self.last + (" · on screen" if self.via == "screen" else ""),
             "via": self.via,
             "up": nb(numbers[i + 1] if i + 1 < len(numbers) else None),
