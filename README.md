@@ -182,7 +182,7 @@ it again only focuses the window, so there is never a second rig.
     - It researches the record's rig with sources, picks captures, writes the preset (with `record`,
       voicing and album), levels it with rigsim (−14 LUFS, cleans −15, LEAD +2.5–3 dB), places it
       on a free switch or a new bank, runs the tests, and opens a PR.
-    - Each job runs headless (`claude -p --model opus`) in its own worktree on a `vibe/…` branch. It's
+    - Each job runs headless (`claude -p --model opus`) in its own worktree on a `vibes/…` branch. It's
       detached, so it keeps going if GuitarMood closes, and the panel shows its live log.
     - The agent works from a tool allowlist. It can never build, touch the live rig, send MIDI or
       merge.
