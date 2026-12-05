@@ -100,8 +100,8 @@ Rectangle {
 
             // ---------------------------------------------------------- the saved guitars
             ColumnLayout {
-                Layout.preferredWidth: parent.width * 0.4
-                Layout.maximumWidth: parent.width * 0.4
+                Layout.preferredWidth: parent.width * 0.5
+                Layout.maximumWidth: parent.width * 0.5
                 Layout.fillHeight: true
                 spacing: 8 * panel.u
                 Text {
@@ -130,7 +130,7 @@ Rectangle {
                             Rectangle {
                                 readonly property bool on: modelData.id === panel.guitars.active
                                 width: list.width
-                                height: Math.max(col.implicitHeight + 18 * panel.u, 76 * panel.u)
+                                height: Math.max(col.implicitHeight + 18 * panel.u, 84 * panel.u)
                                 radius: 10 * panel.u
                                 color: on ? panel.c.selection : rowHit.containsMouse ? panel.c.lighter_background : "transparent"
                                 border.width: on ? Math.max(1, 2 * panel.u) : Math.max(1, panel.u)
@@ -145,8 +145,9 @@ Rectangle {
                                 }
                                 GuitarArt {
                                     id: rowArt
-                                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 6 * panel.u }
-                                    width: 34 * panel.u
+                                    anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 8 * panel.u }
+                                    width: 150 * panel.u; height: 56 * panel.u
+                                    horizontal: true
                                     look: modelData.look || ({})
                                     image: modelData.image || ""
                                 }

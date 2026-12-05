@@ -177,10 +177,12 @@ it again only focuses the window, so there is never a second rig.
     stomps that switch, exactly as the FCB would. A press from either flashes it. So the board
     shows SW1–SW5 (the scenes or songs) and UP/DOWN as tiles. The tuner is a pedal too, the first
     after the guitar (SW10, LED meter), and **▶ PLAY** on the tuner screen goes back.
-  - **The guitar is drawn** on its card and in the guitar list: its profile's `look` (shape
-    `superstrat` or `headless`, three finish colours from the centre to the edge of a burst, and the
-    hardware colour). Drop a photo at `~/.config/guitarmood/guitars/<id>.png` (or .jpg/.webp, or
-    set the profile's `image`) and it replaces the drawing.
+  - **The guitar lies on the board**, on its card, in the guitar list and in the top-bar chip. It
+    shows its photo, `~/.config/guitarmood/guitars/<id>.png` (or .jpg/.webp, or the profile's
+    `image`): a front shot with the background cut out (product shots on white work, for example
+    `magick in.jpg -alpha set -fuzz 7% -fill none -floodfill +0+0 white -trim +repage out.png`).
+    Photos stay on the machine and never go in the repo. A guitar without one is drawn from its
+    profile's `look`: shape `superstrat` or `headless`, burst colours and hardware colour.
   - Every press flashes the switch or the gear it landed on, from the pedal or the screen.
 - **Tuner (SW10, or T):** the rig mutes as before (Qtractor's Tuner Mute) and the window turns into
   a tuner reading the dry input, before the Guitar Match stage. It shows the note and octave, a
