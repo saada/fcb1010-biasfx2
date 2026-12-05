@@ -22,7 +22,7 @@ harmony rig).
 
 ```
 BANK 0  DREAM THEATER: one preset per album, rhythm at load, the lead as a pedal (two DOWN from 80s)
-          SW1 IMAGES AND WORDS   SW2 I&W CLEAN   SW3 TRAIN OF THOUGHT   SW4 ToT CLEAN   SW5 —
+          SW1 IMAGES AND WORDS   SW2 I&W CLEAN   SW3 TRAIN OF THOUGHT   SW4 ToT CLEAN   SW5 OCTAVARIUM
           SW6 WAH      SW7 CHORUS   SW8 LEAD         SW9 DELAY          SW10 TUNER
           (LEAD = the album's lead pedal + a ~3 dB lift; DELAY = the solo delay. The cleans play on
           the clean rig with their chorus on: SW6-SW9 do nothing there)
@@ -62,14 +62,14 @@ EVERY BANK:  EXP A = wah sweep (CC 27)    EXP B = volume (CC 7): heel silent, to
 
 | Switch | Sends | Does |
 |---|---|---|
-| Maiden SW1 MAIDEN HEAVY | PC 0 + PC 37 (ch 3, the harmony partner), CC 80 = 63, CC 81 = 0 | twin-guitar rhythm (Murray JMP-1 left, Smith JCM2000 right), LEAD and DELAY off |
+| Maiden SW1 MAIDEN HEAVY | PC 0 + PC 38 (ch 3, the harmony partner), CC 80 = 63, CC 81 = 0 | twin-guitar rhythm (Murray JMP-1 left, Smith JCM2000 right), LEAD and DELAY off |
 | Maiden SW2 MAIDEN CLEAN | PC 1 (ch 1 + 2), CC 81 = 127 | the reverby clean with its chorus (its own 380 ms echo is always on) |
 | Maiden SW3 MAIDEN ACOUSTIC | PC 2 (ch 1 + 2), CC 81 = 127 | electric-to-acoustic (Journeyman) |
 | Maiden SW8 LEAD | CC 26 (toggle) | Gers' GE-7 mid boost + a ~2.5 dB lift (slot 1 + slot 5 / R3); D41 |
 | Maiden SW9 DELAY | CC 30 (toggle) | The Evil That Men Do: 375 ms, feedback 0.3, 25 % wet, bright, short plate tail (slot 6 / R4) |
-| Song SW1–5 (banks 0, 2–7) | PC 34, 33, 36, 35 (Dream Theater), 3–7 (80s), 18–22 (80s Clean), 8–12 (Variety), 13–17 (Modern), 23–27 (80s Leads), 28–32 (Legends); CC 80 = 63, CC 81 = 0 | loads the song; resets the scene state |
-| Dream Theater SW8 LEAD | CC 26 (toggle) | the album's lead: slot 1's lead pedal (ToT: a hot TS808, I&W: the TS9 push, each with a pre-amp mid push) + the slot-5 lift (+~3 dB); experiments D41 |
-| Dream Theater SW9 DELAY | CC 30 (toggle) | the solo delay (slot 6 / R4): ToT 462 ms, I&W 420 ms |
+| Song SW1–5 (banks 0, 2–7) | PC 34, 33, 36, 35, 37 (Dream Theater), 3–7 (80s), 18–22 (80s Clean), 8–12 (Variety), 13–17 (Modern), 23–27 (80s Leads), 28–32 (Legends); CC 80 = 63, CC 81 = 0 | loads the song; resets the scene state |
+| Dream Theater SW8 LEAD | CC 26 (toggle) | the album's lead: slot 1's lead pedal (ToT and Octavarium: a hot TS808, I&W: the TS9 push, each with a pre-amp mid push) + the slot-5 lift (+~3 dB); experiments D41, D42 |
+| Dream Theater SW9 DELAY | CC 30 (toggle) | the solo delay (slot 6 / R4): ToT 462 ms, I&W 420 ms, Octavarium 480 ms |
 | SW6 WAH | CC 20 (toggle) | Guitarix wah (DAW); EXP A sweeps it |
 | SW7 HARMONY / CHORUS / VIBE / OCTAVER | CC 25 / CC 31 / CC 92 / CC 21 (toggle) | Maiden: twin-lead harmony a third up in E minor; 80s, 80s Clean and 80s Leads: a real stereo chorus (LSP, DAW) at the song's rate, depth and mix; Legends: a Uni-Vibe-style 4-stage phaser (LSP, DAW, before the amp) at the song's rate, depth and mix (CC 93–95); Variety/Modern: octave down |
 | 80s / 80s Clean / 80s Leads / Legends SW8 BOOST / SW9 DELAY | CC 22 / CC 24 (toggle) | the preset's lead boost (on by default in Who's Crying Now, Pride and Joy and Bohemian Rhapsody); the song's delay (on by default in U2 Streets, Is This Love, Rule the World, Hysteria Clean, Who's Crying Now and Eruption) |

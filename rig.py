@@ -43,17 +43,18 @@ VOLUME_CC = 7
 SONGS = [
     # (bank, switch, PC number, name). PCs follow the rigs/ files, not the banks: banks were
     # inserted and moved over time, so PCs don't run in bank order. Bank 0 is DREAM THEATER
-    # (PCs 33-36, experiments D32, D38, D41): one distorted preset per album, with the lead and
+    # (PCs 33-37, experiments D32, D38, D41, D42): one distorted preset per album, with the lead and
     # the solo delay as pedals (DT_TOGGLES), and each album's clean on the clean TONE3000
     # ("instance": "clean", CLEAN_SONGS) for the Clean Chorus. Bank 1 is MAIDEN, the same model
     # (D41): Maiden Heavy (with its harmony partner on ch 3), Maiden Clean, Maiden Acoustic.
     # Then 80s (3-7), 80s CLEAN (18-22, one UP from 80s), VARIETY (8-12), MODERN (13-17),
     # 80s LEADS (23-27) and LEGENDS (28-32). The generated Maiden Harmony always takes the PC
-    # after the last rigs/ file (37).
+    # after the last rigs/ file (38).
     (0, 1, 34, "Images and Words"),
     (0, 2, 33, "I&W Clean"),
     (0, 3, 36, "Train of Thought"),
     (0, 4, 35, "ToT Clean"),
+    (0, 5, 37, "Octavarium"),
     (1, 1, 0, "Maiden Heavy"),
     (1, 2, 1, "Maiden Clean"),
     (1, 3, 2, "Maiden Acoustic"),

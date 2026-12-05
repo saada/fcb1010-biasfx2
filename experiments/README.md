@@ -1738,3 +1738,52 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   worst block 13 % of the deadline. The scene machinery stays in the code (`rig.SCENE_BANK_NUMBERS`).
   Not measured: the GE-7 lead against the old SOLO scene by ear; PC gaps when switching between the
   Maiden songs (scenes switched with no PC, D5: a PC leaves a 60-170 ms hole).
+
+## D42 — Octavarium: the third album preset, Road King with the Mark IV it "reintroduced"
+
+*Data:* `d42/` — the spec generator (`oct_spec.py`), the stereo rhythm screen (`oct-rhythm.json`,
+`oct-rhythm-screen.csv`), each amp alone, rhythm and with the LEAD pedal (`oct-mono.json`,
+`oct-mono-screen.csv`), levels (`levels-rhythm.csv`, `levels-lead.csv`, the LEAD what-if sheet from
+`lead_sheet.py`), wet ratios (`verb.csv`), the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
+
+- **Question:** the owner (GuitarMood VIBE): "Dream Theater - Octavarium (2005): Petrucci rhythm at
+  load, his Octavarium lead as the LEAD pedal and the solo delay as DELAY. Put it on the Dream Theater
+  bank, SW5." What does the record document, and which cached captures can play it?
+- **Research** (cited in `37-octavarium.json`): Petrucci, Music Player 2007: "Octavarium was also
+  mostly Road King, but I reintroduced the Mark 4 and [added] the Lone Star", at the Hit Factory, and
+  the first album with the DiMarzio D Sonic in the bridge. His 2006 Road King settings for "the last
+  few albums" (D41). Forum only: Lone Star for the cleans, the title track's ending solo "sounds pretty
+  mark-ish". Undocumented: which parts were Mark IV, cab, mics, pedals, delay times, tunings. Tempo:
+  about 125 BPM for the title track (an automated estimate).
+- **Hypothesis:** Train of Thought's album chain (D41) is the right base for "mostly Road King", and a
+  Mark IV capture on the other side of the double can stand for the Mark IV without breaking the pair:
+  the same gain, its own mids.
+- **Method:** TONE3000 downloads were not signed in, so only cached captures: four right-side
+  candidates against the Road King Red High left (the ToT pair as control; Mark V Ch3 MK-IV mode HG
+  bal into the V30 SM57; Mark IV High Gain full rig; Mark IV "Petrucci IIC+ Crunch" full rig), each with
+  and without the TS9 push, through `screen.py` on `di-ref.wav`, then every amp alone (mono) for its
+  own THD and tone, with and without D41's TS808 + mid push LEAD pedal. Then `level_loop.py`, a LEAD
+  what-if sheet, `verb_ratio.py`, `palm_boom.py` on the owner's palm take and `callback_cost.py`. All at
+  nice 19 with 2 jobs; the owner's rig was live.
+- **Result, the amps** (mono, with the TS9; THD dB at -12 dBFS, 110 / 330 Hz; band shares dB):
+  - Road King Red High: -19.5 / -8.8, mid -8.3, presence -4.3, centroid 1585 Hz.
+  - Mark IV High Gain full rig: -22.2 / -8.6, mid -5.3, presence -6.3, centroid 1360 Hz: the same
+    gain, 3 dB more mids and darker. It plays 12 dB hotter than the Road King at the same input.
+  - Mark V MK-IV mode: -5.0 dB THD at 110 Hz (the low notes break up hard) and a -13.4 dB low band.
+  - Mark IV Petrucci IIC+ Crunch: -10.6 dB THD at 330 Hz and centroid 2239 Hz: a brighter crunch.
+  - Chosen: Road King left, Mark IV High Gain right (the TS9 in front of both, as on ToT).
+- **Result, as built** (rigsim --exact): rhythm -14.0 LUFS (out_db 4.4; sides -17.02 / -17.00 after
+  r_amp_db -17), LEAD -11.2 (+2.8 dB; sides -14.2 / -14.2). Wet ratio -12.87 dB against Back in Black's
+  -12.68 (-0.19; ToT -13.06 in the same run). Palm bench (owner's take): the low notes' fundamental share
+  -26.8 dB against ToT's -24.5 (less boom), low notes +0.9 LU against E2-A2 (ToT +0.5), palm-note span
+  13.1 against 15.4 LU. CPU at load (daw-tails, the live rig running beside it, so absolute times are
+  2x D41's): median 1.51 / p99 4.13 ms against ToT 1.60 / 4.04 in the same run.
+- **Board:** bank 0 SW5 = PC 37; the generated Maiden Harmony moves from 37 to 38. No bank or preset
+  moved.
+- **Conclusion:** *partly tested.* The pair holds together (same gain, balanced sides, the house room,
+  less low-B boom than ToT), and it gives the album the Mark IV the interview documents. Whether it is
+  closer to the record than Train of Thought's chain is not measured: no Octavarium reference was scored.
+- **Not measured:** the record (no stem or isolated solo of Octavarium was available); anything live
+  or by ear (auditions: `~/Music/fcb-rig/audition/oct-rhythm-*.wav`); the delay time (480 ms is a
+  quarter at the estimated 125 BPM); DELAY's level with LEAD on; the Lone Star, Road King
+  6L6/Pentode/Bold and Mark IV lead-channel captures, which aren't in the cache.
