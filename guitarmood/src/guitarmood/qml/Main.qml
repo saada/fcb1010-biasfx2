@@ -263,20 +263,41 @@ Window {
                                 font { family: rig.font; pixelSize: 13 * win.u }
                             }
                         }
-                        Text {
+                        RowLayout {
                             Layout.fillWidth: true
-                            text: win.active ? win.active.label : (win.st.synced ? "—" : "?")
-                            color: win.active ? win.c.bright_foreground : win.c.muted
-                            font { family: rig.font; pixelSize: 46 * win.u; bold: true }
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            visible: text.length > 0
-                            text: win.st.reference || ""
-                            color: win.c.foreground
-                            font { family: rig.font; pixelSize: 16 * win.u }
-                            elide: Text.ElideRight
+                            spacing: 16 * win.u
+                            Rectangle {  // the record's cover
+                                visible: !!win.st.cover
+                                Layout.preferredWidth: 84 * win.u; Layout.preferredHeight: 84 * win.u
+                                color: "#000"; radius: 5 * win.u
+                                border.width: Math.max(1, win.u); border.color: Qt.rgba(0, 0, 0, 0.6)
+                                Image {
+                                    anchors { fill: parent; margins: 1 }
+                                    source: win.st.cover || ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true; smooth: true; mipmap: true
+                                    sourceSize.width: 256
+                                }
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 4 * win.u
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: win.active ? win.active.label : (win.st.synced ? "—" : "?")
+                                    color: win.active ? win.c.bright_foreground : win.c.muted
+                                    font { family: rig.font; pixelSize: 46 * win.u; bold: true }
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    visible: text.length > 0
+                                    text: win.st.reference || ""
+                                    color: win.c.foreground
+                                    font { family: rig.font; pixelSize: 16 * win.u }
+                                    elide: Text.ElideRight
+                                }
+                            }
                         }
                         Pedalboard {
                             Layout.fillWidth: true
@@ -455,6 +476,14 @@ Window {
                             anchors.fill: parent
                             anchors.margins: 8 * win.u
                             spacing: 12 * win.u
+                            Image {  // the bank's record
+                                Layout.preferredWidth: 46 * win.u; Layout.preferredHeight: 46 * win.u
+                                source: modelData.cover || ""
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true; smooth: true; mipmap: true
+                                sourceSize.width: 128
+                                opacity: !modelData.cover ? 0 : modelData.current ? 1 : 0.75  // keep the slot: numbers line up
+                            }
                             Text {
                                 Layout.preferredWidth: 34 * win.u
                                 horizontalAlignment: Text.AlignHCenter

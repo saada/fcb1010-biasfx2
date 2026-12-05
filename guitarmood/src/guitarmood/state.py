@@ -15,7 +15,7 @@ The FCB's UP/DOWN pedals send nothing, so the bank shown is the one the last pre
 import re
 import time
 
-from . import gear
+from . import covers, gear
 from .board import TOGGLES, Board, fcb, key_name, qr, short, t3k
 
 LINE = re.compile(r"(Program change|Control change)\s+(\d+), (?:program (\d+)|controller (\d+), value (\d+))")
@@ -171,6 +171,29 @@ class RigState:
         self.synced = True
         self.last_sw = next(sw for sw, s in bank.switches.items() if s.key == self.scene)
         self.last = f"{bank.switches[self.last_sw].label}"
+
+    SCENE_PRESET = {"rhythm": "heavy", "solo": "heavy", "crunch": "heavy", "clean": "clean", "acoustic": "acoustic"}
+
+    def _cover_of(self, bank, s):
+        """The album cover (file URI) of the preset a song or scene switch plays, or ""."""
+        if s.kind == "song":
+            pc = int(s.key)
+        elif s.kind == "scene":
+            pc = bank.presets.get(self.SCENE_PRESET.get(s.key, "heavy"))
+        else:
+            return ""
+        rig = self.board.rigs.get(pc)
+        return covers.uri_for(rig["name"]) if rig else ""
+
+    def _bank_cover(self, bank):
+        """A bank's cover for the setlist: its first switch that has one."""
+        return next((c for sw in range(1, 6) if (s := bank.switches.get(sw)) and (c := self._cover_of(bank, s))), "")
+
+    def _playing_cover(self):
+        if not self.synced:
+            return ""
+        rig = self.board.rigs.get(self.clean_pc if self.select > 63 else self.heavy_pc)
+        return covers.uri_for(rig["name"]) if rig else ""
 
     def _reference(self):
         """The record the playing preset is after: its `reference`, first clause."""
@@ -337,7 +360,7 @@ class RigState:
                 key, label, on, known = "whammy", "Whammy", self.whammy["armed"], True
                 detail = f"EXP A dives {self.whammy_dive():+g} st"
             switches.append({"sw": sw, "kind": s.kind, "key": key, "label": label, "detail": detail,
-                             "on": on, "known": known, "last": sw == self.last_sw})
+                             "on": on, "known": known, "last": sw == self.last_sw, "cover": self._cover_of(bank, s)})
         song = bank.song
         ms = b.settings.get(bank.presets.get("heavy"), (None,))[0] if bank.kind == "scenes" else None
         facts = []
@@ -367,6 +390,7 @@ class RigState:
             "tuning": self.tuning,
             "chain": self.chain(),
             "record": self.record(),
+            "cover": self._playing_cover(),
             "reference": self._reference(),
             "presses": self.presses,
             "lastSw": self.last_sw or 0,
@@ -374,6 +398,6 @@ class RigState:
             "via": self.via,
             "up": nb(numbers[i + 1] if i + 1 < len(numbers) else None),
             "down": nb(numbers[i - 1] if i > 0 else None),
-            "banks": [dict(nb(n), current=n == self.bank, kind=b.banks[n].kind) for n in numbers],
+            "banks": [dict(nb(n), current=n == self.bank, kind=b.banks[n].kind, cover=self._bank_cover(b.banks[n])) for n in numbers],
         }
 
