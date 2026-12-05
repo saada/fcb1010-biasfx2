@@ -261,7 +261,9 @@ def install_steps(job_id):
     res = st.get("result") or {}
     if st["state"] != "done" or not res.get("pr_number"):
         raise RuntimeError(f"nothing to install ({st['state']})")
-    merge = subprocess.run(["gh", "pr", "merge", str(res["pr_number"]), "--merge"], cwd=REPO,
+    # squash: only the PR's final state lands on main (an agent's intermediate commits may hold
+    # things it later removed, like renders)
+    merge = subprocess.run(["gh", "pr", "merge", str(res["pr_number"]), "--squash", "--delete-branch"], cwd=REPO,
                            capture_output=True, text=True)
     if merge.returncode:
         raise RuntimeError("gh pr merge: " + (merge.stderr or merge.stdout).strip()[-300:])
