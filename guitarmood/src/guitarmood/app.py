@@ -13,6 +13,7 @@ Environment, for testing without the rig:
   GUITARMOOD_PANEL=guitars          open the guitar panel;  GUITARMOOD_CALIBRATE=1  start calibrating
   GUITARMOOD_TUNER=1                press the tuner switch at start (the tuner reads GUITARMOOD_CAPTURE_SOURCE)
   GUITARMOOD_FRETWISE=1             SW10 opens the Fretwise bar panel instead of GuitarMood's own tuner
+  GUITARMOOD_VIBE_INSTALL=<job id>  press a finished vibe's "Install & play it" once the rig is live
 """
 
 import os
@@ -508,6 +509,13 @@ def run():
         signal.signal(sig, lambda *_: bridge.shutdown())
     if os.environ.get("GUITARMOOD_PANEL") == "guitars":  # tests / snapshots: open the guitar panel
         engine.rootObjects()[0].setProperty("guitarsOpen", True)
+    if job := os.environ.pop("GUITARMOOD_VIBE_INSTALL", ""):  # scripted: press "Install & play it" for this job once live
+        def install_when_live():
+            if bridge.status.get("engine") in ("live", "demo"):
+                bridge.vibeInstall(job)
+            else:
+                QTimer.singleShot(1000, install_when_live)
+        QTimer.singleShot(1000, install_when_live)
     if os.environ.get("GUITARMOOD_PANEL") == "vibe":  # tests / snapshots
         engine.rootObjects()[0].setProperty("vibeOpen", True)
     if os.environ.get("GUITARMOOD_SEARCH") is not None:  # tests / snapshots: open search with this query
