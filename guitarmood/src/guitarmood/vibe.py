@@ -78,6 +78,11 @@ entries in experiments/README.md (D32, D35, D38, D41 show the method) before you
    "new_bank": true|false, "captures_cached_only": true|false, "not_measured": "..."}}.
    bank/switch = where the owner should land after installing.
 
+Never commit audio (WAV/FLAC/MP3) or other large binaries: renders and auditions go to
+~/Music/fcb-rig/audition/ (name them d<NN>-<what>.wav) and the notebook links them there; CSVs and
+scripts are what goes in the repo. Take the next free D number by reading experiments/README.md on
+origin/main right before you write the entry.
+
 Hard rules: the owner's rig may be live. Never run `tone3000.py build`, `qtractor_rig.py`, anything that
 writes ~/.config/TONE3000 or ~/Music/fcb-rig/rig.qtr, sends MIDI or opens audio devices. Never print
 or log TONE3000 tokens. Leave nothing running. If the request can't be done well (no capture comes

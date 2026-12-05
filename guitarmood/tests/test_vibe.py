@@ -85,6 +85,7 @@ def test_the_agent_is_fenced_in():
     assert not any(a.startswith("Bash(rm") or a == "Bash" for a in vibe.ALLOWED)
     text = vibe.SYSTEM.format(kind_text="x", prompt="y", result="/tmp/r.json")
     assert "Never run `tone3000.py build`" in text and "/tmp/r.json" in text
+    assert "Never commit audio" in text
 
 
 def test_tool_lines_are_short_and_readable():
