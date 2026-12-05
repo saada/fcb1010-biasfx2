@@ -44,11 +44,11 @@ def test_parse():
 def test_board_matches_rig(board):
     assert board.start_bank == 1  # Maiden: the session starts on Maiden Heavy
     assert sorted(board.banks) == [0, 1, 2, 3, 4, 5, 6, 7]
-    # Dream Theater, bank 0 (D41): one distorted preset per album and its clean; LEAD and DELAY are pedals.
+    # Dream Theater, bank 0 (D41, D42): one distorted preset per album and its clean; LEAD and DELAY are pedals.
     assert board.banks[0].title == "Dream Theater" and board.banks[0].kind == "songs"
     assert [board.banks[0].switches[sw].label for sw in range(1, 11)] == \
-        ["Images and Words", "I&W Clean", "Train of Thought", "ToT Clean", "—", "Wah", "Chorus", "Lead", "Delay", "Tuner"]
-    assert [board.messages(0, sw)[0] for sw in range(1, 5)] == [("pc", 0, pc) for pc in (34, 33, 36, 35)]
+        ["Images and Words", "I&W Clean", "Train of Thought", "ToT Clean", "Octavarium", "Wah", "Chorus", "Lead", "Delay", "Tuner"]
+    assert [board.messages(0, sw)[0] for sw in range(1, 6)] == [("pc", 0, pc) for pc in (34, 33, 36, 35, 37)]
     assert board.banks[0].switches[8].detail == "lead pedal + lift"
     # Maiden, bank 1 (D41): a song bank with LEAD and DELAY pedals and the twin-guitar harmony.
     assert board.banks[1].kind == "songs" and board.banks[1].title == "Maiden"

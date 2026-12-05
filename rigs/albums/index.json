@@ -227,5 +227,11 @@
   "album": "Train of Thought",
   "year": 2003,
   "type": "album"
+ },
+ "Octavarium": {
+  "artist": "Dream Theater",
+  "album": "Octavarium",
+  "year": 2005,
+  "type": "album"
  }
 }

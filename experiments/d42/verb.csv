@@ -1,0 +1,4 @@
+pc,preset,wet_ratio_db,vs_target_db,rt60_s,tail30_s,echo_k_l_db,echo_k_r_db,target
+32,32-back-in-black,-12.68,0.0,0.71,0.2,,,TARGET
+36,36-train-of-thought,-13.06,-0.38,0.58,0.2,,,
+37,37-octavarium,-12.87,-0.19,0.56,0.25,,,

@@ -12,8 +12,8 @@ Workflow, from words to sound:
 3. `sim`: render the affected presets offline (`affected()` + `build_presets()`) before `build` puts them on the rig.
 
 `tone3000.py build` turns every `NN-slug.json` here into a TONE3000 preset and
-loads them into PC order (`pc` 0–36; bank 1 = Maiden scene presets, banks 0 and 2–7 = song
-switches: Dream Theater PC 33–36 (one preset per album and its clean, D41), 80s PC 3–7, 80s Clean PC 18–22, Variety PC 8–12, Modern PC 13–17, 80s Leads PC 23–27, Legends PC 28–32; `rig.py` SONGS
+loads them into PC order (`pc` 0–37; bank 1 = Maiden scene presets, banks 0 and 2–7 = song
+switches: Dream Theater PC 33–37 (one preset per album and its clean, D41; Octavarium, D42), 80s PC 3–7, 80s Clean PC 18–22, Variety PC 8–12, Modern PC 13–17, 80s Leads PC 23–27, Legends PC 28–32; `rig.py` SONGS
 maps PCs to switches, so a new bank takes the next free PCs). `rigs/archive/` keeps retired presets (the seven Maiden era banks and the song
 presets no longer on the board) for their research; the builder only reads `rigs/*.json`. Captures and
 IRs come from the public [TONE3000](https://www.tone3000.com) catalog by id.
@@ -126,7 +126,7 @@ bank whose SW7 is VIBE needs one (else the last song's rate stays). Not in tone.
 
 ### Dream Theater: one preset per album, the lead as a pedal (experiments D41)
 
-The two album presets (`34-images-and-words`, `36-train-of-thought`) load as the rhythm and use
+The album presets (`34-images-and-words`, `36-train-of-thought`, `37-octavarium`) load as the rhythm and use
 the slots so that the lead is two stomps on any rhythm, without a Program Change:
 
 | slot | block | at load | switch |

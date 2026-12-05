@@ -42,7 +42,8 @@ Every capture links to its TONE3000 page (free download).
 | 34 | [Images and Words](#images-and-words) | Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): the Pull Me Under / Take the Time rhythms and the Under a Glass Moon solos; one preset, LEAD and DELAY as pedals |
 | 35 | [ToT Clean](#tot-clean) | The cleans of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the Endless Sacrifice intro, In the Name of God |
 | 36 | [Train of Thought](#train-of-thought) | Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the distorted rhythms and the solos of This Dying Soul, Honor Thy Father, As I Am, In the Name of God; one preset, LEAD and DELAY as pedals |
-| 37 | [Maiden Harmony](#maiden-harmony) | Twin-lead harmony voice for Maiden Heavy |
+| 37 | [Octavarium](#octavarium) | Octavarium (Dream Theater, 2005, The Hit Factory, prod. Petrucci and Portnoy): the distorted rhythms of The Root of All Evil, Panic Attack, Never Enough and the title track, and Petrucci's solos; one preset, LEAD and DELAY as pedals |
+| 38 | [Maiden Harmony](#maiden-harmony) | Twin-lead harmony voice for Maiden Heavy |
 
 ## Maiden Heavy
 
@@ -973,9 +974,39 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Sources:* <https://www.boss.info/us/community/boss_users_group/820/> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://equipboard.com/pros/john-petrucci> · <https://boogieforum.com/threads/road-king-settings-inside-including-mark-iic-and-petrucci.5396/> · <https://forum.grailtone.com/viewtopic.php?f=13&t=38277> · <https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/> · <https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)> · <https://musicplayers.com/2006/03/an-evening-with-dream-theaters-john-petrucci/> · <https://www.premierguitar.com/features/artist-features/john-petrucci-still-living-the-dream> · <https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762>
 
+## Octavarium
+
+**PC 37** · dual-rig stereo — Octavarium (Dream Theater, 2005, The Hit Factory, prod. Petrucci and Portnoy): the distorted rhythms of The Root of All Evil, Panic Attack, Never Enough and the title track, and Petrucci's solos; one preset, LEAD and DELAY as pedals
+
+*Original rig:* Petrucci on the album (Music Player 2007): 'Octavarium was also mostly Road King, but I reintroduced the Mark 4 and [added] the Lone Star on that record as well'; recorded at the Hit Factory ('we were the last band to record there'), with an orchestra; and 'that album also marked the beginning of me using the [DiMarzio] D Sonic pickup', A/B-tested and kept in the bridge for the album. Wikipedia: recorded November 2004 to February 2005 at The Hit Factory, New York, produced by Petrucci and Portnoy, each song in its own key (F, G, A, B, C, D, E, then F for the title track). His Road King settings for 'the last few albums' (Music Player, March 2006): 6L6s, Pentode, Bold, presence pretty low, mids 'backed off a bunch', the Vintage lead mode for solos. Forum reports (Boogie Board, 2007): the Road King 'for everything except cleans and Lone Star for cleans', the title track on his older guitars, and the title track's ending solo 'sounds pretty mark-ish'; Equipboard (crowd-sourced) also lists Road King and Mark IV. Which parts used the Mark IV, the cab, mics, pedals, delay times and tunings are not documented in any source found. Petrucci's general rule for solos: more gain and more mids than the rhythm (MusicRadar).
+
+*The record:* Music Man JP, D Sonic bridge → Mesa/Boogie Road King ('mostly Road King') → Mesa/Boogie Mark IV (reintroduced, parts unknown) → Mesa/Boogie Lone Star (cleans (forum)) → undocumented [inferred] → The Hit Factory, New York (Nov 2004 - Feb 2005). The Mark IV's parts, cab, mics, pedals and delay times are undocumented; the D Sonic is documented, the JP model reported.
+
+*Voicing for the JP70 (rigs/README.md):* left humbucker / right humbucker
+
+| Slot | Role | Block | Default |
+|---|---|---|---|
+| L1 | boost | [Ibanez TS808 (Japan Reissue 2003)](https://www.tone3000.com/tones/30104) — Ibanez TS808 reissue, hot, level 6, drive 2, tone 3, mids pushed (LEAD) | off |
+| L2 | drive | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9, drive 0, tone 6, level 10 (tight push, always on) | on |
+| L3 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High | on |
+| L4 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
+| L5 | echo | Lead lift (LEAD) — generated 5 ms BBD-style IR | off |
+| L6 | echo2 | Solo delay 480 ms (DELAY) — generated 480 ms BBD-style IR (mix 18%) | off |
+| L7 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 10%) | on |
+| R1 | amp | [Mesa Boogie Mark IV](https://www.tone3000.com/tones/28935) — Mesa Mark IV, High Gain (full rig) | on |
+| R3 | echo | Lead lift (LEAD) — generated 5 ms BBD-style IR | off |
+| R4 | echo2 | Solo delay 480 ms (DELAY) — generated 480 ms BBD-style IR (mix 18%) | off |
+| R5 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 10%) | on |
+
+Slots L1–L2 feed both rigs; left and right are panned apart.
+
+*Notes:* One preset for the album, built like Train of Thought (experiments D41, D42). Rhythm at load: double-tracked hard left/right; an Ibanez TS9 at drive 0, level 10 always on (D38's tight push on the owner's low B; no pedal is documented on the record) feeds the Road King Red channel High into a Mesa 4x12 V30 SM57 on the left (-2 dB 650 Hz and 1.6 kHz, +4 dB 3.5 kHz, the D41 album cab) and a Mesa Mark IV High Gain full rig on the right, for 'mostly Road King, but I reintroduced the Mark 4'. Which parts were Mark IV is undocumented, so the left/right split is ours (D42: the Mark IV has the Road King's gain, THD -8.6 against -8.8 dB at 330 Hz, with about 3 dB more mids; Mark V's MK-IV mode distorted the low end and was not used). A small 480L room, tight_db -3 as on Train of Thought. LEAD (SW8, CC 26) = the D41 lead pedal: a hot TS808 in front with a pre-amp mid push (-2 dB 100 Hz, +3 dB 650 Hz, +2 dB 1.6 kHz, -2 dB 8 kHz, Petrucci's 'more gain and more mids') plus a post-amp level lift, so the Mark IV side gives the 'mark-ish' ending solo its edge; the record's lead chain itself is undocumented, and the Road King Vintage lead mode he names for 2006 isn't cached (and scored worst against the ToT solo, D35/D38). DELAY (SW9, CC 30) = 480 ms, a quarter note at about 125 BPM (the title track, an automated tempo estimate), feedback 0.3, dark repeats; no delay time is documented. Captures are from the local cache only (TONE3000 downloads not signed in): no Lone Star, Road King 6L6/Pentode/Bold or true Mark IV lead-channel capture could be tried. No reference of the record was scored, so closeness to the album is not measured. Levelled offline with rigsim --exact to -14 LUFS rhythm.
+
+*Sources:* <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://en.wikipedia.org/wiki/Octavarium> · <https://musicplayers.com/2006/03/an-evening-with-dream-theaters-john-petrucci/> · <https://boogieforum.com/threads/guess-which-amps-john-petrucci-is-using-in-this-video.14427/page-2> · <https://equipboard.com/pros/john-petrucci> · <https://tonesmatch.com/tones/octavarium-dream-theater-solo-distorted-3682> · <https://songs.klang.io/en/s/Dream%20Theater/Octavarium/Le9QmR1EYhk> · <https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762>
+
 ## Maiden Harmony
 
-**PC 37** — Twin-lead harmony voice for Maiden Heavy
+**PC 38** — Twin-lead harmony voice for Maiden Heavy
 
 *Original rig:* the partner guitarist's amp + cab from Maiden Heavy
 
@@ -1008,4 +1039,4 @@ sets the scale and the solo echo time after its PC).
 
 | Bank | Heavy | Clean | Acoustic | Harmony (ch 3) | Song | Scale | Solo echo |
 |---|---|---|---|---|---|---|---|
-| 01 | PC 0 Maiden Heavy | PC 1 | PC 2 | PC 37 | The Evil That Men Do | E natural minor | 375 ms |
+| 01 | PC 0 Maiden Heavy | PC 1 | PC 2 | PC 38 | The Evil That Men Do | E natural minor | 375 ms |
