@@ -1,0 +1,179 @@
+"""Guitar profiles: which guitar is plugged in, and the input match that makes it reach the rig
+the way the reference guitar does (experiments D37).
+
+Every preset is voiced and levelled on one guitar, the owner's Sterling JP70 (AGENTS.md "The
+owner's guitar", experiments D29): its DI WAVs are the bench input, and each `voicing` curve is
+"what makes the JP70 sound like the record's pickup". So a different guitar doesn't need its
+own copy of 40 presets. It needs one stage in front of the whole rig that makes it hit the amps
+like the JP70: a level trim and a six-band EQ on the same bands as TONE3000's (100 Hz low shelf,
+250 / 650 / 1600 / 3500 Hz bells, 8 kHz high shelf). That stage is "Guitar Match" in the Qtractor
+session (qtractor_rig.GUITAR_MATCH, x42 fil4), before the tuner mute, the Selector and the
+harmony tap, so the heavy, clean and harmony rigs all hear the matched guitar. The DI track
+still records the raw guitar.
+
+A profile is a JSON file:
+  rigs/guitars/<id>.json                  shipped with the repo (the JP70 = the reference)
+  ~/.config/guitarmood/guitars/<id>.json  saved from GuitarMood: calibrated copies and new guitars
+A saved file with a shipped id overrides it, so calibrating a shipped guitar never edits the repo.
+`~/.config/guitarmood/guitars/active` holds the id of the guitar that's plugged in.
+
+GuitarMood's calibration (guitar_match.py) listens to the guitar input while the owner plays and
+compares it with the reference guitar's fingerprint: note for note (harmonic levels of the same
+pitch range), and picking level. Set GUITARMOOD_GUITARS to use another folder (tests).
+"""
+
+import json
+import os
+import re
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent
+SHIPPED = REPO / "rigs" / "guitars"
+REFERENCE = "jp70"
+# The match stage's bands: TONE3000's EQ bands (tone3000.EQ_BANDS), so a match reads like a voicing.
+BANDS = [("lowshelf", 100.0), ("bell", 250.0), ("bell", 650.0), ("bell", 1600.0), ("bell", 3500.0), ("highshelf", 8000.0)]
+BAND_LABELS = ["100", "250", "650", "1.6k", "3.5k", "8k"]
+EQ_LIMIT = 6.0     # dB per band, the voicing cap (D29): more is fizz and hiss after a 4x12
+GAIN_LIMIT = 18.0  # dB, fil4's input gain range
+# The stage's CCs (MIDI ch 1, Heavy track): gain, then one per band. Qtractor maps 0-127 linearly
+# over each port's range (-18..+18 dB), so a step is 0.28 dB. Free numbers: 102-106 are the FCB
+# router's addresses and 98-99 the clean chorus.
+CC_GAIN = 108
+CC_BANDS = [109, 110, 111, 112, 113, 114]
+PORT_RANGE = (-18.0, 18.0)
+
+
+def user_dir():
+    return Path(os.environ.get("GUITARMOOD_GUITARS") or Path.home() / ".config/guitarmood/guitars")
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:48] or "guitar"
+
+
+def flat_match():
+    return {"gain_db": 0.0, "eq_db": [0.0] * len(BANDS)}
+
+
+def clean_match(match):
+    """A match with every number in range (gain ±18 dB, each band ±6 dB), rounded to 0.1 dB."""
+    match = match or {}
+    eq = list(match.get("eq_db") or [0.0] * len(BANDS))
+    if len(eq) != len(BANDS):
+        raise ValueError(f"eq_db needs {len(BANDS)} bands, got {len(eq)}")
+    clamp = lambda v, lim: round(max(-lim, min(lim, float(v))), 1)
+    return {"gain_db": clamp(match.get("gain_db", 0.0), GAIN_LIMIT), "eq_db": [clamp(g, EQ_LIMIT) for g in eq]}
+
+
+def _read(path, origin):
+    data = json.loads(path.read_text())
+    data["id"] = data.get("id") or path.stem
+    data["match"] = clean_match(data.get("match"))
+    data["origin"] = origin
+    return data
+
+
+def load_all():
+    """Every guitar: shipped ones, overridden or joined by saved ones; the reference first."""
+    out = {}
+    for folder, origin in ((SHIPPED, "shipped"), (user_dir(), "saved")):
+        if folder.is_dir():
+            for path in sorted(folder.glob("*.json")):
+                if "." in path.stem:  # jp70.fingerprint.json, jp70.take.json: measurements, not guitars
+                    continue
+                try:
+                    g = _read(path, origin)
+                except (OSError, ValueError) as e:  # one broken file never hides the others
+                    g = {"id": path.stem, "name": path.stem, "match": flat_match(), "origin": origin,
+                         "error": f"{type(e).__name__}: {e}"}
+                if g["id"] in out and origin == "saved":
+                    g["shipped"] = True  # a calibrated copy of a shipped guitar
+                out[g["id"]] = g
+    return sorted(out.values(), key=lambda g: (g["id"] != REFERENCE, g.get("name", "").lower()))
+
+
+def get(gid):
+    return next((g for g in load_all() if g["id"] == gid), None)
+
+
+def active_id():
+    path = user_dir() / "active"
+    gid = path.read_text().strip() if path.exists() else ""
+    return gid if gid and get(gid) else REFERENCE
+
+
+def active():
+    return get(active_id()) or {"id": REFERENCE, "name": "Reference", "match": flat_match()}
+
+
+def _write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def set_active(gid):
+    if not get(gid):
+        raise KeyError(f"no guitar '{gid}'")
+    _write(user_dir() / "active", gid + "\n")
+
+
+def save(guitar):
+    """Write a guitar to the saved folder (never the repo) and return it as load_all() will."""
+    g = {k: v for k, v in guitar.items() if k not in ("origin", "shipped", "error")}
+    g["id"] = g.get("id") or slug(g.get("name", "guitar"))
+    g["match"] = clean_match(g.get("match"))
+    g["saved_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    _write(user_dir() / f"{g['id']}.json", json.dumps(g, indent=2) + "\n")
+    return get(g["id"])
+
+
+def new_id(name):
+    """A fresh id for a new guitar named `name`."""
+    base, taken = slug(name), {g["id"] for g in load_all()}
+    gid, n = base, 2
+    while gid in taken:
+        gid, n = f"{base}-{n}", n + 1
+    return gid
+
+
+def delete(gid):
+    """Delete a saved guitar. A shipped one goes back to its shipped profile; the reference stays."""
+    path = user_dir() / f"{gid}.json"
+    if not path.exists():
+        raise KeyError(f"'{gid}' has no saved file to delete")
+    path.unlink()
+    if active_id() == gid and not get(gid):
+        set_active(REFERENCE)
+
+
+def to_cc(db):
+    lo, hi = PORT_RANGE
+    return max(0, min(127, round((db - lo) / (hi - lo) * 127)))
+
+
+def from_cc(value):
+    lo, hi = PORT_RANGE
+    return lo + value / 127 * (hi - lo)
+
+
+def match_ccs(guitar):
+    """[(cc, value)] on MIDI ch 1 that set the Guitar Match stage to this guitar, live."""
+    m = clean_match(guitar.get("match"))
+    return [(CC_GAIN, to_cc(m["gain_db"]))] + [(cc, to_cc(g)) for cc, g in zip(CC_BANDS, m["eq_db"])]
+
+
+def quantized(match):
+    """The match as the stage plays it after CC quantisation (0.28 dB steps)."""
+    m = clean_match(match)
+    return {"gain_db": round(from_cc(to_cc(m["gain_db"])), 2), "eq_db": [round(from_cc(to_cc(g)), 2) for g in m["eq_db"]]}
+
+
+def summary(guitar):
+    """'+3.5 dB · 3.5k +2.0 · 8k -1.5' for the board, or 'flat'."""
+    m = clean_match(guitar.get("match"))
+    parts = [f"{m['gain_db']:+.1f} dB"] if abs(m["gain_db"]) >= 0.1 else []
+    parts += [f"{lab} {g:+.1f}" for lab, g in zip(BAND_LABELS, m["eq_db"]) if abs(g) >= 0.1]
+    return " · ".join(parts) or "flat"

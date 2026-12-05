@@ -16,7 +16,7 @@ Usage:
 Signal flow. The rigs sit on MIDI tracks because Qtractor only feeds MIDI to plugins on
 MIDI tracks/buses, and only the CLAP build of TONE3000 gets raw Program Change:
 
-  Scarlett In 2 ─► Heavy: [Guitar] ─► [Selector] ─► Wah ─► Vibe ─► TONE3000 ─► Octaver ─► Chorus ─► Solo ┐
+  Scarlett In 2 ─► Heavy: [Guitar] ─► Guitar Match ─► [Selector] ─► Wah ─► Vibe ─► TONE3000 ─► Octaver ─► Chorus ─► Solo ┐
                                           │ send (CC 81 > 63)                                  ├► bus Rig:
                    Clean: [Clean In] ◄────┘ ─► TONE3000 ────────────────────────────────────────┘  Compressor
                                                                  ─► Volume (EXP B) ─► Limiter ─► Scarlett out
@@ -58,6 +58,7 @@ from pathlib import Path
 from queue import Queue
 
 import fcb_router
+import guitars
 import tone3000 as t3k
 
 SESSION_DIR = Path.home() / "Music/fcb-rig"
@@ -183,6 +184,31 @@ VOLUME = ("Volume", "http://lsp-plug.in/plugins/lv2/slap_delay_stereo", True,
           {fcb_router.VOLUME_CC: (15, "hook")})
 LIMITER = ("Limiter", "http://gareus.org/oss/lv2/dpl#stereo", True,
            {3: ("Input Gain", 0.0), 4: ("Threshold", -1.0), 5: ("Release Time", 0.01), 6: ("True Peak", 1.0)}, {})
+# GUITAR MATCH = the guitar that's plugged in, made to reach the rig like the JP70 every preset
+# is voiced on (guitars.py, experiments D37): x42 fil4, gain + six bands on TONE3000's EQ bands
+# (100 Hz low shelf, 250 / 650 / 1600 / 3500 Hz bells, 8 kHz high shelf), IIR, no latency. It sits
+# first on the Heavy track, before the tuner mute, the Selector and the harmony tap, so all three
+# rigs hear it; the DI track records the raw guitar. The session starts with the active guitar's
+# match, and GuitarMood moves it live through CC 108-114 (guitars.match_ccs: -18..+18 dB on every
+# port, 0.28 dB a step) when the owner picks or calibrates a guitar. Fil4's bandwidths are in
+# octaves: the bells get TONE3000's Q as octaves; the shelves keep fil4's default.
+GUITAR_MATCH_URI = "http://gareus.org/oss/lv2/fil4#stereo"
+MATCH_GAIN_PORT = 3
+MATCH_BAND_PORTS = [  # (section on, freq, bandwidth, gain) per guitars.BANDS band
+    (12, 13, 14, 15), (16, 17, 18, 19), (20, 21, 22, 23), (24, 25, 26, 27), (28, 29, 30, 31), (32, 33, 34, 35)]
+MATCH_BANDWIDTH = [1.0, 1.39, 1.39, 1.39, 1.0, 1.0]  # octaves: Q 1.0 = 1.39, Q 1.4 = 1.0; shelves fil4's 1.0
+
+
+def guitar_match(guitar=None):
+    """The Guitar Match stage's plugin spec, set to `guitar` (default: the active one)."""
+    m = guitars.clean_match((guitar or guitars.active())["match"])
+    params = {2: ("Enable", 1), MATCH_GAIN_PORT: ("Gain", m["gain_db"]), 6: ("Highpass", 0), 9: ("Lowpass", 0)}
+    for (_, freq), (on, f, bw, g), width, gain in zip(guitars.BANDS, MATCH_BAND_PORTS, MATCH_BANDWIDTH, m["eq_db"]):
+        params |= {on: (f"Section {on} on", 1), f: (f"Frequency {f}", freq), bw: (f"Bandwidth {bw}", width), g: (f"Gain {g}", gain)}
+    ccs = {guitars.CC_GAIN: (MATCH_GAIN_PORT, "hook")} | {cc: (ports[3], "hook") for cc, ports in zip(guitars.CC_BANDS, MATCH_BAND_PORTS)}
+    return ("Guitar Match", GUITAR_MATCH_URI, True, params, ccs)
+
+
 # TONE3000: (label, "tone3000", scene its startup preset comes from, MIDI map)
 HEAVY_T3K = ("TONE3000 Heavy", "tone3000", "heavy", HEAVY_MIDI_MAP)
 CLEAN_T3K = ("TONE3000 Clean", "tone3000", "clean", TONE3000_MIDI_MAP)
@@ -603,6 +629,7 @@ def session_xml(tails=None):
     # guitar to the clean rig and mutes this one) -> wah -> TONE3000 -> octaver -> solo.
     rig_track(tracks, "Heavy", 0, lambda ps: (
         insert(ps, "Guitar", [GUITAR, GUITAR]),
+        plugin(ps, *guitar_match()),  # the plugged-in guitar, matched to the JP70 (guitars.py, D37)
         # SW10 tuner: active = silence (dry 0, wet 0). It sits before the Selector and the harmony
         # tap, so it mutes all three rigs, and their reverb tails ring out. On a bus, a bypassed
         # Insert stayed silent (experiments D13).

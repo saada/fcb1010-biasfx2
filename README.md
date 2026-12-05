@@ -115,6 +115,32 @@ it again only focuses the window, so there is never a second rig.
   back to steady only when all three match, and the footer says which one missed if not. While
   shifted, a yellow "C standard · pitch shifted" chip sits next to the key: the shifter adds
   11–31 ms. B turns it off. A preset or `@tag` row with its own `pitch_st` keeps it.
+- **Guitars:** the **GUITAR** chip in the header (or **G**) opens the guitar list and calibration.
+  Every preset is voiced and levelled on the JP70, so another guitar gets one stage in front of
+  the whole rig, **Guitar Match** (x42 fil4, first on the Heavy track, before the tuner mute, the
+  Selector and the harmony tap). It holds a level trim and six bands on TONE3000's EQ bands that
+  make that guitar hit the amps the way the JP70 does. The DI track still records the raw guitar.
+  - **Pick** the guitar that's plugged in. Its match moves live (CC 108–114, no restart), and the
+    next rig start builds the session with it. Shipped profiles live in `rigs/guitars/`: the JP70
+    (the reference, flat) and the Strandberg Boden Original N2.7 with Voice 1 and with Voice 2.
+    Calibrated copies and new guitars are saved in `~/.config/guitarmood/guitars/`, so the repo
+    never changes. **reset** brings back a shipped profile, and **delete** removes a guitar you
+    made.
+  - **Calibrate:** press **● Calibrate**. Pick each open string 4 times, then play your usual
+    riffs. GuitarMood listens to the dry input (`pw-record` at the rig's quantum) until it has
+    30 s of playing, and shows the input level, the note it hears and a clip warning. It then
+    compares the attacks of the notes both guitars played with the JP70's DI takes
+    (`rigs/guitars/jp70.fingerprint.json`) and offers **Use level match**, or **Save new** to keep
+    it as a new guitar (another switch position or voice). In simulation the level came out within
+    0.5 dB when the playing was like the JP70 takes (open strings, palm mutes, riffs). With
+    different material it was up to 4 dB off (experiments D37), so play the phrase.
+  - **Tone** is matched only from the same phrase on both guitars. From free playing the
+    estimate was off by up to 6 dB per band, because what you play moves the spectrum more than
+    the pickups do (D37). So calibrate the JP70 once, **Save as tone reference**, then calibrate
+    the other guitar with the same phrase, and **Use level + tone** appears. Without that, the
+    guitar keeps its own tone and only its level is matched.
+  - Calibrating the JP70 itself measures today's input gain against the takes the presets were
+    levelled on.
 - **Autoscale:** everything is sized from the window, so any tile works. A wide tile adds the
   setlist; a small one shrinks to the scene name plus the toggles that are lit.
 - **Themed:** colours come from the active Omarchy theme (`colors.toml`) and follow a theme

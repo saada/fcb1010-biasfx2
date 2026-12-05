@@ -35,6 +35,13 @@ humbuckers, a 3-way switch with no coil split, tuned B E A D G B E. The DI WAVs 
   out louder mainly because they are picked harder.
 - A record tuned off standard (`eb` tag) gets its retune as opt-in `pitch_st` only, because the
   owner plays in standard and the pitch stage adds 11–31 ms.
+- The owner also plays a Strandberg Boden Original N2.7: a seven-string with active Fishman
+  POWR:D pickups, Voice 1 and Voice 2, and a 5-way switch. Other guitars never get their own
+  presets. Each one is a profile (`guitars.py`, `rigs/guitars/`) whose match, a level trim plus
+  six bands in the session's Guitar Match stage, makes it hit the rig like the JP70. GuitarMood
+  calibrates that match from live playing. Level comes from note-paired attacks, and tone only
+  from a same-phrase take of the JP70 (experiments D37). Keep voicing and levelling presets on
+  the JP70 DI. The saved, calibrated profiles are in `~/.config/guitarmood/guitars/`.
 
 ## Fixed slots
 TONE3000 maps CCs to block positions, so slot order is fixed (rigs/README.md). A Program

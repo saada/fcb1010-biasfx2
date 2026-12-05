@@ -95,6 +95,7 @@ class Engine:
                 return self.status("error", str(e) or "the rig did not start")
             except Exception as e:  # noqa: BLE001 - surface anything on screen, never die silently
                 return self.status("error", f"{type(e).__name__}: {e}")
+            self.set_guitar(qr.guitars.active())  # a joined session may predate the last guitar pick
             if self.source[0] == "aseqdump":  # GuitarMood owns the rig: it runs the router
                 return self._router_loop()
         self._midi_loop()
@@ -219,11 +220,19 @@ class Engine:
                     self.tuner_proc = qr.set_tuning(arg, port, self.tuner_proc)
                 elif kind == "retune":
                     self._retune(arg)
+                elif kind == "guitar":  # the Guitar Match stage to this guitar, live (guitars.match_ccs)
+                    for cc, value in qr.guitars.match_ccs(arg):
+                        subprocess.run(["aseqsend", "-p", port, *midi_hex(("cc", 0, cc, value))], check=True)
             except Exception as e:  # noqa: BLE001
                 if kind == "retune":
                     self.pitch_status(retune.current(), "error", f"{type(e).__name__}: {e}")
                 else:
                     self.on_status({"warning": f"{kind}: {e}"})
+
+    def set_guitar(self, guitar):
+        """Move the Guitar Match stage to `guitar`'s match (a profile dict). The next rig start
+        builds the session with it anyway (qtractor_rig.guitar_match)."""
+        self.actions.put(("guitar", guitar))
 
     # ---------------------------------------------------------------- guitar tuning
     def pitch_status(self, st, phase, detail=""):
