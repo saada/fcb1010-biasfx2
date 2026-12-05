@@ -1,3 +1,4 @@
 preset,variant,median_ms,p99_ms,max_ms,share_of_5.33ms
 Images and Words,daw-tails (at load),0.391,0.681,1.400,26%
 Train of Thought,daw-tails (at load),0.691,0.976,1.064,20%
+Maiden Heavy,daw-tails at load),median,p99,max,ms

@@ -153,10 +153,9 @@ def test_the_dive_follows_the_preset_and_the_clean_scene():
     clean_song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["Rule the World"]["pc"]) in m)
     t.translate(router.address(*clean_song), now=1.0)
     assert t.whammy.dive == -2.0
-    maiden = next(b for b in fcb.SCENE_BANKS)
-    t.translate(router.address(maiden, 1), now=2.0)  # RHYTHM
+    t.translate(router.address(1, 1), now=2.0)  # Maiden Heavy
     assert t.whammy.dive == -12.0
-    t.translate(router.address(maiden, 3), now=3.0)  # CLEAN: the clean instance plays
+    t.translate(router.address(1, 2), now=3.0)  # Maiden Clean: the clean instance plays
     assert t.whammy.dive == -2.0
 
 

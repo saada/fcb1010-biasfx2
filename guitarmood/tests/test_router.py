@@ -249,12 +249,12 @@ def test_board_shows_volume_db():
     assert st.snapshot()["expB"]["value"] > 0.95
 
 
-def test_maiden_scene_switches_set_the_clean_chorus():
+def test_maiden_clean_and_acoustic_set_the_clean_chorus():
     """D31: the clean preset turns the clean instance's chorus on with its own settings, and the
-    acoustic turns it off, with no footswitch involved."""
+    acoustic turns it off, with no footswitch involved (Maiden SW2 / SW3 since D41)."""
     t = router.Translator(LAYOUT)
-    _, clean = t.translate(router.address(1, 3))
-    _, acoustic = t.translate(router.address(1, 4))
+    _, clean = t.translate(router.address(1, 2))
+    _, acoustic = t.translate(router.address(1, 3))
     assert ("cc", 0, qr.CC_CLEAN_CHORUS, 127) in clean
     assert ("cc", 0, qr.CC_CLEAN_CHORUS_RATE, qr.clean_chorus_ccs(1)[0][1]) in clean
     assert ("cc", 0, qr.CC_CLEAN_CHORUS, 0) in acoustic
@@ -269,7 +269,8 @@ def test_clean_songs_play_on_the_clean_instance():
         bank, sw = next((b, s) for b, s, p, _ in fcb.SONGS if p == pc)
         _, events = t.translate(router.address(bank, sw))
         assert events[:4] == [("pc", 0, pc), ("pc", 1, pc), ("cc", 0, 80, 63), ("cc", 0, 81, 127)]
-        assert ("cc", 0, qr.CC_CLEAN_CHORUS, 127) in events
+        chorus = 127 if qr.clean_chorus_settings().get(pc) else 0  # Maiden Acoustic plays dry
+        assert ("cc", 0, qr.CC_CLEAN_CHORUS, chorus) in events
     _, heavy = t.translate(router.address(0, 1))  # Images and Words
     assert ("cc", 0, 81, 0) in heavy and not any(e[0] == "pc" and e[1] == 1 for e in heavy)
-    assert fcb.CLEAN_SONGS >= {33, 35}
+    assert fcb.CLEAN_SONGS >= {33, 35, 1, 2}  # the Dream Theater cleans, Maiden Clean and Acoustic

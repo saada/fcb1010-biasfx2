@@ -42,7 +42,7 @@ def test_parse():
 
 
 def test_board_matches_rig(board):
-    assert board.start_bank == 1  # the Maiden scene bank: the session starts on its presets
+    assert board.start_bank == 1  # Maiden: the session starts on Maiden Heavy
     assert sorted(board.banks) == [0, 1, 2, 3, 4, 5, 6, 7]
     # Dream Theater, bank 0 (D41): one distorted preset per album and its clean; LEAD and DELAY are pedals.
     assert board.banks[0].title == "Dream Theater" and board.banks[0].kind == "songs"
@@ -50,10 +50,11 @@ def test_board_matches_rig(board):
         ["Images and Words", "I&W Clean", "Train of Thought", "ToT Clean", "—", "Wah", "Chorus", "Lead", "Delay", "Tuner"]
     assert [board.messages(0, sw)[0] for sw in range(1, 5)] == [("pc", 0, pc) for pc in (34, 33, 36, 35)]
     assert board.banks[0].switches[8].detail == "lead pedal + lift"
-    assert board.banks[1].kind == "scenes" and board.banks[1].subtitle.endswith("The Evil That Men Do")
+    # Maiden, bank 1 (D41): a song bank with LEAD and DELAY pedals and the twin-guitar harmony.
+    assert board.banks[1].kind == "songs" and board.banks[1].title == "Maiden"
     assert [board.banks[1].switches[sw].label for sw in range(1, 11)] == \
-        ["Rhythm", "Lead", "Clean", "Acoustic", "Crunch", "Wah", "Harmony", "Evil Delay",
-         "Madness Delay", "Tuner"]
+        ["Maiden Heavy", "Maiden Clean", "Maiden Acoustic", "—", "—", "Wah", "Harmony", "Lead", "Delay", "Tuner"]
+    assert board.banks[1].switches[7].detail.startswith("a 3rd above ·")
     assert [board.banks[n].title for n in (2, 3, 4)] == ["80s", "80s Clean", "Variety"]
     assert board.banks[2].switches[1].label == "Van Halen I"
     # The three 80s banks: SW7 is the DAW chorus (not the octaver), SW8/SW9 the preset's boost and delay.
@@ -107,36 +108,35 @@ def test_chorus_is_a_daw_toggle_that_survives_song_changes(board):
 
 
 def test_maiden_delays_are_the_heavy_presets_echo_blocks(board):
-    heavy = board.rigs[board.banks[1].presets["heavy"]]
-    evil, madness = heavy["left"][4], heavy["left"][5]
-    assert (evil["delay_ms"], madness["delay_ms"]) == (375, 415)
-    assert [b["delay_ms"] for b in heavy["right"][2:4]] == [375, 415], "both guitars echo"
-    assert not evil["enabled"] and not madness["enabled"]
-    assert board.messages(1, 8) == [("cc", 0, 24, 127)] and board.messages(1, 9) == [("cc", 0, 30, 127)]
+    heavy = board.rigs[0]
+    lift, evil = heavy["left"][4], heavy["left"][5]
+    assert (lift["wet_db"], lift["mix"], evil["delay_ms"]) == (-90.0, 1.0, 375)  # slot 5 = the LEAD lift, slot 6 = DELAY
+    assert [b["delay_ms"] for b in heavy["right"][2:4]] == [5, 375], "both guitars lift and echo"
+    assert not lift["enabled"] and not evil["enabled"]
+    assert board.messages(1, 8) == [("cc", 0, 26, 127)] and board.messages(1, 9) == [("cc", 0, 30, 127)]
 
 
-def test_scene_burst(board):
-    p = board.banks[1].presets
-    st, actions = replay(board, burst(("pc", 0, p["heavy"]), ("pc", 1, p["acoustic"]), ("pc", 2, p["harmony"]),
-                                      ("cc", 0, 80, 63), ("cc", 0, 81, 127)))
+def test_maiden_song_sends_its_harmony_key(board):
+    """D41: Maiden is a song bank. Its heavy song still loads the harmony partner on ch 3, and the
+    helper side still sends the song's harmony key and solo echo time."""
+    harmony = fcb.HARMONY_PARTNERS[0]
+    st, actions = replay(board, burst(("pc", 0, 0), ("pc", 2, harmony), ("cc", 0, 80, 63), ("cc", 0, 81, 0)))
     snap = st.snapshot()
-    assert (snap["bank"], snap["playing"]) == (1, "Acoustic")
-    assert actions == [("song", p["heavy"])]  # the helper side sends the song's harmony key
-    st2, _ = replay(board, burst(("pc", 0, p["heavy"]), ("pc", 1, p["clean"]), ("pc", 2, p["harmony"]),
-                                 ("cc", 0, 80, 63), ("cc", 0, 81, 0), ("cc", 0, 80, 72), ("cc", 0, 81, 0)))
-    assert st2.snapshot()["playing"] == "Lead"
+    assert (snap["bank"], snap["playing"]) == (1, "Maiden Heavy")
+    assert actions == [("song", 0)]
+    st2, actions2 = replay(board, burst(("pc", 0, 1), ("pc", 1, 1), ("cc", 0, 80, 63), ("cc", 0, 81, 127)))
+    assert (st2.snapshot()["playing"], actions2) == ("Maiden Clean", [])
 
 
 def test_t3k_toggles_reset_on_preset_load(board):
-    p = board.banks[1].presets
-    load = burst(("pc", 0, p["heavy"]), ("pc", 1, p["clean"]), ("pc", 2, p["harmony"]), ("cc", 0, 80, 63), ("cc", 0, 81, 0))
-    st, _ = replay(board, load + burst(("cc", 0, 24, 127), ("cc", 0, 30, 127), ("cc", 0, 25, 127)))
+    load = burst(("pc", 0, 0), ("pc", 2, fcb.HARMONY_PARTNERS[0]), ("cc", 0, 80, 63), ("cc", 0, 81, 0))
+    st, _ = replay(board, load + burst(("cc", 0, 26, 127), ("cc", 0, 30, 127), ("cc", 0, 25, 127)))
     sw = by_sw(st.snapshot())
-    assert sw[8]["on"] and sw[9]["on"] and sw[7]["on"]  # both delays (off in the preset) on; harmony on
+    assert sw[8]["on"] and sw[9]["on"] and sw[7]["on"]  # LEAD and DELAY (off in the preset) on; harmony on
     for line in load:
         st.feed(parse(line))
     sw = by_sw(st.snapshot())
-    assert not sw[8]["on"] and not sw[9]["on"], "a preset load puts the delays back to the preset's state"
+    assert not sw[8]["on"] and not sw[9]["on"], "a preset load puts LEAD and DELAY back to the preset's state"
     assert sw[7]["on"], "harmony is a DAW plugin: it survives the preset load"
 
 
@@ -148,7 +148,7 @@ def test_tuner_action(board):
 
 # The live log predates the bank redesign: re-address its Program Changes to the new layout
 # (old Maiden era presets -> the Maiden bank, old song presets -> 80s / variety switches).
-HARMONY_PC = Board().banks[1].presets["harmony"]  # generated after the last rigs/ file: PC 28 since bank 5
+HARMONY_PC = fcb.HARMONY_PARTNERS[0]  # generated after the last rigs/ file
 OLD_PC = {**{pc: 0 for pc in range(15, 36, 3)}, **{pc: 1 for pc in range(16, 36, 3)},
           **{pc: 2 for pc in range(17, 36, 3)}, **{pc: HARMONY_PC for pc in range(36, 43)},  # the generated Maiden Harmony
           0: 8, 6: 9, 8: 10, 5: 11, 14: 12, 1: 3, 2: 4, 3: 5, 4: 6, 7: 7, 9: 3, 10: 4, 11: 5, 12: 6, 13: 7}
@@ -164,8 +164,8 @@ def readdress(line):
 def test_live_session_replay(board):
     st, actions = replay(board, [readdress(line) for line in LOG.read_text().splitlines()])
     snap = st.snapshot()
-    # The session ended on a scene bank's RHYTHM burst: now the Maiden bank, PC 0 / 1 / harmony.
-    assert (snap["bank"], snap["title"], snap["playing"]) == (1, board.banks[1].title, "Rhythm")
+    # The session ended on the old Maiden RHYTHM burst: now the Maiden bank's heavy song, PC 0.
+    assert (snap["bank"], snap["title"], snap["playing"]) == (1, board.banks[1].title, "Maiden Heavy")
     assert snap["synced"]
     assert {a[0] for a in actions} == {"song", "tuner"}
     assert snap["tuning"] == (sum(a[0] == "tuner" for a in actions) % 2 == 1)
@@ -182,9 +182,9 @@ def test_screen_press_equals_pedal_burst(board):
             assert board.messages(bank, sw) == layout.get((bank, sw), [])
     def own(bank, sw, n):
         return board.messages(bank, sw)[:n]
-    harmony = fcb.SCENE_BANKS[1]["harmony"][0]  # generated, so it follows the last rigs/ file
-    assert own(1, 1, 5) == [("pc", 0, 0), ("pc", 1, 1), ("pc", 2, harmony), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]
-    assert board.messages(1, 2) == [("cc", 0, 80, 72), ("cc", 0, 81, 0)]  # LEAD: no PC, never wipes CC 80
+    harmony = fcb.HARMONY_PARTNERS[0]  # generated, so it follows the last rigs/ file
+    assert own(1, 1, 4) == [("pc", 0, 0), ("pc", 2, harmony), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]  # Maiden Heavy + partner
+    assert own(1, 2, 4) == [("pc", 0, 1), ("pc", 1, 1), ("cc", 0, 80, 63), ("cc", 0, 81, 127)]  # Maiden Clean, clean rig
     assert own(2, 1, 3) == [("pc", 0, 3), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]
     assert own(3, 1, 3) == [("pc", 0, 18), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]  # 80s Clean: Is This Love
     assert own(5, 1, 3) == [("pc", 0, 13), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]
@@ -192,8 +192,8 @@ def test_screen_press_equals_pedal_burst(board):
     assert board.messages(6, 7) == [("cc", 0, qr.CC_CHORUS, 127)]
     assert own(7, 1, 3) == [("pc", 0, 28), ("cc", 0, 80, 63), ("cc", 0, 81, 0)]  # Legends: Pride and Joy
     assert board.messages(7, 7) == [("cc", 0, qr.CC_VIBE, 127)]
-    assert ("cc", 0, qr.CC_CLEAN_CHORUS, 127) in board.messages(1, 3)
-    assert ("cc", 0, qr.CC_CLEAN_CHORUS, 0) in board.messages(1, 4)
+    assert ("cc", 0, qr.CC_CLEAN_CHORUS, 127) in board.messages(1, 2)  # Maiden Clean: its chorus on
+    assert ("cc", 0, qr.CC_CLEAN_CHORUS, 0) in board.messages(1, 3)  # Maiden Acoustic: none
     assert board.messages(0, 7) == [("cc", 0, qr.CC_CHORUS, 127)]  # Dream Theater: the 80s chorus row
 
 
@@ -238,15 +238,13 @@ def test_adopted_rig_never_guesses(board):
     st = RigState(board)
     st.adopt({"wah": True, "harmony": False, "tuner": False})
     sw = by_sw(st.snapshot())
-    assert not any(s["on"] for s in sw.values() if s["kind"] == "scene"), "no scene lit before a press"
-    assert not sw[1]["known"] and not sw[8]["known"], "scenes and TONE3000 blocks are unknown"
+    assert not any(s["on"] for s in sw.values() if s["kind"] in ("scene", "song")), "nothing lit before a press"
+    assert not sw[1]["known"] and not sw[8]["known"], "songs and TONE3000 blocks are unknown"
     assert sw[6]["on"] and sw[6]["known"], "wah comes from the saved Qtractor session"
-    p = board.banks[1].presets
-    for line in burst(("pc", 0, p["heavy"]), ("pc", 1, p["clean"]), ("pc", 2, p["harmony"]),
-                      ("cc", 0, 80, 63), ("cc", 0, 81, 0)):
+    for line in burst(("pc", 0, 0), ("pc", 2, fcb.HARMONY_PARTNERS[0]), ("cc", 0, 80, 63), ("cc", 0, 81, 0)):
         st.feed(parse(line))
     snap = st.snapshot()
-    assert snap["synced"] and snap["bank"] == 1 and snap["playing"] == "Rhythm" and by_sw(snap)[8]["known"]
+    assert snap["synced"] and snap["bank"] == 1 and snap["playing"] == "Maiden Heavy" and by_sw(snap)[8]["known"]
 
 
 def test_pcs_run_without_gaps():

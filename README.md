@@ -28,8 +28,10 @@ BANK 0  DREAM THEATER: one preset per album, rhythm at load, the lead as a pedal
           the clean rig with their chorus on: SW6-SW9 do nothing there)
 
 BANK 1  MAIDEN (Brave New World / Dance of Death tone; GuitarMood starts here)
-          SW1 RHYTHM   SW2 LEAD     SW3 CLEAN        SW4 ACOUSTIC       SW5 CRUNCH
-          SW6 WAH      SW7 HARMONY  SW8 EVIL DELAY   SW9 MADNESS DELAY  SW10 TUNER
+          SW1 MAIDEN HEAVY   SW2 MAIDEN CLEAN   SW3 MAIDEN ACOUSTIC   SW4 —   SW5 —
+          SW6 WAH      SW7 HARMONY  SW8 LEAD         SW9 DELAY          SW10 TUNER
+          (LEAD = Gers' GE-7 mid boost + a ~2.5 dB lift; DELAY = The Evil That Men Do, 375 ms.
+          The clean and acoustic play on the clean rig: SW6-SW9 do nothing there)
 
 BANK 2  80s: one song preset per switch
           SW1 VAN HALEN I   SW2 VAN HALEN 1984   SW3 DEF LEPPARD PYROMANIA   SW4 DEF LEPPARD HYSTERIA   SW5 U2 STREETS
@@ -60,13 +62,11 @@ EVERY BANK:  EXP A = wah sweep (CC 27)    EXP B = volume (CC 7): heel silent, to
 
 | Switch | Sends | Does |
 |---|---|---|
-| Maiden SW1 RHYTHM | PC 0 + PC 1 (ch 2) + PC 37 (ch 3), CC 80 = 63, CC 81 = 0 | loads the bank; twin-guitar rhythm (Murray JMP-1 left, Smith JCM2000 right); turns both delays off |
-| Maiden SW2 LEAD | CC 80 = 72 | amps pushed and +2 dB; no echo of its own (no PC, so it's instant) |
-| Maiden SW3 CLEAN | PCs + CC 81 = 127 | the reverby clean (its own 410 ms echo is always on) |
-| Maiden SW4 ACOUSTIC | PCs (acoustic on ch 2) + CC 81 = 127 | electric-to-acoustic (Journeyman) |
-| Maiden SW5 CRUNCH | CC 80 = 48 | volume-knob-down drive |
-| Maiden SW8 EVIL DELAY | CC 24 (toggle) | The Evil That Men Do: 375 ms, feedback 0.3, 25 % wet, bright, short plate tail |
-| Maiden SW9 MADNESS DELAY | CC 30 (toggle) | Can I Play with Madness: 415 ms, feedback 0.35, 25 % wet, darker, plate tail |
+| Maiden SW1 MAIDEN HEAVY | PC 0 + PC 37 (ch 3, the harmony partner), CC 80 = 63, CC 81 = 0 | twin-guitar rhythm (Murray JMP-1 left, Smith JCM2000 right), LEAD and DELAY off |
+| Maiden SW2 MAIDEN CLEAN | PC 1 (ch 1 + 2), CC 81 = 127 | the reverby clean with its chorus (its own 380 ms echo is always on) |
+| Maiden SW3 MAIDEN ACOUSTIC | PC 2 (ch 1 + 2), CC 81 = 127 | electric-to-acoustic (Journeyman) |
+| Maiden SW8 LEAD | CC 26 (toggle) | Gers' GE-7 mid boost + a ~2.5 dB lift (slot 1 + slot 5 / R3); D41 |
+| Maiden SW9 DELAY | CC 30 (toggle) | The Evil That Men Do: 375 ms, feedback 0.3, 25 % wet, bright, short plate tail (slot 6 / R4) |
 | Song SW1–5 (banks 0, 2–7) | PC 34, 33, 36, 35 (Dream Theater), 3–7 (80s), 18–22 (80s Clean), 8–12 (Variety), 13–17 (Modern), 23–27 (80s Leads), 28–32 (Legends); CC 80 = 63, CC 81 = 0 | loads the song; resets the scene state |
 | Dream Theater SW8 LEAD | CC 26 (toggle) | the album's lead: slot 1's lead pedal (ToT: a hot TS808, I&W: the TS9 push, each with a pre-amp mid push) + the slot-5 lift (+~3 dB); experiments D41 |
 | Dream Theater SW9 DELAY | CC 30 (toggle) | the solo delay (slot 6 / R4): ToT 462 ms, I&W 420 ms |
@@ -76,9 +76,9 @@ EVERY BANK:  EXP A = wah sweep (CC 27)    EXP B = volume (CC 7): heel silent, to
 | Variety/Modern SW8 LEAD / SW9 DRIVE | CC 26 / CC 23 (toggle) | boost + solo echo together; the song's drive pedal (Modern: the Fortin 33 or Solar CHUG) |
 | SW10 TUNER | CC 28 (toggle) | mutes the rig and turns GuitarMood into a tuner on the dry input (without GuitarMood: the Fretwise bar plugin); press again to play |
 
-The two Maiden delays are blocks in the heavy TONE3000 preset, so they work in RHYTHM, LEAD
-and CRUNCH, and a RHYTHM press (it reloads the preset) turns them off. They don't reach
-CLEAN or ACOUSTIC, which carry their own echo and reverb.
+LEAD and DELAY are blocks in the album's heavy TONE3000 preset (Dream Theater, Maiden), so a
+press of the album's own switch (it reloads the preset) turns them off. They don't reach the
+cleans and the acoustic, which carry their own echo and reverb.
 
 **Whose solo?** Both guitarists play at once, Murray left and Smith or Gers right. To tell
 the soloists apart, switch pickups: neck for Murray's fluid legato, bridge for Smith's and
@@ -103,8 +103,7 @@ it again only focuses the window, so there is never a second rig.
   `rig.py` uploads, into the same Qtractor port. Clicking a bank in the setlist or the UP/DOWN
   tile (or pressing **↑/↓**) loads that bank's SW1. The FCB1010 itself can't be told what
   happened, so its display keeps its own bank, and GuitarMood marks the press "on screen".
-  Toggles, SOLO and CRUNCH work from any bank on the pedal. RHYTHM, CLEAN and ACOUSTIC on the
-  pedal load the bank the pedal shows.
+  Toggles work from any bank on the pedal.
 - **Tuning:** the **TUNING A · A# · B · C · C#** buttons in the header (or **[ / ]**) shift the
   whole rig from the guitar's B standard: TONE3000's input pitch shifter, −2 to +2 semitones,
   on every preset and all three instances. The guitar stays in B and you play the same shapes.
@@ -246,7 +245,7 @@ Tests replay a real session from the FCB (`guitarmood/tests/fixtures/fcb-live.lo
 
 1. Plug in the Scarlett (guitar in **Input 2**) and the FCB, then open **GuitarMood** (SUPER+SPACE). It takes about 10 s and starts on the Maiden bank (bank 1; Dream Theater is one DOWN, bank 0).
 2. **Tune:** press SW10 (or **T** in GuitarMood). The rig mutes and GuitarMood becomes a tuner: the note, a needle and a strobe, and every string of the plugged-in guitar. Tune, then press SW10 again.
-3. **Pick a bank** with UP/DOWN. In the Maiden bank press **RHYTHM, CLEAN or ACOUSTIC** first: those load it. LEAD and CRUNCH only change drive, so they assume the bank is already loaded. In the Dream Theater, 80s, 80s Clean, Variety, Modern, 80s Leads and Legends banks each of SW1–5 is a song (Dream Theater: one per album and its clean). Dream Theater is the first bank, one DOWN from Maiden. 80s Leads is one UP from Modern, and Legends, the last bank, one UP from 80s Leads; its SW7 is **VIBE** (a Uni-Vibe-style phaser at each song's rate) instead of the chorus. The 80s Clean bank is one UP from the 80s bank: stomp **SW7 CHORUS** for the chorus these songs live on (it stays on across songs until you press it again). Each song carries its own rate, depth and mix (`chorus` in its preset, sent as CC 89–91 by `qtractor_rig.chorus_ccs` from whatever reads the FCB); until that is wired, the session default plays: 0.6 Hz, 4 ms, 50 % wet.
+3. **Pick a bank** with UP/DOWN. In the Dream Theater, Maiden, 80s, 80s Clean, Variety, Modern, 80s Leads and Legends banks each of SW1–5 is a song (Dream Theater: one per album and its clean; Maiden: heavy, clean, acoustic; in both, SW8 LEAD and SW9 DELAY are pedals). Dream Theater is the first bank, one DOWN from Maiden. 80s Leads is one UP from Modern, and Legends, the last bank, one UP from 80s Leads; its SW7 is **VIBE** (a Uni-Vibe-style phaser at each song's rate) instead of the chorus. The 80s Clean bank is one UP from the 80s bank: stomp **SW7 CHORUS** for the chorus these songs live on (it stays on across songs until you press it again). Each song carries its own rate, depth and mix (`chorus` in its preset, sent as CC 89–91 by `qtractor_rig.chorus_ccs` from whatever reads the FCB); until that is wired, the session default plays: 0.6 Hz, 4 ms, 50 % wet.
 4. Play along with the track in Spotify or YouTube.
 5. **Record** a take: `uv run qtractor_rig.py record` / `stop`. It saves the full rig and the dry DI in `~/Music/fcb-rig/`, so you can re-amp later.
 6. When you're done, close GuitarMood (SUPER+W): it saves and stops the rig.
@@ -259,28 +258,28 @@ Maiden songs all play on bank 1, which has the Brave New World / Dance of Death 
 |---|---|
 | Pull Me Under / Take the Time / Under a Glass Moon (0) | SW1 IMAGES AND WORDS for the riffs; stomp **SW8 LEAD** for a solo (the TS9 push with mids, +3 dB) and **SW9 DELAY** for the 420 ms delay. SW2 I&W CLEAN for the chorused intros (Another Day, Surrounded; neck pickup). Standard tuning, top six strings. |
 | This Dying Soul / Honor Thy Father / As I Am / In the Name of God (0) | SW3 TRAIN OF THOUGHT: the TS9 into the Road King's Red channel, double-tracked, tight on the low B. For a solo stomp **SW8 LEAD** (a hot TS808 with mids into the same amp, +3 dB) and **SW9 DELAY** (462 ms, a quarter at 130 BPM); stomp them again for the rhythm. SW4 ToT CLEAN for the Endless Sacrifice intro. This Dying Soul is seven-string standard; the C-standard songs are one fret up on the low B (or the TUNING buttons). Experiments D41. |
-| The Evil That Men Do (2) | RHYTHM, then **SW8 EVIL DELAY** for the melodic lines and the solo (LEAD). HARMONY for the harmonised bridge. |
-| Can I Play with Madness (2) | RHYTHM, then **SW9 MADNESS DELAY** + LEAD for the lead lines and the solo. |
-| The Wicker Man / Blood Brothers (2) | RHYTHM gallop → LEAD for the solos. HARMONY on the twin lines (E minor). |
-| Revelations / Infinite Dreams (2) | CLEAN for the intros (Fender Twin, Strat voicing, chorus always on) → RHYTHM → LEAD. |
-| Hallowed Be Thy Name / The Trooper (2) | CLEAN for the Hallowed intro → RHYTHM → LEAD. HARMONY for the twin lines. |
-| Fear of the Dark (2) | CRUNCH + SW9 for the quiet intro melody → RHYTHM for the gallop → LEAD. |
-| 2 A.M. / Journeyman (2) | ACOUSTIC for the quiet parts, best on the neck pickup, picked lightly. |
-| Ain't Talkin' 'bout Love / Runnin' with the Devil (3) | SW1 VAN HALEN I. SW8 BOOST for the solos. |
-| Panama / Hot for Teacher (3) | SW2 VAN HALEN 1984. SW9 DELAY (319 ms) for the solo. |
-| Photograph / Rock of Ages (3) | SW3 PYROMANIA. SW9 DELAY (363 ms) for Photograph's solo. |
-| Pour Some Sugar on Me / Armageddon It (3) | SW4 HYSTERIA. SW9 DELAY (529 ms) for the solo. |
-| Where the Streets Have No Name (3) | SW5 U2 STREETS: the dotted-eighth delays are already on; play eighths. |
-| Who's Crying Now, outro solo (7) | SW1 WHO'S CRYING NOW: a cranked '71 Fender Twin with the TS9 push (SW8) and a 500 ms quarter-note delay (SW9) already on; bridge humbucker, long vibrato. The amp is undocumented: this is an approximation. |
-| Sweet Child O' Mine / Welcome to the Jungle (7) | SW2 SWEET CHILD O' MINE. SW8 BOOST for the solos, SW6 WAH + EXP A for Sweet Child's outro solo, SW9 DELAY (318 ms) for the Jungle intro. Eb tuning. |
-| Crazy Train (7) | SW3 CRAZY TRAIN: the Distortion+ and its EQ curve are always on. SW9 DELAY (380 ms) for the solo. |
-| Master of Puppets (7) | SW4 MASTER OF PUPPETS: stereo, tight gate. SW8 BOOST + SW9 DELAY (400 ms) for Kirk's solo. |
-| Eruption (7) | SW5 ERUPTION: the 300 ms tape echo is on; SW9 off for the body, back on for the ending. Half step down. |
-| Pride and Joy (8) | SW1 PRIDE AND JOY: Vibroverb left + Dumble right with the TS9 (SW8) already on; neck/middle pickup if you have one (the rig adds a Strat voicing). SW7 VIBE is the slow Vibratone of Cold Shot. Half step down. |
-| Voodoo Child (Slight Return) (8) | SW2 VOODOO CHILD: Fuzz Face into a 100 W Marshall, always on. SW6 WAH + EXP A for the intro; SW7 VIBE for the 1969-70 live versions (Uni-Vibe). Half step down. |
-| Bohemian Rhapsody, guitar solo (8) | SW3 BOHEMIAN RHAPSODY: the treble booster (SW8) into a dimed AC30 is on; SW8 off for a darker AC30. |
-| Whole Lotta Love (8) | SW4 WHOLE LOTTA LOVE: Les Paul into a Plexi (a stand-in for Page's Vox Super Beatle). For the solo, SW6 WAH and park EXP A forward. |
-| Back in Black (8) | SW5 BACK IN BLACK: Malcolm's Super Bass left, Angus's Super Lead right, low gain. SW8 BOOST (the Schaffer-Vega) for the solos. |
+| The Evil That Men Do (1) | SW1 MAIDEN HEAVY, then **SW9 DELAY** for the melodic lines and **SW8 LEAD** for the solo. SW7 HARMONY for the harmonised bridge. |
+| Can I Play with Madness (1) | SW1 MAIDEN HEAVY, **SW8 LEAD** + **SW9 DELAY** for the lead lines and the solo (the Madness delay itself was retired in D41: the Evil one plays). |
+| The Wicker Man / Blood Brothers (1) | SW1 MAIDEN HEAVY gallop → SW8 LEAD for the solos. SW7 HARMONY on the twin lines (E minor). |
+| Revelations / Infinite Dreams (1) | SW2 MAIDEN CLEAN for the intros (Fender Twin, Strat voicing, chorus always on) → SW1 → SW8 LEAD. |
+| Hallowed Be Thy Name / The Trooper (1) | SW2 MAIDEN CLEAN for the Hallowed intro → SW1 → SW8 LEAD. SW7 HARMONY for the twin lines. |
+| Fear of the Dark (1) | SW1 with the guitar's volume rolled back + SW9 DELAY for the quiet intro melody → volume up for the gallop → SW8 LEAD. |
+| 2 A.M. / Journeyman (1) | SW3 MAIDEN ACOUSTIC for the quiet parts, best on the neck pickup, picked lightly. |
+| Ain't Talkin' 'bout Love / Runnin' with the Devil (2) | SW1 VAN HALEN I. SW8 BOOST for the solos. |
+| Panama / Hot for Teacher (2) | SW2 VAN HALEN 1984. SW9 DELAY (319 ms) for the solo. |
+| Photograph / Rock of Ages (2) | SW3 PYROMANIA. SW9 DELAY (363 ms) for Photograph's solo. |
+| Pour Some Sugar on Me / Armageddon It (2) | SW4 HYSTERIA. SW9 DELAY (529 ms) for the solo. |
+| Where the Streets Have No Name (2) | SW5 U2 STREETS: the dotted-eighth delays are already on; play eighths. |
+| Who's Crying Now, outro solo (6) | SW1 WHO'S CRYING NOW: a cranked '71 Fender Twin with the TS9 push (SW8) and a 500 ms quarter-note delay (SW9) already on; bridge humbucker, long vibrato. The amp is undocumented: this is an approximation. |
+| Sweet Child O' Mine / Welcome to the Jungle (6) | SW2 SWEET CHILD O' MINE. SW8 BOOST for the solos, SW6 WAH + EXP A for Sweet Child's outro solo, SW9 DELAY (318 ms) for the Jungle intro. Eb tuning. |
+| Crazy Train (6) | SW3 CRAZY TRAIN: the Distortion+ and its EQ curve are always on. SW9 DELAY (380 ms) for the solo. |
+| Master of Puppets (6) | SW4 MASTER OF PUPPETS: stereo, tight gate. SW8 BOOST + SW9 DELAY (400 ms) for Kirk's solo. |
+| Eruption (6) | SW5 ERUPTION: the 300 ms tape echo is on; SW9 off for the body, back on for the ending. Half step down. |
+| Pride and Joy (7) | SW1 PRIDE AND JOY: Vibroverb left + Dumble right with the TS9 (SW8) already on; neck/middle pickup if you have one (the rig adds a Strat voicing). SW7 VIBE is the slow Vibratone of Cold Shot. Half step down. |
+| Voodoo Child (Slight Return) (7) | SW2 VOODOO CHILD: Fuzz Face into a 100 W Marshall, always on. SW6 WAH + EXP A for the intro; SW7 VIBE for the 1969-70 live versions (Uni-Vibe). Half step down. |
+| Bohemian Rhapsody, guitar solo (7) | SW3 BOHEMIAN RHAPSODY: the treble booster (SW8) into a dimed AC30 is on; SW8 off for a darker AC30. |
+| Whole Lotta Love (7) | SW4 WHOLE LOTTA LOVE: Les Paul into a Plexi (a stand-in for Page's Vox Super Beatle). For the solo, SW6 WAH and park EXP A forward. |
+| Back in Black (7) | SW5 BACK IN BLACK: Malcolm's Super Bass left, Angus's Super Lead right, low gain. SW8 BOOST (the Schaffer-Vega) for the solos. |
 
 The seven Maiden era banks (Number of the Beast to Dance of Death) are retired. Their research
 is in `rigs/archive/`, and the builder skips it.
@@ -294,7 +293,7 @@ is in `rigs/archive/`, and the builder skips it.
 | Symptom | Fix |
 |---|---|
 | No sound | The tuner mute may be on: press SW10. Otherwise check Input 2 and the Scarlett's monitor knob. |
-| Wrong era or tone after changing bank | Press RHYTHM, CLEAN or ACOUSTIC to load the era. |
+| A song's lead stays on after a song change | It doesn't: a song's PC puts LEAD and DELAY back off. If the pedalboard shows "?", press the song again. |
 | Crackles or dropouts | Close the tuner (SW10). Log out and in so Qtractor gets real-time priority. Avoid heavy apps while playing. |
 | Guitar too loud or quiet next to the music | Use the Scarlett monitor knob for overall level and EXP B for the guitar; leave the Linux volume at 100 %. |
 | The rig won't start | GuitarMood shows the error. Close it and open it again; from a terminal, `uv run qtractor_rig.py down`, then `up`. For details: `journalctl --user -u qtractor-rig`. |
@@ -464,6 +463,8 @@ but it also flattened palm mutes, and the rig sounds better without it (D16). Ru
 *or* the DAW, not both.
 
 ### Iron Maiden scenes (history: the seven era banks 03–09, now retired to rigs/archive; the Maiden bank, now bank 1, keeps the 2000s rig and the same scene mechanics)
+
+*Since D41 the Maiden bank is a song bank (SW1 MAIDEN HEAVY, SW2 CLEAN, SW3 ACOUSTIC, SW8 LEAD, SW9 DELAY); the scene switches below are history, kept as the record of how it played.*
 
 | Bank | Era | Rigs (Murray left, partner right) |
 |---|---|---|

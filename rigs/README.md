@@ -383,28 +383,27 @@ for chorus-like movement and note the gap in `notes`; for a real chorus, give th
 `chorus` block (the DAW chorus above). Since v0.0.11 it can pitch-shift the whole
 input (see Useful `params`), but with no dry blend and no scale awareness.
 
-## Scene bank (Iron Maiden, FCB bank 1)
+## The Maiden bank (FCB bank 1): album model since D41
 
 The Maiden bank has three presets: heavy on the Brave New World / Dance of Death chain,
 clean on Strat-voiced Fender Twins with the DAW's Clean Chorus for the Revelations and Infinite
-Dreams intros, and acoustic as steel-string body IRs for 2 A.M., with no capture that distorts (experiments D31). In it SW8 toggles the heavy preset's slot 5 / R3 echo (The Evil That Men
-Do, 375 ms) and SW9 its slot 6 / R4 `echo2` (Can I Play with Madness, 415 ms); SW2 is
-labelled LEAD (the `solo` scene) and adds no echo of its own. The DAW rig (`qtractor_rig.py`) runs
-two TONE3000s:
+Dreams intros, and acoustic as steel-string body IRs for 2 A.M., with no capture that distorts
+(experiments D31). Since D41 it plays like Dream Theater: SW1 loads the heavy preset (rhythm) and
+its generated harmony partner on ch 3, SW2/SW3 the clean and the acoustic on the clean instance,
+SW8 LEAD toggles slot 1 (Gers' GE-7 mid boost) + slot 5 / R3 (the lift), SW9 DELAY slot 6 / R4 (The
+Evil That Men Do, 375 ms). The Madness delay and the CRUNCH scene are retired (the guitar's volume
+knob is the crunch). The presets keep their `scene` kinds, which pick the TONE3000 instance
+(`heavy` ch 1, `clean`/`acoustic` ch 2) and generate the harmony partner:
 
 | `scene` | loaded into | used by |
 |---|---|---|
-| `heavy` | heavy instance (PC on MIDI ch 1) | SW1 RHYTHM, SW2 SOLO, SW5 CRUNCH |
-| `clean` | clean instance (PC on ch 2) | SW3 CLEAN |
-| `acoustic` | clean instance (PC on ch 2) | SW4 ACOUSTIC |
+| `heavy` | heavy instance (PC on MIDI ch 1) | SW1 MAIDEN HEAVY |
+| `clean` | clean instance (PC on ch 1 + 2, CC 81 127) | SW2 MAIDEN CLEAN |
+| `acoustic` | clean instance (PC on ch 1 + 2, CC 81 127) | SW3 MAIDEN ACOUSTIC |
 
-Every scene switch sends absolute values, so switching is instant and always lands
-in a known state:
-
-- **CC 80** sets the heavy TONE3000's `inputLevel`: rhythm 63 (unity), solo 72 (amps pushed
-  like a boost pedal; above 63 the DAW Solo block adds +2 dB and a 380 ms echo), crunch 48 (guitar
-  volume rolled back). A `heavy` preset loads at the rhythm value.
-- **CC 81** picks which instance hears the guitar.
+The scene machinery (`tone3000.SCENES`, CC 80 drive / CC 81 rig, five scene switches) is still in
+the code: put a bank number in `rig.py` `SCENE_BANK_NUMBERS` to play a bank's scene presets as
+scenes again.
 
 The clean instance has its own DAW chorus (`Clean Chorus`, CC 96 on/off, CC 97-99 rate/depth/mix).
 A `clean` or `acoustic` preset's `chorus` block switches it on with those settings when its PC
