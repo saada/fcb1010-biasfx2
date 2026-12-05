@@ -681,8 +681,7 @@ FIELD_DEFAULTS = {"out_db": 0.0, "verb_db": 0.0, "in_db": 0.0, "tight_db": 0.0, 
 TAG_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
 # `csv --init`'s first guess at the song presets' tags (FCB bank name, gain character); scene
 # presets get theirs from `bank`, `scene` and name, split rigs get "stereo". Tags then live in tone.csv.
-BANK_TAGS = {0: "dream-theater", 1: "dream-theater", 2: "maiden", 3: "80s", 4: "80s-clean", 5: "variety", 6: "modern",
-             7: "80s-leads", 8: "legends"}  # = rig.py BANK_NAMES (both Dream Theater banks share a tag)
+BANK_TAGS = {0: "dream-theater", 1: "maiden", 2: "80s", 3: "80s-clean", 4: "variety", 5: "modern", 6: "80s-leads", 7: "legends"}  # = rig.py BANK_NAMES
 SONG_TAGS = {
     "03-van-halen-1": "80s crunch", "04-van-halen-1984": "80s crunch",
     "05-def-leppard-pyromania": "80s crunch", "06-def-leppard-hysteria": "80s crunch",

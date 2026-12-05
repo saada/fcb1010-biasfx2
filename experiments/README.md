@@ -1663,3 +1663,63 @@ Script: `verb_ratio.py`.
 - **Conclusion:** *hypothesis confirmed.* On ideal strings the period is already good to a few hundredths of a cent. On stiff strings it reads about 2 cents sharp and swings up to 7, which is the difference between in tune and not. The phase-vocoder step keeps it under a quarter of a cent. The display takes the median of five readings (about 100 ms), holds the last note for 1.2 s after the string stops, counts ±2 cents as in tune, and marks a string tuned after 0.4 s held there.
 - **The rest of the UI pass (no numbers):** a top bar (bank, guitar, tuning, rig status), a "now playing" card with the sound's record and its signal path (`RigState.chain`), switch tiles that flash on every press, and song tiles showing artist and year (`board.song_detail`) instead of repeating the name. Rendered offscreen at 1600×900, 1180×760 and 560×380.
 - **Not measured:** a real guitar into the tuner. Nothing ran live, because the owner's rig was up. Also not measured: how long the tuner takes to settle on a real pluck, and the `pw-record` stream's effect on the live graph (it opens only while SW10 is on, at the rig's quantum).
+
+## D41 — One preset per album: Dream Theater's lead and solo delay become pedals
+
+*Data:* `d41/` — screen specs and rows for the ToT rhythm (`tot-rhythm.json`, `tot-rhythm-screen.csv`,
+`tot-rhythm-score.csv`), the lead pedals into the rhythm amp (`tot-lead*.json/csv`), the I&W lead
+(`iw-lead.json`, `iw-lead-screen.csv`, `iw-lead-score.csv` from `d41_vsref.py`), the final album
+preset against the record (`final-score.csv`, sides), levels (`levels-rhythm.csv`, `levels-lead.csv`),
+the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
+
+- **Question:** the owner: "As I Am is just ToT rhythm or lead. We don't need all three… one preset
+  per album. Different pedals for lead vs rhythm." Can one TONE3000 preset per album give the
+  record's rhythm at load and its lead on a stomp, without a Program Change and without losing what
+  D38 gained? And which of the new research items (the interviews below) move the sound closer?
+- **Research** (cited in `36-train-of-thought.json`): Petrucci's 2006 Road King settings for "the
+  last few albums" (6L6, Pentode, Bold, presence low, mids "backed off a bunch… nine and ten
+  o'clock", the Vintage lead mode); his studio method (closed-back Rectifier Traditional 4x12 V30,
+  SM57 + MD421 summed, Neve pre, "no compression, no EQ"; the mix used "EQ and placement"; "doesn't
+  really use reverb"; quad-tracking only on Awake); no boost documented on ToT; per-song tunings.
+- **Design:** the slots let one preset hold both. Slot 1 = the album's lead pedal (off), slot 2 = the
+  TS9 tight push (ToT, on), slot 5 / R3 = a *lift* (an `echo` with only its dry impulse, `wet_db`
+  -90, at mix 1, `out_db`), slot 6 / R4 = the solo delay (`echo2`). SW8 LEAD is the existing CC 26
+  (slot 1 + slot 5 / R3), SW9 DELAY the existing CC 30 (slot 6 / R4): no new MIDI map.
+- **Result, the rhythm** (riff error dB, mono left chain, `tot-rhythm-score.csv`): the D38 chain
+  (TS9 + Road King Red High + V30 SM57, -2 dB 650 Hz / 1.6 kHz, +4 dB 3.5 kHz, small room) stays
+  best at 2.15. The research's suggestions all scored worse against the record: dry (no room) 2.24;
+  no TS9 2.42 (and boomier: D38); a broad 650 Hz cut with an 8 kHz trim 2.33-2.40, though it brings
+  the 800 Hz excess from +3.3 to +1.7 dB (the record has the 500-630 Hz the cut removes, as in D35);
+  two-mic Rectifier IRs (SM57 + PG27, SM57 + M160, Mesa Rectifier) 3.41-4.21 and 4-7 dB fizzier.
+  No MD421 IR and no Road King 6L6/Pentode/Bold-labelled capture is cached; the catalog refuses
+  downloads (HTTP 403, D38), so those weren't tried.
+- **Result, the lead** (solo error dB, `tot-lead-score.csv`): the lead pedals *into the rhythm amp*.
+  A hot TS808 with a pre-model mid push (-2 / 0 / +3 / +2 / 0 / -2 dB at 100 / 250 / 650 / 1.6k /
+  3.5k / 8k: Petrucci's "more gain and more mids") scores 1.43; a TS9 D0 or D2 T7 with the push
+  1.42-1.43; no pedal 2.00; the same pedals without the push 1.62-1.77. That beats the dedicated ToT
+  Lead preset (Orange Modern Lead, 2.01) and As I Am's SW8 + SW9 (2.49), and ties D38's best (IIC+
+  Creamy Lead + OD808, 1.42), on the album's own amp. The TS808 is the LEAD pedal (steady THD across
+  input levels; the TS9 D0 + push jumped to -1.3 dB THD at -3 dBFS).
+- **Result, Images and Words** (no record reference exists: the job's video.wav is a Mark V tutorial,
+  so the target is the old I&W Lead render, `d41_vsref.py`): the TS9 push with the same mid push
+  into the IIC+ Tight Rhythm lands 0.72 dB from the old I&W Lead (flat 0.79, the bare rhythm 1.35);
+  into the TriAxis full rig 1.73. LEAD = the TS9 push with the mid push on both sides.
+- **The lift:** TONE3000 plays a single-impulse IR 18.9 dB down at `out_db` 0 (JUCE's fixed IR
+  normalisation; a lift at +2.5 first played 16.4 dB *under* the rhythm), so the lift's `out_db` is
+  +21.9, measured with a what-if sheet that sets `boost_on` and `echo_on`.
+- **Result, as built** (rigsim --exact; `final-score.csv` scores each side): rhythm -14.0 LUFS for
+  both albums (ToT out_db 4.4 -> 4.6); LEAD on -11.1 (I&W, +2.9 dB) and -11.2 (ToT, +2.8 dB). Train of
+  Thought's rhythm scores 2.12 / 2.12 against the riff (ToT Rhythm 2.12 / 2.21, As I Am 2.14 / 2.15)
+  and its LEAD 1.42 / 1.46 against the solo. Fizz (5-10 kHz share) rhythm -23.5 / -23.4 dB (record
+  riff -22.9), lead -22.7 (record solo -19.5). Low B (`palm.csv`, the owner's palm take): the
+  fundamental's share -24.5 dB (ToT Rhythm -23.5, As I Am -21.8), low notes +0.5 LU against E2-A2
+  (ToT Rhythm -0.4). CPU at load: median 0.69 / p99 0.98 ms (ToT), 0.39 / 0.68 ms (I&W), worst block
+  26 % of the 5.33 ms deadline.
+- **Conclusion:** *one preset per album works and measures better.* The bank is again one Dream Theater
+  bank (0): SW1 Images and Words, SW2 I&W Clean, SW3 Train of Thought, SW4 ToT Clean; SW8 LEAD, SW9
+  DELAY; the other banks shift back down one (Maiden 1 … Legends 7), PCs 33-36, harmony 37. I&W Rhythm,
+  I&W Lead, As I Am, ToT Rhythm and ToT Lead are in `rigs/archive`. GuitarMood draws the LEAD pedal and
+  the lift (as "Lift +3.0 dB") with the SW8 badge and the delay with SW9.
+- **Not measured:** anything live or by ear; the delay's level with LEAD (DELAY adds its wet share on
+  top); CPU with the pedals on (the toggled 2.1-2.3 s delay IR stays inside TONE3000, as D38's did);
+  I&W against its record; the Road King modes and IRs the catalog won't serve.

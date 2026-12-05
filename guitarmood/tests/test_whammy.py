@@ -39,7 +39,7 @@ def test_dive_depth_by_preset():
     ranges = whammy.ranges()
     rigs = {r["name"]: r for r in t3k.load_rigs()}
     pc = lambda name: rigs[name]["pc"]
-    assert ranges[pc("ToT Lead")] == ranges[pc("Satan 50 Modern")] == ranges[pc("Maiden Heavy")] == -12.0
+    assert ranges[pc("Train of Thought")] == ranges[pc("Satan 50 Modern")] == ranges[pc("Maiden Heavy")] == -12.0
     assert ranges[pc("Maiden Clean")] == ranges[pc("Rule the World")] == ranges[pc("I&W Clean")] == -2.0
     assert whammy.dive_st({"whammy_st": -24}) == -12.0  # the port's range
     assert whammy.dive_st({"whammy_st": -5}) == -5.0
@@ -147,7 +147,7 @@ def test_whammy_mode_takes_exp_a_and_sw6_in_every_bank():
 def test_the_dive_follows_the_preset_and_the_clean_scene():
     t = router.Translator(LAYOUT, ranges=whammy.ranges(), exp_a="whammy")
     rigs = {r["name"]: r for r in t3k.load_rigs()}
-    song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["ToT Lead"]["pc"]) in m)
+    song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["Train of Thought"]["pc"]) in m)
     t.translate(router.address(*song), now=0.0)
     assert t.whammy.dive == -12.0
     clean_song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["Rule the World"]["pc"]) in m)

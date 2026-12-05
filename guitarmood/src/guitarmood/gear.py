@@ -113,6 +113,7 @@ DAW_LOOKS = {  # DAW stages and TONE3000's own echo / room
     "whammy": ("Whammy", "Whammy", "#b3262c", "#f5f5f5"),
     "wah": ("Wah", "Wah", "#1c1c1c", "#d8d8d8"),
 }
+LIFT_IR_DB = -18.9  # a single-impulse echo block at out_db 0, as TONE3000 plays it (rigsim, experiments D41)
 FALLBACK_PEDAL = {"boost": ("#c47f2e", "#1d1d1d"), "drive": ("#a63a3a", "#f2f2f2")}
 
 
@@ -181,6 +182,13 @@ def describe(block, rig=None, daw_settings=None):
         brand, body, ink = pedal_look(text, role)
         return {"type": "stomp", "brand": brand, "model": model_name(text, brand), "sub": "", "body": body, "ink": ink,
                 "knobs": knobs_from_label(text)[:4]}
+    if role in ("echo", "echo2") and raw.get("wet_db") is not None and raw["wet_db"] <= -60:
+        # a dry impulse at mix 1 is no echo: it's a level lift (Dream Theater's LEAD, D41)
+        lift = float(raw.get("out_db", 0.0)) + LIFT_IR_DB  # what it really adds: TONE3000 plays the bare impulse ~19 dB down
+        return {"type": "stomp", "brand": "", "model": "Lift", "sub": f"{lift:+.1f} dB", "body": "#8a6d2b", "ink": "#fff4d6",
+                "knobs": [{"name": "Level", "value": min(10.0, 5 + lift), "text": f"{lift:+.1f}dB"}]}
+    if role == "echo2":
+        role = "echo"
     if role in DAW_LOOKS:
         model, sub, body, ink = DAW_LOOKS[role]
         knobs = []

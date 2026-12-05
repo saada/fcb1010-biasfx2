@@ -140,6 +140,10 @@ class Board:
                 label = short(name, 40).replace(" delay", "") + " Delay"
             detail = {"wah": "EXP A sweeps it", "octaver": "an octave down", "chorus": "stereo · the song's rate", "vibe": "Uni-Vibe · the song's rate", "lead": "boost + echo",
                       "tuner": "mutes the rig"}.get(tid, "")
+            if tid == "delay2" and bank not in fcb.SCENE_BANKS:  # Dream Theater's solo delay (D41): its only delay pedal
+                label = "Delay"
+            if tid == "lead" and "lift" in name:  # Dream Theater's LEAD: the album's lead pedal + a level lift (D41)
+                detail = "lead pedal + lift"
             if tid == "harmony" and song:
                 detail = f"a 3rd above · {key_name(song)}"
             out[sw] = Switch(sw, "toggle", tid, label, detail)

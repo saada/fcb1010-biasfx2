@@ -21,41 +21,37 @@ MIDI channel 1, except PC 2 (channel 2, the DAW's clean rig) and PC 3 (channel 3
 harmony rig).
 
 ```
-BANK 0  IMAGES AND WORDS: Dream Theater, 1992 (the first bank: two DOWN from Maiden)
-          SW1 I&W CLEAN   SW2 I&W RHYTHM   SW3 I&W LEAD   SW4 —   SW5 —
-          SW6 WAH      SW7 CHORUS   SW8 BOOST        SW9 DELAY          SW10 TUNER
-          (the clean plays on the clean rig with its chorus on: SW6-SW9 do nothing there)
+BANK 0  DREAM THEATER: one preset per album, rhythm at load, the lead as a pedal (two DOWN from 80s)
+          SW1 IMAGES AND WORDS   SW2 I&W CLEAN   SW3 TRAIN OF THOUGHT   SW4 ToT CLEAN   SW5 —
+          SW6 WAH      SW7 CHORUS   SW8 LEAD         SW9 DELAY          SW10 TUNER
+          (LEAD = the album's lead pedal + a ~3 dB lift; DELAY = the solo delay. The cleans play on
+          the clean rig with their chorus on: SW6-SW9 do nothing there)
 
-BANK 1  TRAIN OF THOUGHT: Dream Theater, 2003, one Road King for everything (one DOWN from Maiden)
-          SW1 ToT CLEAN   SW2 ToT RHYTHM   SW3 ToT LEAD   SW4 AS I AM   SW5 —
-          SW6 WAH      SW7 CHORUS   SW8 BOOST        SW9 DELAY          SW10 TUNER
-          (ToT CLEAN plays on the clean rig with its chorus on: SW6-SW9 do nothing there)
-
-BANK 2  MAIDEN (Brave New World / Dance of Death tone; GuitarMood starts here)
+BANK 1  MAIDEN (Brave New World / Dance of Death tone; GuitarMood starts here)
           SW1 RHYTHM   SW2 LEAD     SW3 CLEAN        SW4 ACOUSTIC       SW5 CRUNCH
           SW6 WAH      SW7 HARMONY  SW8 EVIL DELAY   SW9 MADNESS DELAY  SW10 TUNER
 
-BANK 3  80s: one song preset per switch
+BANK 2  80s: one song preset per switch
           SW1 VAN HALEN I   SW2 VAN HALEN 1984   SW3 DEF LEPPARD PYROMANIA   SW4 DEF LEPPARD HYSTERIA   SW5 U2 STREETS
           SW6 WAH      SW7 CHORUS   SW8 BOOST        SW9 DELAY          SW10 TUNER
 
-BANK 4  80s CLEAN: the chorused cleans, one song preset per switch (one UP from the 80s bank)
+BANK 3  80s CLEAN: the chorused cleans, one song preset per switch (one UP from the 80s bank)
           SW1 IS THIS LOVE   SW2 RULE THE WORLD   SW3 EVERY BREATH YOU TAKE   SW4 HYSTERIA CLEAN   SW5 THIS CHARMING MAN
           SW6 WAH      SW7 CHORUS   SW8 BOOST        SW9 DELAY          SW10 TUNER
 
-BANK 5  VARIETY: one song preset per switch
+BANK 4  VARIETY: one song preset per switch
           SW1 COMFORTABLY NUMB   SW2 RADIOHEAD   SW3 NIRVANA   SW4 DJENT   SW5 PURPLE RAIN
           SW6 WAH      SW7 OCTAVER  SW8 LEAD (boost + echo)  SW9 DRIVE  SW10 TUNER
 
-BANK 6  MODERN: Randall Satan sounds (Ola Englund's rig) and Glenn Fricker's Stormblade, one preset per switch
+BANK 5  MODERN: Randall Satan sounds (Ola Englund's rig) and Glenn Fricker's Stormblade, one preset per switch
           SW1 SATAN FULL RIG   SW2 SATAN 50 MODERN   SW3 SATAN 50 LOW TUNED   SW4 SATAN 50 LEAD   SW5 STORMBLADE
           SW6 WAH      SW7 OCTAVER  SW8 LEAD (boost + echo)  SW9 DRIVE  SW10 TUNER
 
-BANK 7  80s LEADS: classic 80s solo tones, one song preset per switch (one UP from Modern)
+BANK 6  80s LEADS: classic 80s solo tones, one song preset per switch (one UP from Modern)
           SW1 WHO'S CRYING NOW   SW2 SWEET CHILD O' MINE   SW3 CRAZY TRAIN   SW4 MASTER OF PUPPETS   SW5 ERUPTION
           SW6 WAH      SW7 CHORUS   SW8 BOOST        SW9 DELAY          SW10 TUNER
 
-BANK 8  LEGENDS: 60s-80s guitar heroes, one song preset per switch (the last bank: one UP from 80s Leads)
+BANK 7  LEGENDS: 60s-80s guitar heroes, one song preset per switch (the last bank: one UP from 80s Leads)
           SW1 PRIDE AND JOY   SW2 VOODOO CHILD   SW3 BOHEMIAN RHAPSODY   SW4 WHOLE LOTTA LOVE   SW5 BACK IN BLACK
           SW6 WAH      SW7 VIBE     SW8 BOOST        SW9 DELAY          SW10 TUNER
 
@@ -64,14 +60,16 @@ EVERY BANK:  EXP A = wah sweep (CC 27)    EXP B = volume (CC 7): heel silent, to
 
 | Switch | Sends | Does |
 |---|---|---|
-| Maiden SW1 RHYTHM | PC 0 + PC 1 (ch 2) + PC 40 (ch 3), CC 80 = 63, CC 81 = 0 | loads the bank; twin-guitar rhythm (Murray JMP-1 left, Smith JCM2000 right); turns both delays off |
+| Maiden SW1 RHYTHM | PC 0 + PC 1 (ch 2) + PC 37 (ch 3), CC 80 = 63, CC 81 = 0 | loads the bank; twin-guitar rhythm (Murray JMP-1 left, Smith JCM2000 right); turns both delays off |
 | Maiden SW2 LEAD | CC 80 = 72 | amps pushed and +2 dB; no echo of its own (no PC, so it's instant) |
 | Maiden SW3 CLEAN | PCs + CC 81 = 127 | the reverby clean (its own 410 ms echo is always on) |
 | Maiden SW4 ACOUSTIC | PCs (acoustic on ch 2) + CC 81 = 127 | electric-to-acoustic (Journeyman) |
 | Maiden SW5 CRUNCH | CC 80 = 48 | volume-knob-down drive |
 | Maiden SW8 EVIL DELAY | CC 24 (toggle) | The Evil That Men Do: 375 ms, feedback 0.3, 25 % wet, bright, short plate tail |
 | Maiden SW9 MADNESS DELAY | CC 30 (toggle) | Can I Play with Madness: 415 ms, feedback 0.35, 25 % wet, darker, plate tail |
-| Song SW1–5 (banks 0, 1, 3–8) | PC 33–35 (Images and Words), 36, 38, 39, 37 (Train of Thought), 3–7 (80s), 18–22 (80s Clean), 8–12 (Variety), 13–17 (Modern), 23–27 (80s Leads), 28–32 (Legends); CC 80 = 63, CC 81 = 0 | loads the song; resets the scene state |
+| Song SW1–5 (banks 0, 2–7) | PC 34, 33, 36, 35 (Dream Theater), 3–7 (80s), 18–22 (80s Clean), 8–12 (Variety), 13–17 (Modern), 23–27 (80s Leads), 28–32 (Legends); CC 80 = 63, CC 81 = 0 | loads the song; resets the scene state |
+| Dream Theater SW8 LEAD | CC 26 (toggle) | the album's lead: slot 1's lead pedal (ToT: a hot TS808, I&W: the TS9 push, each with a pre-amp mid push) + the slot-5 lift (+~3 dB); experiments D41 |
+| Dream Theater SW9 DELAY | CC 30 (toggle) | the solo delay (slot 6 / R4): ToT 462 ms, I&W 420 ms |
 | SW6 WAH | CC 20 (toggle) | Guitarix wah (DAW); EXP A sweeps it |
 | SW7 HARMONY / CHORUS / VIBE / OCTAVER | CC 25 / CC 31 / CC 92 / CC 21 (toggle) | Maiden: twin-lead harmony a third up in E minor; 80s, 80s Clean and 80s Leads: a real stereo chorus (LSP, DAW) at the song's rate, depth and mix; Legends: a Uni-Vibe-style 4-stage phaser (LSP, DAW, before the amp) at the song's rate, depth and mix (CC 93–95); Variety/Modern: octave down |
 | 80s / 80s Clean / 80s Leads / Legends SW8 BOOST / SW9 DELAY | CC 22 / CC 24 (toggle) | the preset's lead boost (on by default in Who's Crying Now, Pride and Joy and Bohemian Rhapsody); the song's delay (on by default in U2 Streets, Is This Love, Rule the World, Hysteria Clean, Who's Crying Now and Eruption) |
@@ -246,24 +244,21 @@ Tests replay a real session from the FCB (`guitarmood/tests/fixtures/fcb-live.lo
 
 ### Every session
 
-1. Plug in the Scarlett (guitar in **Input 2**) and the FCB, then open **GuitarMood** (SUPER+SPACE). It takes about 10 s and starts on the Maiden bank (bank 2; Train of Thought is one DOWN, bank 1, and Images and Words two DOWN, bank 0).
+1. Plug in the Scarlett (guitar in **Input 2**) and the FCB, then open **GuitarMood** (SUPER+SPACE). It takes about 10 s and starts on the Maiden bank (bank 1; Dream Theater is one DOWN, bank 0).
 2. **Tune:** press SW10 (or **T** in GuitarMood). The rig mutes and GuitarMood becomes a tuner: the note, a needle and a strobe, and every string of the plugged-in guitar. Tune, then press SW10 again.
-3. **Pick a bank** with UP/DOWN. In the Maiden bank press **RHYTHM, CLEAN or ACOUSTIC** first: those load it. LEAD and CRUNCH only change drive, so they assume the bank is already loaded. In the Images and Words, Train of Thought, 80s, 80s Clean, Variety, Modern, 80s Leads and Legends banks each of SW1–5 is a song. The two Dream Theater banks come first: Train of Thought one DOWN from Maiden, Images and Words two DOWN. 80s Leads is one UP from Modern, and Legends, the last bank, one UP from 80s Leads; its SW7 is **VIBE** (a Uni-Vibe-style phaser at each song's rate) instead of the chorus. The 80s Clean bank is one UP from the 80s bank: stomp **SW7 CHORUS** for the chorus these songs live on (it stays on across songs until you press it again). Each song carries its own rate, depth and mix (`chorus` in its preset, sent as CC 89–91 by `qtractor_rig.chorus_ccs` from whatever reads the FCB); until that is wired, the session default plays: 0.6 Hz, 4 ms, 50 % wet.
+3. **Pick a bank** with UP/DOWN. In the Maiden bank press **RHYTHM, CLEAN or ACOUSTIC** first: those load it. LEAD and CRUNCH only change drive, so they assume the bank is already loaded. In the Dream Theater, 80s, 80s Clean, Variety, Modern, 80s Leads and Legends banks each of SW1–5 is a song (Dream Theater: one per album and its clean). Dream Theater is the first bank, one DOWN from Maiden. 80s Leads is one UP from Modern, and Legends, the last bank, one UP from 80s Leads; its SW7 is **VIBE** (a Uni-Vibe-style phaser at each song's rate) instead of the chorus. The 80s Clean bank is one UP from the 80s bank: stomp **SW7 CHORUS** for the chorus these songs live on (it stays on across songs until you press it again). Each song carries its own rate, depth and mix (`chorus` in its preset, sent as CC 89–91 by `qtractor_rig.chorus_ccs` from whatever reads the FCB); until that is wired, the session default plays: 0.6 Hz, 4 ms, 50 % wet.
 4. Play along with the track in Spotify or YouTube.
 5. **Record** a take: `uv run qtractor_rig.py record` / `stop`. It saves the full rig and the dry DI in `~/Music/fcb-rig/`, so you can re-amp later.
 6. When you're done, close GuitarMood (SUPER+W): it saves and stops the rig.
 
 ### Song recipes
 
-Maiden songs all play on bank 2, which has the Brave New World / Dance of Death tone.
+Maiden songs all play on bank 1, which has the Brave New World / Dance of Death tone.
 
 | Song (bank) | How to play it on the board |
 |---|---|
-| Pull Me Under / Another Day / Surrounded (0) | SW1 I&W CLEAN for the chorused intros (neck pickup; chorus and delay always on) → SW2 I&W RHYTHM → SW3 I&W LEAD for the solos (delay on). Standard tuning, top six strings. |
-| Take the Time / Under a Glass Moon (0) | SW2 I&W RHYTHM, SW3 I&W LEAD for the solos (its TS9 push is on at load; SW8 takes it off). |
-| This Dying Soul / Honor Thy Father / As I Am (1) | SW2 ToT RHYTHM: the TS9 into the Road King's Red channel, double-tracked, tight on the low B (experiments D38) → SW3 ToT LEAD for the solos: the TS808 into the Road King's Modern Lead mode, the 462 ms solo delay on, 3 dB over the rhythm. This Dying Soul is seven-string standard; the C-standard songs are one fret up on the low B (or the TUNING buttons). |
-| As I Am, the D35 preset (1) | SW4 AS I AM, kept to A/B against ToT RHYTHM: Red channel with no boost; for its solo, **SW8 BOOST + SW9** (TS9, 462 ms, +3 dB). |
-| Endless Sacrifice / In the Name of God (1) | SW1 ToT CLEAN for the intros → SW2 ToT RHYTHM for the heavy parts → SW3 ToT LEAD. |
+| Pull Me Under / Take the Time / Under a Glass Moon (0) | SW1 IMAGES AND WORDS for the riffs; stomp **SW8 LEAD** for a solo (the TS9 push with mids, +3 dB) and **SW9 DELAY** for the 420 ms delay. SW2 I&W CLEAN for the chorused intros (Another Day, Surrounded; neck pickup). Standard tuning, top six strings. |
+| This Dying Soul / Honor Thy Father / As I Am / In the Name of God (0) | SW3 TRAIN OF THOUGHT: the TS9 into the Road King's Red channel, double-tracked, tight on the low B. For a solo stomp **SW8 LEAD** (a hot TS808 with mids into the same amp, +3 dB) and **SW9 DELAY** (462 ms, a quarter at 130 BPM); stomp them again for the rhythm. SW4 ToT CLEAN for the Endless Sacrifice intro. This Dying Soul is seven-string standard; the C-standard songs are one fret up on the low B (or the TUNING buttons). Experiments D41. |
 | The Evil That Men Do (2) | RHYTHM, then **SW8 EVIL DELAY** for the melodic lines and the solo (LEAD). HARMONY for the harmonised bridge. |
 | Can I Play with Madness (2) | RHYTHM, then **SW9 MADNESS DELAY** + LEAD for the lead lines and the solo. |
 | The Wicker Man / Blood Brothers (2) | RHYTHM gallop → LEAD for the solos. HARMONY on the twin lines (E minor). |
@@ -468,7 +463,7 @@ it cut the loudness spread across presets from 9.2 to 4.6 dB (`experiments/READM
 but it also flattened palm mutes, and the rig sounds better without it (D16). Run the standalone
 *or* the DAW, not both.
 
-### Iron Maiden scenes (history: the seven era banks 03–09, now retired to rigs/archive; the Maiden bank, now bank 2, keeps the 2000s rig and the same scene mechanics)
+### Iron Maiden scenes (history: the seven era banks 03–09, now retired to rigs/archive; the Maiden bank, now bank 1, keeps the 2000s rig and the same scene mechanics)
 
 | Bank | Era | Rigs (Murray left, partner right) |
 |---|---|---|

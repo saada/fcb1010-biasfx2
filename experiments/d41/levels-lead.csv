@@ -1,0 +1,3 @@
+pc,preset,lufs,peak_dbfs,left_lufs,right_lufs,crest_db,centroid_hz,low,lowmid,mid,presence,air,t_build,t_load,t_render,t_total
+34,Images and Words,-11.11,-1.52,-14.2,-14.04,13.99,1556,-7.53,-6.46,-5.87,-4.79,-21.93,0.04,0.13,1.96,2.87
+36,Train of Thought,-11.24,-2.91,-14.03,-14.48,13.04,1862,-8.54,-6.51,-7.33,-3.5,-23.03,0.05,0.17,2.99,3.9

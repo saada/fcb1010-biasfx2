@@ -39,13 +39,10 @@ Every capture links to its TONE3000 page (free download).
 | 31 | [Whole Lotta Love](#whole-lotta-love) | Whole Lotta Love (92 BPM, E): Led Zeppelin, Led Zeppelin II (1969; Olympic London and A&M, April 1969, prod. Jimmy Page, mixed by Eddie Kramer) |
 | 32 | [Back in Black](#back-in-black) | Back in Black (94 BPM, E): AC/DC, Back in Black (1980; tracked April 1980 at Compass Point, Nassau, overdubs and mix at Electric Lady NYC; prod. Mutt Lange, eng. Tony Platt) |
 | 33 | [I&W Clean](#iw-clean) | The chorused cleans of Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): Another Day, Surrounded, Wait for Sleep, the Pull Me Under intro |
-| 34 | [I&W Rhythm](#iw-rhythm) | The rhythm tone of Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): Pull Me Under, Take the Time |
-| 35 | [I&W Lead](#iw-lead) | The lead tone of Images and Words (Dream Theater, 1992, prod. David Prater): the Under a Glass Moon and Take the Time solos |
-| 36 | [ToT Clean](#tot-clean) | The cleans of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the Endless Sacrifice intro, In the Name of God |
-| 37 | [As I Am](#as-i-am) | As I Am (Dream Theater, Train of Thought, 2003, prod. Petrucci and Portnoy): the rhythm tone |
-| 38 | [ToT Rhythm](#tot-rhythm) | The rhythm tone of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): This Dying Soul, Honor Thy Father, As I Am, In the Name of God |
-| 39 | [ToT Lead](#tot-lead) | The lead tone of Train of Thought (Dream Theater, 2003): the As I Am, This Dying Soul and Stream of Consciousness solos |
-| 40 | [Maiden Harmony](#maiden-harmony) | Twin-lead harmony voice for Maiden Heavy |
+| 34 | [Images and Words](#images-and-words) | Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): the Pull Me Under / Take the Time rhythms and the Under a Glass Moon solos; one preset, LEAD and DELAY as pedals |
+| 35 | [ToT Clean](#tot-clean) | The cleans of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the Endless Sacrifice intro, In the Name of God |
+| 36 | [Train of Thought](#train-of-thought) | Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the distorted rhythms and the solos of This Dying Soul, Honor Thy Father, As I Am, In the Name of God; one preset, LEAD and DELAY as pedals |
+| 37 | [Maiden Harmony](#maiden-harmony) | Twin-lead harmony voice for Maiden Heavy |
 
 ## Maiden Heavy
 
@@ -893,11 +890,11 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Sources:* <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://www.thomannmusic.com/blog/?p=10096799> · <https://line6.com/tone-templates-diagrams/john-petrucci--images-and-words-tour-rig.html> · <https://equipboard.com/pros/john-petrucci> · <https://forums.ernieball.com/threads/petrucci-amp-timeline.44618/>
 
-## I&W Rhythm
+## Images and Words
 
-**PC 34** · dual-rig stereo — The rhythm tone of Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): Pull Me Under, Take the Time
+**PC 34** · dual-rig stereo — Images and Words (Dream Theater, 1992, BearTracks Studios, prod. David Prater): the Pull Me Under / Take the Time rhythms and the Under a Glass Moon solos; one preset, LEAD and DELAY as pedals
 
-*Original rig:* Six-string in standard E (Pull Me Under per Line 6's tour template), Petrucci's first Ibanez 'Picasso'. A Mesa Quad Preamp in the studio and two TriAxis live into a Simul-Class 2:90 (Thomann); a 4x12 with Vintage 30s and a DBX 166 compressor in Line 6's tour template. Forum posts also name a Mark IIC+ or Mark IV. EQ settings, cab and mics on the record aren't documented
+*Original rig:* Six-string in standard E (Pull Me Under per Line 6's tour template), Petrucci's first Ibanez 'Picasso'. A Mesa Quad Preamp in the studio and two TriAxis live into a Simul-Class 2:90 (Thomann); a 4x12 with Vintage 30s and a DBX 166 compressor in Line 6's tour template. Forum posts also name a Mark IIC+ or Mark IV. EQ settings, cab and mics on the record aren't documented. Leads: Same rig as the rhythm (Mesa Quad / TriAxis into a 2:90, Thomann, which calls the tone 'warm, fluid... drenched in delay'), with a TC 2290 ducked delay and a Lexicon PCM70 (Line 6's tour template). Times aren't documented. Petrucci's later rule for solos: more gain and more mids than rhythm, never scooped, highs trimmed (MusicRadar)
 
 *The record:* Ibanez 'Picasso' (six-string) → Mesa Quad Preamp (studio) → Mesa Simul-Class 2:90 → dbx 166 compressor (tour template) [reported] → 4x12 (Vintage 30s, tour template) [reported]. Forum posts also name a Mark IIC+ or Mark IV; the record's EQ, cab and mics aren't documented.
 
@@ -905,46 +902,26 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 | Slot | Role | Block | Default |
 |---|---|---|---|
-| L1 | boost | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9 clean push, D0 T6 L10 (lead boost, not on the record) | off |
+| L1 | boost | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9, D0 T6 L10, mids pushed (LEAD) | off |
 | L3 | amp | [Mesa Boogie Triaxis Lead 2 Yellow & Mesa 5-Band GEQ & Marshall 1982B 4x12 & SM57 R121 Blend](https://www.tone3000.com/tones/75919) — Mesa TriAxis Lead 2 Yellow, 5-band GEQ, Marshall 1982B 4x12, SM57/R121 (full rig) | on |
-| L5 | echo | Delay 420 ms (SW9) — generated 420 ms BBD-style IR (mix 15%) | off |
-| L6 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
+| L5 | echo | Lead lift (LEAD) — generated 5 ms BBD-style IR | off |
+| L6 | echo2 | TC 2290-style delay 420 ms (DELAY) — generated 420 ms BBD-style IR (mix 22%) | off |
+| L7 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
 | R1 | amp | [Mesa Boogie Mark IIC+ Essentials Pack](https://www.tone3000.com/tones/2561) — Mesa Mark IIC+ Tight Rhythm | on |
 | R2 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| R3 | echo | Delay 420 ms (SW9) — generated 420 ms BBD-style IR (mix 15%) | off |
-| R4 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
+| R3 | echo | Lead lift (LEAD) — generated 5 ms BBD-style IR | off |
+| R4 | echo2 | TC 2290-style delay 420 ms (DELAY) — generated 420 ms BBD-style IR (mix 22%) | off |
+| R5 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
 
 Slots L1–L2 feed both rigs; left and right are panned apart.
 
-*Notes:* Double-tracked rhythm, panned hard left/right (inferred: bright, slightly fizzy, gently scooped). Left: Mesa TriAxis Lead 2 Yellow with a Mesa 5-band graphic EQ, Marshall 1982B 4x12, SM57/R121 (a full-rig capture: the documented live preamp). Right: Mark IIC+ 'Tight Rhythm' into a Mesa 4x12 V30 SM57 with a gentle V (+2 dB 100 Hz, -3 dB 650 Hz, +2 dB 8 kHz). Align wobble 0.25 between the sides, like two takes. SW8 BOOST = TS9 clean push (not on the record); SW9 DELAY = 420 ms. Small room at the house level. The owner's low B string isn't on this record. Levelled offline with rigsim --exact to -14 LUFS.
+*Notes:* One preset for the album (experiments D41; it replaces I&W Rhythm and I&W Lead, now in rigs/archive). Rhythm at load, as I&W Rhythm: double-tracked hard left/right, left a Mesa TriAxis Lead 2 Yellow full rig (5-band GEQ, Marshall 1982B 4x12), right a Mark IIC+ 'Tight Rhythm' into a Mesa 4x12 V30 SM57 with a gentle V, align wobble between the sides, a small room. LEAD (SW8, CC 26) = the Ibanez TS9 push (D0 T6 L10) with the same pre-amp mid push as Train of Thought (-2 dB 100 Hz, +3 dB 650 Hz, +2 dB 1.6 kHz, -2 dB 8 kHz) plus a post-amp level lift of about 3 dB; on the IIC+ side it lands within 0.72 dB of the old I&W Lead preset (IIC+ Creamy Lead + TS9) (D41; there's no record reference for I&W). DELAY (SW9, CC 30) = the TC 2290-style 420 ms delay of the old lead preset. Levelled offline with rigsim --exact to -14 LUFS rhythm.
 
-*Sources:* <https://www.thomannmusic.com/blog/?p=10096799> · <https://line6.com/tone-templates-diagrams/john-petrucci--images-and-words-tour-rig.html> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://boogieforum.com/threads/dream-theater-petrucci-amp-on-images-words-cd.9604/>
-
-## I&W Lead
-
-**PC 35** — The lead tone of Images and Words (Dream Theater, 1992, prod. David Prater): the Under a Glass Moon and Take the Time solos
-
-*Original rig:* Same rig as the rhythm (Mesa Quad / TriAxis into a 2:90, Thomann, which calls the tone 'warm, fluid... drenched in delay'), with a TC 2290 ducked delay and a Lexicon PCM70 (Line 6's tour template). Times aren't documented. Petrucci's later rule for solos: more gain and more mids than rhythm, never scooped, highs trimmed (MusicRadar)
-
-*The record:* Ibanez 'Picasso' (six-string) → Mesa Quad Preamp (studio) → Mesa Simul-Class 2:90 → TC 2290 (ducked delay) [reported] → Lexicon PCM70 (reverb) [reported]. The rack is from the tour template and no delay times are documented.
-
-*Voicing for the JP70 (rigs/README.md):* humbucker
-
-| Slot | Role | Block | Default |
-|---|---|---|---|
-| L1 | boost | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9 clean push, D0 T6 L10 (lead boost, not on the record) | on |
-| L3 | amp | [Mesa Boogie Mark IIC+ Essentials Pack](https://www.tone3000.com/tones/2561) — Mesa Mark IIC+ Creamy Lead | on |
-| L4 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| L5 | echo | TC 2290-style delay 420 ms — generated 420 ms BBD-style IR (mix 22%) | on |
-| L6 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Large Hall (PCM70 stand-in) (mix 9%) | on |
-
-*Notes:* Mark IIC+ 'Creamy Lead' into a Mesa 4x12 V30 SM57, mid-forward with the presence trimmed (-1.5 dB 3.5 kHz; tone.csv puts the 8 kHz shelf back to 0, 'more air'). Delay on at load: 420 ms, feedback 0.3, mix 0.22, darkened at 4.5 kHz (an estimate; TONE3000's echo can't duck, so the mix sits lower than a ducked 2290 would). PCM70-style hall (480L Large Hall, 2 s) at the house level. SW8 BOOST = the TS9 push, on at load (tone.csv boost_on 1: the always-on 808 of the Mark V tutorial chains), so SW8 takes it off; SW9 turns the delay off. Levelled offline with rigsim --exact to -14 LUFS.
-
-*Sources:* <https://www.thomannmusic.com/blog/?p=10096799> · <https://line6.com/tone-templates-diagrams/john-petrucci--images-and-words-tour-rig.html> · <https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762>
+*Sources:* <https://www.thomannmusic.com/blog/?p=10096799> · <https://line6.com/tone-templates-diagrams/john-petrucci--images-and-words-tour-rig.html> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://boogieforum.com/threads/dream-theater-petrucci-amp-on-images-words-cd.9604/> · <https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762>
 
 ## ToT Clean
 
-**PC 36** — The cleans of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the Endless Sacrifice intro, In the Name of God
+**PC 35** — The cleans of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the Endless Sacrifice intro, In the Name of God
 
 *Original rig:* Petrucci used 'one head and one 4x12 cabinet for everything', miked, recorded 'mostly dry', with 'a couple of songs where I recorded through a chorus pedal at the front' (BOSS Users Group); which songs isn't documented. The head was a Mesa Road King with a Rectifier 4x12 of Vintage 30s (musicplayers.com). Endless Sacrifice is D standard and In the Name of God C standard (forum lore). The clean channel's settings aren't documented
 
@@ -965,87 +942,40 @@ Slots L1–L2 feed both rigs; left and right are panned apart.
 
 *Sources:* <https://www.boss.info/us/community/boss_users_group/820/> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://musicplayers.com/2006/03/an-evening-with-dream-theaters-john-petrucci/> · <https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/>
 
-## As I Am
+## Train of Thought
 
-**PC 37** · dual-rig stereo — As I Am (Dream Theater, Train of Thought, 2003, prod. Petrucci and Portnoy): the rhythm tone
+**PC 36** · dual-rig stereo — Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the distorted rhythms and the solos of This Dying Soul, Honor Thy Father, As I Am, In the Name of God; one preset, LEAD and DELAY as pedals
 
-*Original rig:* One Mesa Road King Series I and one 4x12 for 'the rhythms, the leads, the cleans, everything', recorded 'mostly dry', effects added in the mix (BOSS Users Group 2004; Road Kings 'starting with Train of Thought', 'a Rectifier sound... more saturated... a ton of gain', Music Player 2007). The 4x12 is his Rectifier Traditional with Vintage 30s ('ever since' Falling Into Infinity). Recorded on Long Island (Cove City), engineered by Doug Oberkircher, mixed by Kevin Shirley. As I Am is a six-string in C standard (Songsterr track tunings). No knob settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm and channel 3 Vintage for leads. Tempo about 130 BPM (Shazam 129); the solo has a delay
+*Original rig:* Petrucci recorded Train of Thought (2003) through one Mesa Road King Series I and his Rectifier Traditional 4x12 of Vintage 30s for 'the rhythms, the leads, the cleans, everything', 'mostly dry', effects added in the mix (BOSS Users Group 2004; Music Player 2007: 'a more saturated sound... a ton of gain'). His tech describes the Road King setup as channels one and three with six presets: two clean, two rhythm, two lead (Equipboard, a later tour, not the album). Forum lore: channel 4 Modern for rhythm, a lead mode for solos, and 'occasionally' a Tube Screamer-type pedal in front (Boogie Board, Grailtone); no album settings, mics or delay times are documented. This Dying Soul is a seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in C standard (Ernie Ball forum, unofficial). More from the interviews (experiments D41): Petrucci on the Road King for the 'last few albums' (2006): 6L6s, Pentode, Bold, presence 'pretty low', bass and treble from noon with a little bass cut and treble added, mids 'backed off a bunch... nine and ten o'clock', and the Vintage lead mode. His studio method: a closed-back Rectifier Traditional 4x12 of V30s in a big room, an SM57 on axis about 1.5 in. off the dust cap's edge summed with an MD421 a little lower, 'no compression, no EQ' into a Neve pre (Oberkircher's, every album through ToT); the mix used 'EQ and placement'; he 'doesn't really use reverb'; quad-tracking only on Awake. On ToT: a chorus pedal in front on 'a couple of songs' and a BOSS OC-2 in Stream of Consciousness. Tunings: standard, Eb, D and C ('Honor Thy Father in C'); forum per song: C standard for As I Am, Honor Thy Father and In the Name of God, B standard seven-string for This Dying Soul, D for Endless Sacrifice, Eb for Stream of Consciousness
 
-*The record:* six-string, C standard → Mesa/Boogie Road King Series I (settings undocumented) → Mesa Rectifier 4x12 (Vintage 30s) → solo delay (added in the mix) [reported]. No knob settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm.
-
-*Voicing for the JP70 (rigs/README.md):* left humbucker / right humbucker
-
-| Slot | Role | Block | Default |
-|---|---|---|---|
-| L1 | boost | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9 clean push, D0 T6 L10 (lead boost, not on the record) | off |
-| L3 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High | on |
-| L4 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| L5 | echo | Solo delay 462 ms (quarter at 130 BPM) + 3 dB (SW9) — generated 462 ms BBD-style IR | off |
-| L6 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
-| R1 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High, hot input | on |
-| R2 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| R3 | echo | Solo delay 462 ms (quarter at 130 BPM) + 3 dB (SW9) — generated 462 ms BBD-style IR | off |
-| R4 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 8%) | on |
-
-Slots L1–L2 feed both rigs; left and right are panned apart.
-
-*Notes:* Double-tracked, hard left/right, both on the Road King's Red channel High (Chameleon Audio captures): left the standard input, right the hot input, each into a Mesa 4x12 V30 SM57 with +4 dB at 3.5 kHz (tone.csv eq_3k5). Picked by measurement against the record's guitar (experiments D35): of 25 amp x cab pairs the Red channel was closest, the old Orange-channel left side was the honky one (+6 dB at 800 Hz). Short 480L Small Wood Room. SW8 BOOST = TS9 D0 T6 L10, the closest boost to the isolated solo. SW9 = the solo delay *and* +3 dB: a dry + echoes IR at mix 1 (wet_db -14, out_db +2), so SW8 + SW9 is the solo at rhythm + 3 dB, as on the record. On the owner's seven-string in B standard, play the C-standard riffs one fret up on the low B (or the TUNING buttons). Levelled offline with rigsim --exact: rhythm -14.0 LUFS, solo -11.0.
-
-*Sources:* <https://www.boss.info/us/community/boss_users_group/820/> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)> · <https://www.songsterr.com/api/meta/5904> · <https://www.shazam.com/es-mx/song/3631404/as-i-am> · <https://forum.fractalaudio.com/threads/dream-theater-as-i-am-solo.94681/>
-
-## ToT Rhythm
-
-**PC 38** · dual-rig stereo — The rhythm tone of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): This Dying Soul, Honor Thy Father, As I Am, In the Name of God
-
-*Original rig:* Petrucci recorded Train of Thought (2003) through one Mesa Road King Series I and his Rectifier Traditional 4x12 of Vintage 30s for 'the rhythms, the leads, the cleans, everything', 'mostly dry', effects added in the mix (BOSS Users Group 2004; Music Player 2007: 'a more saturated sound... a ton of gain'). His tech describes the Road King setup as channels one and three with six presets: two clean, two rhythm, two lead (Equipboard, a later tour, not the album). Forum lore: channel 4 Modern for rhythm, a lead mode for solos, and 'occasionally' a Tube Screamer-type pedal in front (Boogie Board, Grailtone); no album settings, mics or delay times are documented. This Dying Soul is a seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in C standard (Ernie Ball forum, unofficial)
-
-*The record:* seven-string (B) or six (C) → Tube Screamer-type ('occasionally' (forum)) [reported] → Mesa/Boogie Road King Series I (settings undocumented) → Mesa Rectifier 4x12 (Vintage 30s) → effects added in the mix (recorded mostly dry). No album settings, mics or delay times are documented; forum lore says channel 4 Modern for rhythm.
+*The record:* Music Man JP6 / JP7 → Mesa/Boogie Road King (one head 'for everything') → Mesa Rectifier 4x12 (Traditional, V30s) → SM57 + MD421, summed (his method, 2006) [reported] → Neve pre (no compression, no EQ) → delay added in the mix (recorded mostly dry). Series I, settings and pickups for ToT itself are undocumented; no boost is documented on the record (D41).
 
 *Voicing for the JP70 (rigs/README.md):* left humbucker / right humbucker
 
 | Slot | Role | Block | Default |
 |---|---|---|---|
-| L1 | boost | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9, drive 0, tone 6, level 10 (tight push, always on) | on |
+| L1 | boost | [Ibanez TS808 (Japan Reissue 2003)](https://www.tone3000.com/tones/30104) — Ibanez TS808 reissue, hot, level 6, drive 2, tone 3, mids pushed (LEAD) | off |
+| L2 | drive | [Ibanez TS9 Tube Screamer](https://www.tone3000.com/tones/86314) — Ibanez TS9, drive 0, tone 6, level 10 (tight push, always on) | on |
 | L3 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High | on |
 | L4 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| L5 | echo | Delay 462 ms (SW9) — generated 462 ms BBD-style IR (mix 15%) | off |
-| L6 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 10%) | on |
+| L5 | echo | Lead lift (LEAD) — generated 5 ms BBD-style IR | off |
+| L6 | echo2 | Solo delay 462 ms (DELAY) — generated 462 ms BBD-style IR (mix 18%) | off |
+| L7 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 10%) | on |
 | R1 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Red channel High, hot input | on |
 | R2 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| R3 | echo | Delay 462 ms (SW9) — generated 462 ms BBD-style IR (mix 15%) | off |
-| R4 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 10%) | on |
+| R3 | echo | Lead lift (LEAD) — generated 5 ms BBD-style IR | off |
+| R4 | echo2 | Solo delay 462 ms (DELAY) — generated 462 ms BBD-style IR (mix 18%) | off |
+| R5 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Wood Room (mix 10%) | on |
 
 Slots L1–L2 feed both rigs; left and right are panned apart.
 
-*Notes:* Double-tracked, hard left/right: an Ibanez TS9 at drive 0, level 10 always in front (tone.csv boost_on 1; SW8 takes it off), into the Road King Red channel High (left: standard input, right: hot input, 3 dB down to balance), each into a Mesa 4x12 V30 SM57. Cab post-EQ (tone.csv): +4 dB at 3.5 kHz as on As I Am, and -2 dB at 650 Hz and 1.6 kHz against the TS9's mid hump. Low-B tightening tight_db -3. Chosen by measurement (experiments D38): of 36 amp x boost pairs and 32 EQ settings the boosted Red channel stayed closest to the record's riff, and as built each side scores 2.12 / 2.21 dB against As I Am's 2.14 / 2.15 (a tie), with 1.7 dB less fundamental on the owner's palm-muted B1/C#2 against E2-A2 (-23.5 vs -21.8 dB) and 0.9-1.5 dB more 5-10 kHz (still under the record's). SW9 = a 462 ms delay. Short 480L Small Wood Room, verb_db +4.5 to the house wet ratio (the boosted amp compresses the room). Levelled offline with rigsim --exact to -14 LUFS. As I Am (bank 1 SW4) stays for A/B.
+*Notes:* One preset for the album (experiments D41; it replaces ToT Rhythm, ToT Lead and As I Am, now in rigs/archive). Rhythm at load: double-tracked hard left/right, an Ibanez TS9 at drive 0, level 10 always on (the tight push, D38) into the Road King Red channel High (left: standard input; right: hot input, 3 dB down), each into a Mesa 4x12 V30 SM57 (tone.csv: -2 dB 650 Hz and 1.6 kHz, +4 dB 3.5 kHz), tight_db -3, a short 480L Small Wood Room. LEAD (SW8, CC 26) = a hot TS808 in front with a pre-amp mid push (-2 dB 100 Hz, +3 dB 650 Hz, +2 dB 1.6 kHz, -2 dB 8 kHz: Petrucci's 'more gain and more mids' rule) plus a post-amp level lift (an echo block at mix 1 with only its dry impulse, out_db) so the solo sits about 3 dB over the rhythm as on the record; it scores 1.43 dB against the isolated As I Am solo, against 2.01 for the old ToT Lead preset (D41). DELAY (SW9, CC 30) = the solo delay, 462 ms (a quarter at 130 BPM), feedback 0.3, dark repeats. D41 also tested the interviews' suggestions against the record: a broad 650 Hz cut, a dry rhythm, no TS9 and two-mic Rectifier IRs all scored worse than this chain. Levelled offline with rigsim --exact to -14 LUFS rhythm.
 
-*Sources:* <https://www.boss.info/us/community/boss_users_group/820/> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://equipboard.com/pros/john-petrucci> · <https://boogieforum.com/threads/road-king-settings-inside-including-mark-iic-and-petrucci.5396/> · <https://forum.grailtone.com/viewtopic.php?f=13&t=38277> · <https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/> · <https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)>
-
-## ToT Lead
-
-**PC 39** — The lead tone of Train of Thought (Dream Theater, 2003): the As I Am, This Dying Soul and Stream of Consciousness solos
-
-*Original rig:* Petrucci recorded Train of Thought (2003) through one Mesa Road King Series I and his Rectifier Traditional 4x12 of Vintage 30s for 'the rhythms, the leads, the cleans, everything', 'mostly dry', effects added in the mix (BOSS Users Group 2004; Music Player 2007: 'a more saturated sound... a ton of gain'). His tech describes the Road King setup as channels one and three with six presets: two clean, two rhythm, two lead (Equipboard, a later tour, not the album). Forum lore: channel 4 Modern for rhythm, a lead mode for solos, and 'occasionally' a Tube Screamer-type pedal in front (Boogie Board, Grailtone); no album settings, mics or delay times are documented. This Dying Soul is a seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in C standard (Ernie Ball forum, unofficial). Petrucci's own rule for solos: more gain and more mids than the rhythm, never scooped, highs trimmed (MusicRadar)
-
-*The record:* seven-string (B) or six (C) → Tube Screamer-type ('occasionally' (forum)) [reported] → Mesa/Boogie Road King Series I (settings undocumented) → Mesa Rectifier 4x12 (Vintage 30s) → effects added in the mix (recorded mostly dry). No album settings, mics or delay times are documented; forum lore says a lead mode for solos.
-
-*Voicing for the JP70 (rigs/README.md):* humbucker
-
-| Slot | Role | Block | Default |
-|---|---|---|---|
-| L1 | boost | [Ibanez TS808 (Japan Reissue 2003)](https://www.tone3000.com/tones/30104) — Ibanez TS808 reissue, hot, level 6, drive 2, tone 3 (always on) | on |
-| L3 | amp | [Chameleon Audio - Mesa Roadking](https://www.tone3000.com/tones/81984) — Mesa Road King, Orange channel High, Modern Lead | on |
-| L4 | cab | [Celestion Vintage 30 - 2002 Mesa Boogie 4x12 - SM57](https://www.tone3000.com/tones/45023) — Mesa 4x12 Celestion V30, SM57 | on |
-| L5 | echo | Solo delay 462 ms (quarter at 130 BPM) — generated 462 ms BBD-style IR (mix 18%) | on |
-| L6 | ambience | [Lexicon 480L Altiverb](https://www.tone3000.com/tones/88464) — Lexicon 480L Small Plate (mix 12%) | on |
-
-*Notes:* A single-tracked solo voice in the centre: an Ibanez TS808 (Japan reissue, hot: drive 2, tone 3, level 6) always in front (tone.csv boost_on 1; SW8 takes it off), into the Road King's Orange channel Modern Lead mode and the same Mesa 4x12 V30 SM57 with +2 dB at 3.5 kHz. Chosen by measurement against the isolated As I Am solo (experiments D38): of 31 amp x boost pairs and 48 EQ settings, the built preset scores 2.01 dB against 2.49 for As I Am with SW8 + SW9, and saturates more (THD at 330 Hz, -12 dBFS input: -7.2 vs -7.6 dB). The Mark IIC+ Creamy Lead + OD808 screened closer still (1.42 vs 1.58 dry) but is the Images and Words lead amp, and the record is all Road King. Solo delay on at load: 462 ms (a quarter at 130 BPM, As I Am), feedback 0.3, dark repeats (4.5 kHz), mix 0.18; SW9 turns it off. 480L Small Plate within 1.5 dB of the house wet ratio. Levelled offline with rigsim --exact to -11 LUFS, 3 dB over ToT Rhythm as on the record.
-
-*Sources:* <https://www.boss.info/us/community/boss_users_group/820/> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://equipboard.com/pros/john-petrucci> · <https://boogieforum.com/threads/road-king-settings-inside-including-mark-iic-and-petrucci.5396/> · <https://forum.grailtone.com/viewtopic.php?f=13&t=38277> · <https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/> · <https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)> · <https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762> · <https://forum.fractalaudio.com/threads/dream-theater-as-i-am-solo.94681/>
+*Sources:* <https://www.boss.info/us/community/boss_users_group/820/> · <https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/> · <https://equipboard.com/pros/john-petrucci> · <https://boogieforum.com/threads/road-king-settings-inside-including-mark-iic-and-petrucci.5396/> · <https://forum.grailtone.com/viewtopic.php?f=13&t=38277> · <https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/> · <https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)> · <https://musicplayers.com/2006/03/an-evening-with-dream-theaters-john-petrucci/> · <https://www.premierguitar.com/features/artist-features/john-petrucci-still-living-the-dream> · <https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762>
 
 ## Maiden Harmony
 
-**PC 40** — Twin-lead harmony voice for Maiden Heavy
+**PC 37** — Twin-lead harmony voice for Maiden Heavy
 
 *Original rig:* the partner guitarist's amp + cab from Maiden Heavy
 
@@ -1088,4 +1018,4 @@ song's key. On a bank's first load the DAW helper sets the song's solo echo time
 
 | Bank | Heavy | Clean | Acoustic | Harmony (ch 3) | Song | Scale | Solo echo |
 |---|---|---|---|---|---|---|---|
-| 02 | PC 0 Maiden Heavy | PC 1 | PC 2 | PC 40 | The Evil That Men Do | E natural minor | 375 ms |
+| 01 | PC 0 Maiden Heavy | PC 1 | PC 2 | PC 37 | The Evil That Men Do | E natural minor | 375 ms |

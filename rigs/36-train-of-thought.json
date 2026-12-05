@@ -1,0 +1,193 @@
+{
+  "pc": 36,
+  "name": "Train of Thought",
+  "reference": "Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): the distorted rhythms and the solos of This Dying Soul, Honor Thy Father, As I Am, In the Name of God; one preset, LEAD and DELAY as pedals",
+  "rig": "Petrucci recorded Train of Thought (2003) through one Mesa Road King Series I and his Rectifier Traditional 4x12 of Vintage 30s for 'the rhythms, the leads, the cleans, everything', 'mostly dry', effects added in the mix (BOSS Users Group 2004; Music Player 2007: 'a more saturated sound... a ton of gain'). His tech describes the Road King setup as channels one and three with six presets: two clean, two rhythm, two lead (Equipboard, a later tour, not the album). Forum lore: channel 4 Modern for rhythm, a lead mode for solos, and 'occasionally' a Tube Screamer-type pedal in front (Boogie Board, Grailtone); no album settings, mics or delay times are documented. This Dying Soul is a seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in C standard (Ernie Ball forum, unofficial). More from the interviews (experiments D41): Petrucci on the Road King for the 'last few albums' (2006): 6L6s, Pentode, Bold, presence 'pretty low', bass and treble from noon with a little bass cut and treble added, mids 'backed off a bunch... nine and ten o'clock', and the Vintage lead mode. His studio method: a closed-back Rectifier Traditional 4x12 of V30s in a big room, an SM57 on axis about 1.5 in. off the dust cap's edge summed with an MD421 a little lower, 'no compression, no EQ' into a Neve pre (Oberkircher's, every album through ToT); the mix used 'EQ and placement'; he 'doesn't really use reverb'; quad-tracking only on Awake. On ToT: a chorus pedal in front on 'a couple of songs' and a BOSS OC-2 in Stream of Consciousness. Tunings: standard, Eb, D and C ('Honor Thy Father in C'); forum per song: C standard for As I Am, Honor Thy Father and In the Name of God, B standard seven-string for This Dying Soul, D for Endless Sacrifice, Eb for Stream of Consciousness",
+  "sources": [
+    "https://www.boss.info/us/community/boss_users_group/820/",
+    "https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/",
+    "https://equipboard.com/pros/john-petrucci",
+    "https://boogieforum.com/threads/road-king-settings-inside-including-mark-iic-and-petrucci.5396/",
+    "https://forum.grailtone.com/viewtopic.php?f=13&t=38277",
+    "https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/",
+    "https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)",
+    "https://musicplayers.com/2006/03/an-evening-with-dream-theaters-john-petrucci/",
+    "https://www.premierguitar.com/features/artist-features/john-petrucci-still-living-the-dream",
+    "https://musicradar.com/news/guitars/john-petrucci-reveals-his-almighty-live-rig-and-the-key-to-astonishing-solos-638762"
+  ],
+  "notes": "One preset for the album (experiments D41; it replaces ToT Rhythm, ToT Lead and As I Am, now in rigs/archive). Rhythm at load: double-tracked hard left/right, an Ibanez TS9 at drive 0, level 10 always on (the tight push, D38) into the Road King Red channel High (left: standard input; right: hot input, 3 dB down), each into a Mesa 4x12 V30 SM57 (tone.csv: -2 dB 650 Hz and 1.6 kHz, +4 dB 3.5 kHz), tight_db -3, a short 480L Small Wood Room. LEAD (SW8, CC 26) = a hot TS808 in front with a pre-amp mid push (-2 dB 100 Hz, +3 dB 650 Hz, +2 dB 1.6 kHz, -2 dB 8 kHz: Petrucci's 'more gain and more mids' rule) plus a post-amp level lift (an echo block at mix 1 with only its dry impulse, out_db) so the solo sits about 3 dB over the rhythm as on the record; it scores 1.43 dB against the isolated As I Am solo, against 2.01 for the old ToT Lead preset (D41). DELAY (SW9, CC 30) = the solo delay, 462 ms (a quarter at 130 BPM), feedback 0.3, dark repeats. D41 also tested the interviews' suggestions against the record: a broad 650 Hz cut, a dry rhythm, no TS9 and two-mic Rectifier IRs all scored worse than this chain. Levelled offline with rigsim --exact to -14 LUFS rhythm.",
+  "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+  },
+  "left": [
+    {
+      "role": "boost",
+      "type": "nam",
+      "tone_id": 30104,
+      "model_id": 493755,
+      "enabled": false,
+      "eq": [
+        -2.0,
+        0.0,
+        3.0,
+        2.0,
+        0.0,
+        -2.0
+      ],
+      "label": "Ibanez TS808 reissue, hot, level 6, drive 2, tone 3, mids pushed (LEAD)"
+    },
+    {
+      "role": "drive",
+      "type": "nam",
+      "tone_id": 86314,
+      "model_id": 733129,
+      "enabled": true,
+      "label": "Ibanez TS9, drive 0, tone 6, level 10 (tight push, always on)"
+    },
+    {
+      "role": "amp",
+      "type": "nam",
+      "tone_id": 81984,
+      "model_id": 703393,
+      "enabled": true,
+      "label": "Mesa Road King, Red channel High"
+    },
+    {
+      "role": "cab",
+      "type": "ir",
+      "tone_id": 45023,
+      "model_id": 239354,
+      "enabled": true,
+      "label": "Mesa 4x12 Celestion V30, SM57"
+    },
+    {
+      "role": "echo",
+      "type": "echo",
+      "delay_ms": 5,
+      "feedback": 0.0,
+      "cutoff_hz": 8000.0,
+      "mix": 1.0,
+      "wet_db": -90.0,
+      "out_db": 21.9,
+      "enabled": false,
+      "label": "Lead lift (LEAD)"
+    },
+    {
+      "role": "echo2",
+      "type": "echo",
+      "delay_ms": 462,
+      "feedback": 0.3,
+      "cutoff_hz": 4500.0,
+      "mix": 0.18,
+      "enabled": false,
+      "label": "Solo delay 462 ms (DELAY)"
+    },
+    {
+      "role": "ambience",
+      "type": "ir",
+      "tone_id": 88464,
+      "model_id": 745823,
+      "enabled": true,
+      "label": "Lexicon 480L Small Wood Room",
+      "mix": 0.06,
+      "trim_seconds": 1.0
+    }
+  ],
+  "split_after": 2,
+  "right": [
+    {
+      "role": "amp",
+      "type": "nam",
+      "tone_id": 81984,
+      "model_id": 703394,
+      "enabled": true,
+      "label": "Mesa Road King, Red channel High, hot input"
+    },
+    {
+      "role": "cab",
+      "type": "ir",
+      "tone_id": 45023,
+      "model_id": 239354,
+      "enabled": true,
+      "label": "Mesa 4x12 Celestion V30, SM57"
+    },
+    {
+      "role": "echo",
+      "type": "echo",
+      "delay_ms": 5,
+      "feedback": 0.0,
+      "cutoff_hz": 8000.0,
+      "mix": 1.0,
+      "wet_db": -90.0,
+      "out_db": 21.9,
+      "enabled": false,
+      "label": "Lead lift (LEAD)"
+    },
+    {
+      "role": "echo2",
+      "type": "echo",
+      "delay_ms": 462,
+      "feedback": 0.3,
+      "cutoff_hz": 4500.0,
+      "mix": 0.18,
+      "enabled": false,
+      "label": "Solo delay 462 ms (DELAY)"
+    },
+    {
+      "role": "ambience",
+      "type": "ir",
+      "tone_id": 88464,
+      "model_id": 745823,
+      "enabled": true,
+      "label": "Lexicon 480L Small Wood Room",
+      "mix": 0.06,
+      "trim_seconds": 1.0
+    }
+  ],
+  "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+  },
+  "record": {
+    "guitar": "Music Man JP6 / JP7",
+    "chain": [
+      {
+        "kind": "amp",
+        "name": "Mesa/Boogie Road King",
+        "detail": "one head 'for everything'",
+        "sure": "documented"
+      },
+      {
+        "kind": "cab",
+        "name": "Mesa Rectifier 4x12",
+        "detail": "Traditional, V30s",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "SM57 + MD421, summed",
+        "detail": "his method, 2006",
+        "sure": "reported"
+      },
+      {
+        "kind": "studio",
+        "name": "Neve pre",
+        "detail": "no compression, no EQ",
+        "sure": "documented"
+      },
+      {
+        "kind": "studio",
+        "name": "delay added in the mix",
+        "detail": "recorded mostly dry",
+        "sure": "documented"
+      }
+    ],
+    "note": "Series I, settings and pickups for ToT itself are undocumented; no boost is documented on the record (D41)."
+  }
+}

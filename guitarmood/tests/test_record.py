@@ -11,7 +11,7 @@ PRESETS = sorted(t3k.RIGS.glob("[0-9][0-9]-*.json"))
 
 
 def test_presets_found():
-    assert len(PRESETS) >= 40
+    assert len(PRESETS) >= 37
 
 
 @pytest.mark.parametrize("path", PRESETS, ids=lambda p: p.stem)

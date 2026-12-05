@@ -1,0 +1,757 @@
+{
+ "base": "ToT Rhythm",
+ "target_lufs": -14,
+ "candidates": {
+  "lead-none-flat": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "insert"
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS808hot-flat": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "TS808hot"
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS808hot-mid": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "TS808hot",
+     "eq": [
+      -2,
+      0,
+      3,
+      2,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-OD808-flat": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "OD808"
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-OD808-mid": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "OD808",
+     "eq": [
+      -2,
+      0,
+      3,
+      2,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS9d3-flat": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733130,
+     "enabled": true,
+     "label": "TS9d3"
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS9d3-mid": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733130,
+     "enabled": true,
+     "label": "TS9d3",
+     "eq": [
+      -2,
+      0,
+      3,
+      2,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS9d0-flat": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9d0"
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS9d0-mid": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9d0",
+     "eq": [
+      -2,
+      0,
+      3,
+      2,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS9d2t7-flat": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 36827,
+     "model_id": 381617,
+     "enabled": true,
+     "label": "TS9d2t7"
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "lead-TS9d2t7-mid": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 36827,
+     "model_id": 381617,
+     "enabled": true,
+     "label": "TS9d2t7",
+     "eq": [
+      -2,
+      0,
+      3,
+      2,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "drive",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9 tight"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Road King Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      -2,
+      -2,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  }
+ }
+}
