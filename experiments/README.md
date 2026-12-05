@@ -1723,3 +1723,18 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
 - **Not measured:** anything live or by ear; the delay's level with LEAD (DELAY adds its wet share on
   top); CPU with the pedals on (the toggled 2.1-2.3 s delay IR stays inside TONE3000, as D38's did);
   I&W against its record; the Road King modes and IRs the catalog won't serve.
+- **Maiden, the same model** (the owner: "the same thing for the Iron Maiden bank"; data
+  `maiden-levels-rhythm.csv`, `maiden-levels-lead.csv`, `callback-cost.csv`): the Maiden bank stops
+  being a scene bank. SW1 MAIDEN HEAVY loads the heavy preset (rhythm) and its generated harmony
+  partner on ch 3 (`rig.HARMONY_PARTNERS`); SW2 MAIDEN CLEAN and SW3 MAIDEN ACOUSTIC play on the clean
+  instance like the Dream Theater cleans (their `scene` kinds still pick the instance and generate
+  the harmony partner); SW7 HARMONY stays; SW8 LEAD = Gers' GE-7 mid boost (slot 1, the old SW8 lead
+  boost) + the lift (slot 5 / R3); SW9 DELAY = The Evil That Men Do delay moved to slot 6 / R4. The
+  switch budget has no room for the Can I Play with Madness delay (retired, its settings kept in the
+  preset's notes) or CRUNCH (the old CC 80 = 48 input cut is what the guitar's volume knob does).
+  GuitarMood sends the song's harmony key and solo echo time on the Maiden song's PC, as the helper
+  already did. Levels: rhythm -14.0 LUFS, LEAD -11.5 (+2.5 dB; the old SOLO scene's +2 dB DAW block
+  and input push can't be rendered, so they weren't compared). CPU at load: median 0.35 / p99 0.62 ms,
+  worst block 13 % of the deadline. The scene machinery stays in the code (`rig.SCENE_BANK_NUMBERS`).
+  Not measured: the GE-7 lead against the old SOLO scene by ear; PC gaps when switching between the
+  Maiden songs (scenes switched with no PC, D5: a PC leaves a 60-170 ms hole).

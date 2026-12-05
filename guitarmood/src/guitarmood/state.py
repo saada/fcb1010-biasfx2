@@ -50,7 +50,7 @@ class RigState:
         self.board = board
         self.bank = board.start_bank
         start = board.banks[self.bank]
-        self.heavy_pc = start.presets.get("heavy")
+        self.heavy_pc = start.presets.get("heavy", board.start_pc)
         self.clean_pc = start.presets.get("clean")
         self.harmony_pc = start.presets.get("harmony")
         self.drive, self.select = t3k.SCENES["rhythm"][0], 0
@@ -152,7 +152,8 @@ class RigState:
             self.scene = None
             self.last_sw = self.song_sw
             self.last = f"Song: {self.board.banks[self.bank].switches[self.song_sw].label}"
-            return None
+            # a song with per-song settings (Maiden since D41): its solo echo time and harmony scale
+            return ("song", program) if program in self.board.settings else None
         if program in self.board.heavy_pc:
             self.bank = self.board.heavy_pc[program]
             self.song_sw = None

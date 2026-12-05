@@ -30,7 +30,7 @@ Slots are fixed because TONE3000 maps CCs to block *positions*:
   1 boost (CC22) | 2 drive (SW9/CC23) | 3 amp | 4 cab | 5 echo (CC24) | 6 echo 2 or ambience (CC30) | 7+ ambience
   Song banks: SW8 LEAD (CC26 = boost + echo) · SW10 TUNER (DAW)
   EXP B (CC7) is the DAW's Volume stage, not a TONE3000 param, so no preset change resets it
-  Maiden scene bank: SW8 echo (CC24, slot 5) · SW9 echo 2 (CC30, slot 6) — see rig.py / README pedal map
+  Album banks (Dream Theater, Maiden; D41): SW8 LEAD (CC26: slot 1 + slot 5) · SW9 DELAY (CC30, slot 6) — see rig.py / README pedal map
 
 Program Change N loads the Nth preset in the browser, so the rig presets are
 written first in Presets/order.json. Captures come from the public TONE3000
@@ -2034,23 +2034,17 @@ def cli_docs(args):
             "| SW8 | 26 | LEAD: slot 1 boost + slot 5 / R3 echo together |", "| SW9 | 23 | slot 2: drive |",
             "| SW10 | 28 | TUNER: mutes the rig and opens the tuner (DAW helper) |",
             "| EXP A | 27 | wah sweep (DAW) / treble (standalone) |", "| EXP B | 7 | volume (DAW stage before the limiter, not a preset param) |", "",
-            "## Maiden scene bank (FCB bank 00, DAW rig)", "",
-            "The Maiden bank has five scene switches. Each switch sends absolute values, so it",
-            "switches instantly and always lands in the same state:", "",
-            "| Switch | Scene | Heavy PC (ch 1) | Clean PC (ch 2) | CC 80 drive | CC 81 rig |", "|---|---|---|---|---|---|"]
-    for scene, (drive, select, kind) in SCENES.items():
-        switch = {"rhythm": 1, "solo": 2, "clean": 3, "acoustic": 4, "crunch": 5}[scene]
-        out.append(f"| SW{switch} | {scene.upper()} | {'song' if kind else '—'} | {kind or '—'} | {drive} | "
-                   f"{'clean' if select else 'heavy'} |")
+            "## Album banks: LEAD and DELAY pedals (Dream Theater, Maiden; experiments D41)", "",
+            "One distorted preset per album (Maiden: per era), rhythm at load. SW8 LEAD (CC 26) = slot 1's lead pedal",
+            "+ slot 5 / R3's lift; SW9 DELAY (CC 30) = slot 6 / R4's solo delay. Maiden's SW7 is HARMONY (CC 25): its heavy",
+            "song also loads the generated partner preset on ch 3, a diatonic third above in the song's key (the DAW helper",
+            "sets the scale and the solo echo time after its PC).", "",
+            "| Bank | Heavy | Clean | Acoustic | Harmony (ch 3) | Song | Scale | Solo echo |",
+            "|---|---|---|---|---|---|---|---|"]
     banks = {}
     for r in rigs:
         if r.get("scene"):
             banks.setdefault(r["bank"], {})[r["scene"]] = r
-    out += ["", "In this bank SW8 = The Evil That Men Do echo (CC 24, slot 5), SW9 = Can I Play with Madness echo (CC 30, slot 6),",
-            "SW10 = TUNER (CC 28). SOLO is labelled LEAD on the board. SW7 is HARMONY (CC 25): the partner guitarist a diatonic third above, in the",
-            "song's key. On a bank's first load the DAW helper sets the song's solo echo time and harmony scale.",
-            "", "| Bank | Heavy | Clean | Acoustic | Harmony (ch 3) | Song | Scale | Solo echo |",
-            "|---|---|---|---|---|---|---|---|"]
     for b, p in sorted(banks.items()):
         if {"heavy", "clean", "acoustic", "harmony"} <= set(p):
             song = p["heavy"].get("song", {})

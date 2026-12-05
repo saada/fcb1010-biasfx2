@@ -75,7 +75,7 @@ def test_verb_db_reaches_the_daw_tails():
 def test_verb_db_leaves_footswitched_echoes_and_errors_without_reverb():
     heavy = rig("00-maiden-heavy", {"00-maiden-heavy": {"verb_db": -6}})
     for b in heavy["left"] + heavy["right"]:
-        if b["type"] == "echo":  # SW8/SW9 echoes, off at load: the owner's to switch
+        if b["type"] == "echo" and b.get("reverb"):  # the DELAY echo (off at load): the owner's to switch
             assert b["reverb"]["level_db"] == -8.0 and b["mix"] == 0.25
     with pytest.raises(t3k.ToneError, match="verb_db"):
         rig("10-nirvana", {"10-nirvana": {"verb_db": -3}})

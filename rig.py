@@ -38,14 +38,15 @@ HARMONY_CHANNEL = 2  # PC 3 -> the DAW's harmony TONE3000 on MIDI channel 3
 WAH_SWEEP_CC = 27
 VOLUME_CC = 7
 
-# Bank 1 is the MAIDEN scene bank (rigs/00-02, see SCENE_SWITCHES below). The other banks are
-# song banks: one preset per switch.
+# Every bank is a song bank: one preset per switch. (Bank 1, MAIDEN, was a scene bank until D41;
+# the scene machinery below stays for a bank listed in SCENE_BANK_NUMBERS.)
 SONGS = [
     # (bank, switch, PC number, name). PCs follow the rigs/ files, not the banks: banks were
     # inserted and moved over time, so PCs don't run in bank order. Bank 0 is DREAM THEATER
     # (PCs 33-36, experiments D32, D38, D41): one distorted preset per album, with the lead and
     # the solo delay as pedals (DT_TOGGLES), and each album's clean on the clean TONE3000
-    # ("instance": "clean", CLEAN_SONGS) for the Clean Chorus. Bank 1 is the Maiden scene bank.
+    # ("instance": "clean", CLEAN_SONGS) for the Clean Chorus. Bank 1 is MAIDEN, the same model
+    # (D41): Maiden Heavy (with its harmony partner on ch 3), Maiden Clean, Maiden Acoustic.
     # Then 80s (3-7), 80s CLEAN (18-22, one UP from 80s), VARIETY (8-12), MODERN (13-17),
     # 80s LEADS (23-27) and LEGENDS (28-32). The generated Maiden Harmony always takes the PC
     # after the last rigs/ file (37).
@@ -53,6 +54,9 @@ SONGS = [
     (0, 2, 33, "I&W Clean"),
     (0, 3, 36, "Train of Thought"),
     (0, 4, 35, "ToT Clean"),
+    (1, 1, 0, "Maiden Heavy"),
+    (1, 2, 1, "Maiden Clean"),
+    (1, 3, 2, "Maiden Acoustic"),
     (2, 1, 3, "Van Halen I"),
     (2, 2, 4, "Van Halen 1984"),
     (2, 3, 5, "Def Leppard Pyromania"),
@@ -95,16 +99,20 @@ TOGGLES = [
     (10, 28, "Tuner (mutes the rig)"),
 ]
 
-# The scene bank (Iron Maiden, bank 1) comes from rigs/*.json: it has a "heavy", a "clean" and an
-# "acoustic" preset (plus a generated harmony one). Every switch sends both PCs and two absolute
-# CCs (tone3000.SCENES), so a scene switch is instant and always lands in the same state.
+# A scene bank comes from rigs/*.json: a "heavy", a "clean" and an "acoustic" preset (plus a
+# generated harmony one), with five scene switches that send both PCs and two absolute CCs
+# (tone3000.SCENES), so a scene switch is instant and always lands in the same state. Maiden
+# played this way until D41; now it is a song bank with LEAD and DELAY pedals like Dream Theater
+# (the presets keep their `scene` kinds: they pick the TONE3000 instance and the generated
+# harmony partner). A bank number here makes its scene presets a scene bank again.
+SCENE_BANK_NUMBERS = set()
 SCENE_SWITCHES = ["rhythm", "solo", "clean", "acoustic", "crunch"]  # SW1..SW5 ("solo" is labelled LEAD)
 
 
 def scene_banks():
     banks = {}
     for rig in load_rigs():  # includes the generated harmony presets
-        if rig.get("scene"):
+        if rig.get("scene") and rig["bank"] in SCENE_BANK_NUMBERS:
             banks.setdefault(rig["bank"], {})[rig["scene"]] = (rig["pc"], rig["name"])
     for bank, presets in banks.items():
         if missing := {"heavy", "clean", "acoustic", "harmony"} - set(presets):
@@ -119,7 +127,12 @@ SONG_RESET = ((SCENE_DRIVE_CC, SCENES["rhythm"][0]), (SCENE_SELECT_CC, 0))
 # its preset switches on at load (qtractor_rig.CLEAN_CHORUS). Its switch sends the PC on both
 # channels, so GuitarMood still knows the song by its channel-1 PC, and selects the clean rig.
 CLEAN_SONG_RESET = ((SCENE_DRIVE_CC, SCENES["rhythm"][0]), (SCENE_SELECT_CC, 127))
-CLEAN_SONGS = {r["pc"] for r in load_rigs() if r.get("instance") == "clean"}
+CLEAN_SONGS = {r["pc"] for r in load_rigs()
+               if r.get("instance") == "clean" or (r.get("scene") in ("clean", "acoustic") and r["pc"] in {p for *_, p, _ in SONGS})}
+# A heavy song with a generated harmony partner (Maiden) also loads that partner on ch 3, so SW7
+# HARMONY plays the partner guitarist's amp (tone3000.harmony_rig).
+HARMONY_PARTNERS = {h["pc"]: next(r["pc"] for r in load_rigs() if r.get("scene") == "harmony" and r["bank"] == h["bank"])
+                    for h in load_rigs() if h.get("scene") == "heavy"}
 
 BANKS_IN_USE = sorted({bank for bank, *_ in SONGS} | set(SCENE_BANKS))
 HARMONY_CC = 25  # scene banks: SW7 = twin-guitar harmony (qtractor_rig.py) instead of the octaver
@@ -127,7 +140,14 @@ CHORUS_CC = 31   # 80s banks: SW7 = the DAW's stereo chorus (qtractor_rig.py CHO
 VIBE_CC = 92     # LEGENDS bank: SW7 = the DAW's Uni-Vibe-style phaser (qtractor_rig.py VIBE)
 
 
-SCENE_TOGGLES = [  # Maiden bank: LEAD/CRUNCH handle gain, so SW8/SW9 are the two signature echoes
+MAIDEN_TOGGLES = [  # bank 1 (D41): LEAD and DELAY pedals like Dream Theater, SW7 the twin-guitar harmony
+    (6, 20, "Wah on/off"),
+    (7, HARMONY_CC, "Harmony (twin lead)"),
+    (8, 26, "Lead (Gers' GE-7 mid boost + a ~2.5 dB lift: slot 1 + slot 5 / R3)"),
+    (9, 30, "Delay (The Evil That Men Do, 375 ms: slot 6 / R4)"),
+    (10, 28, "Tuner (mutes the rig)"),
+]
+SCENE_TOGGLES = [  # a scene bank: LEAD/CRUNCH handle gain, so SW8/SW9 are the two signature echoes
     (6, 20, "Wah on/off"),
     (7, HARMONY_CC, "Harmony (twin lead)"),
     (8, 24, "Evil delay (The Evil That Men Do, 375 ms)"),   # heavy preset slot 5 / R3
@@ -157,7 +177,7 @@ DT_TOGGLES = [  # bank 0, Dream Theater (D41): one preset per album; rhythm at l
     (9, 30, "Delay (the solo delay: slot 6 / R4)"),
     (10, 28, "Tuner (mutes the rig)"),
 ]
-BANK_TOGGLES = {0: DT_TOGGLES, 2: EIGHTIES_TOGGLES, 3: EIGHTIES_TOGGLES, 6: EIGHTIES_TOGGLES, 7: LEGENDS_TOGGLES}
+BANK_TOGGLES = {0: DT_TOGGLES, 1: MAIDEN_TOGGLES, 2: EIGHTIES_TOGGLES, 3: EIGHTIES_TOGGLES, 6: EIGHTIES_TOGGLES, 7: LEGENDS_TOGGLES}
 
 
 def toggles(bank):
@@ -191,6 +211,8 @@ def build():
         preset.pc1_program = pc
         if pc in CLEAN_SONGS:
             preset.pc2_enabled, preset.pc2_program = True, pc
+        if pc in HARMONY_PARTNERS:
+            preset.pc3_enabled, preset.pc3_program = True, HARMONY_PARTNERS[pc]
         set_ccs(preset, CLEAN_SONG_RESET if pc in CLEAN_SONGS else SONG_RESET)
 
     for bank, presets in SCENE_BANKS.items():
@@ -327,8 +349,10 @@ def verify(fcb, universal=False):
         assert ((p.cc1_controller, p.cc1_value), (p.cc2_controller, p.cc2_value)) == reset \
             and p.cc1_enabled and p.cc2_enabled, f"{name}: scene reset CCs"
         assert p.pc2_enabled == clean and (not clean or p.pc2_program == pc), f"{name}: clean-instance PC"
-        assert not any((p.pc3_enabled, p.pc4_enabled, p.pc5_enabled,
-                        p.note_enabled)), f"{name}: stray messages"
+        partner = HARMONY_PARTNERS.get(pc)
+        assert p.pc3_enabled == (partner is not None) and (partner is None or p.pc3_program == partner), \
+            f"{name}: harmony partner PC"
+        assert not any((p.pc4_enabled, p.pc5_enabled, p.note_enabled)), f"{name}: stray messages"
         assert p.expA_enabled and p.expA_controller == WAH_SWEEP_CC, f"{name}: EXP A"
         assert p.expB_enabled and p.expB_controller == VOLUME_CC, f"{name}: EXP B"
     for bank in BANKS_IN_USE:

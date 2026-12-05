@@ -127,7 +127,12 @@ class Board:
         self.heavy_pc = {}  # scene bank heavy PC -> bank
         for bank in fcb.BANKS_IN_USE:
             self.banks[bank] = self._scene_bank(bank) if bank in fcb.SCENE_BANKS else self._song_bank(bank)
-        self.start_bank = min(fcb.SCENE_BANKS) if fcb.SCENE_BANKS else min(self.banks)
+        # The session starts on the heavy instance's first preset (qtractor_rig.tone3000_state):
+        # Maiden Heavy, in a scene bank or (since D41) a song bank.
+        start_pc = next((r["pc"] for r in t3k.load_rigs() if r.get("scene") == "heavy"), None)
+        self.start_pc = start_pc
+        self.start_bank = (min(fcb.SCENE_BANKS) if fcb.SCENE_BANKS
+                           else self.song_pc.get(start_pc, (min(self.banks), None))[0])
         self._layout = None  # the FCB layout, built on first use
 
     def _toggle_switches(self, bank, song=None):
@@ -176,7 +181,8 @@ class Board:
                 self.song_pc[pc] = (bank, sw)
             else:
                 b.switches[sw] = Switch(sw, "empty", "", "—")
-        b.switches.update(self._toggle_switches(bank))
+        song = next((self.rigs[pc]["song"] for _, pc, _ in songs if "song" in self.rigs.get(pc, {})), None)
+        b.switches.update(self._toggle_switches(bank, song))  # a song with a `song` block: SW7 HARMONY's key
         return b
 
     def index(self):

@@ -1,0 +1,3 @@
+pc,preset,lufs,peak_dbfs,left_lufs,right_lufs,crest_db,centroid_hz,low,lowmid,mid,presence,air,t_build,t_load,t_render,t_total
+0,Maiden Heavy,-11.51,-2.63,-14.98,-14.11,12.19,833,-6.56,-3.09,-8.11,-8.85,-25.02,0.08,0.18,2.69,3.71
+37,Maiden Harmony,-15.09,-7.72,-18.1,-18.1,10.82,863,-7.12,-3.0,-8.22,-8.23,-24.17,0.01,0.09,1.14,1.77
