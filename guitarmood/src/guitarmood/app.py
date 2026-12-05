@@ -257,6 +257,16 @@ class Bridge(QObject):
         self._calibv = {**self._calibv, **patch}
         self._refresh_guitars()
 
+    @Slot(result="QVariantList")
+    def searchIndex(self):
+        """Every scene and song across the banks (Board.index), for the search panel."""
+        return self.board.index()
+
+    @Slot(int, int)
+    def pressAt(self, bank, sw):
+        """Search: load that bank and press that switch (the same messages as the pedal)."""
+        self.press(bank, sw)
+
     @Slot(int)
     def pressSwitch(self, sw):
         """Click or key: press that switch in the bank on screen."""
@@ -379,6 +389,14 @@ def run():
         signal.signal(sig, lambda *_: bridge.shutdown())
     if os.environ.get("GUITARMOOD_PANEL") == "guitars":  # tests / snapshots: open the guitar panel
         engine.rootObjects()[0].setProperty("guitarsOpen", True)
+    if os.environ.get("GUITARMOOD_SEARCH") is not None:  # tests / snapshots: open search with this query
+        def search():
+            win = engine.rootObjects()[0]
+            win.openSearch()
+            field = win.findChild(QObject, "searchField")
+            if field is not None:
+                field.setProperty("text", os.environ["GUITARMOOD_SEARCH"])
+        QTimer.singleShot(400, search)
     if os.environ.get("GUITARMOOD_TUNER"):  # tests / snapshots: press the tuner switch
         QTimer.singleShot(300, bridge.toggleTuner)
     if os.environ.get("GUITARMOOD_CALIBRATE"):  # tests / snapshots: start calibrating the active guitar

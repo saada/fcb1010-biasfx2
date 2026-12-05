@@ -46,6 +46,19 @@ class Switch:
     detail: str = ""
 
 
+NAMES = Path(__file__).with_name("bank_names.json")
+
+
+def display_name(title):
+    """(name, tagline) GuitarMood shows for a bank titled `title` in rig.py (bank_names.json)."""
+    import json
+    try:
+        entry = json.loads(NAMES.read_text()).get(title) or {}
+    except (OSError, ValueError):
+        entry = {}
+    return entry.get("name", title), entry.get("tagline", "")
+
+
 @dataclass
 class Bank:
     number: int
@@ -55,6 +68,14 @@ class Bank:
     switches: dict = field(default_factory=dict)  # sw -> Switch
     song: dict = field(default_factory=dict)  # scene banks: the heavy rig's `song` block
     presets: dict = field(default_factory=dict)  # scene kind -> PC
+
+    @property
+    def name(self):
+        return display_name(self.title)[0]
+
+    @property
+    def tagline(self):
+        return display_name(self.title)[1] or self.subtitle
 
 
 def short(text, limit=48):
@@ -153,6 +174,30 @@ class Board:
                 b.switches[sw] = Switch(sw, "empty", "", "—")
         b.switches.update(self._toggle_switches(bank))
         return b
+
+    def index(self):
+        """Every scene and song on the board, for GuitarMood's search: where it is and what it is."""
+        from . import covers
+        out = []
+        for n, bank in sorted(self.banks.items()):
+            for sw in range(1, 6):
+                s = bank.switches.get(sw)
+                if s is None or s.kind not in ("song", "scene"):
+                    continue
+                if s.kind == "song":
+                    rig = self.rigs.get(int(s.key), {})
+                else:
+                    kind = {"clean": "clean", "acoustic": "acoustic"}.get(s.key, "heavy")
+                    rig = self.rigs.get(bank.presets.get(kind), {})
+                rec = covers.albums().get(rig.get("name", ""), {})
+                out.append({"bank": n, "sw": sw, "label": s.label, "detail": s.detail, "kind": s.kind,
+                            "bankName": bank.name, "preset": rig.get("name", ""),
+                            "artist": rec.get("artist", ""), "album": rec.get("album", ""), "year": rec.get("year", ""),
+                            "cover": covers.uri_for(rig.get("name", "")),
+                            "text": " ".join(str(x) for x in (s.label, s.detail, bank.name, bank.title, rig.get("name", ""),
+                                                              rec.get("artist", ""), rec.get("album", ""), rec.get("year", ""),
+                                                              rig.get("reference", ""))).lower()})
+        return out
 
     def messages(self, bank, sw):
         """What a stomp on that switch reaches the rig as, from the same layout the router maps

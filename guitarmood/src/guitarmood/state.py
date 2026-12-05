@@ -374,9 +374,11 @@ class RigState:
             playing = bank.switches[self.song_sw].label
         numbers = sorted(b.banks)
         i = numbers.index(self.bank)
-        nb = lambda n: {"number": n, "title": b.banks[n].title, "subtitle": b.banks[n].subtitle} if n is not None else None
+        nb = lambda n: {"number": n, "title": b.banks[n].title, "subtitle": b.banks[n].subtitle,
+                        "name": b.banks[n].name, "tagline": b.banks[n].tagline} if n is not None else None
         return {
             "bank": self.bank, "bankKind": bank.kind, "title": bank.title, "subtitle": bank.subtitle,
+            "name": bank.name, "tagline": bank.tagline,
             "facts": facts, "playing": playing, "synced": self.synced,
             "switches": switches,
             "expA": ({"cc": qr.CC_WAH_SWEEP, "label": "Whammy", "live": self.whammy["armed"],

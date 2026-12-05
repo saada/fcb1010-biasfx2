@@ -25,7 +25,9 @@ Window {
     readonly property var pitch: status.pitch
     readonly property bool shifted: !!pitch && pitch.st !== 0
     property bool guitarsOpen: false
-    readonly property bool typing: guitarPanel.typing
+    property bool searchOpen: false
+    readonly property bool typing: guitarPanel.typing || searchPanel.typing
+    function openSearch() { searchOpen = true; searchPanel.open() }
     function retune(step) {  // [ and ]: one choice down / up
         if (!pitch) return
         const sts = pitch.choices.map(c => c.st)
@@ -85,6 +87,7 @@ Window {
         onActivated: if (!win.guitarsOpen || !rig.guitars.calibration || rig.guitars.calibration.phase !== "listening") win.guitarsOpen = !win.guitarsOpen
     }
     Shortcut { sequence: "T"; enabled: !win.typing; onActivated: rig.toggleTuner() }
+    Shortcut { sequences: ["/", "Ctrl+K", "Ctrl+F"]; enabled: !win.typing && !win.searchOpen; onActivated: win.openSearch() }
     Shortcut { sequence: "Escape"; enabled: win.guitarsOpen; onActivated: if (!rig.guitars.calibration || rig.guitars.calibration.phase !== "listening") win.guitarsOpen = false }
 
     // ------------------------------------------------------------------ full board
@@ -135,20 +138,41 @@ Window {
                         spacing: 2 * win.u
                         Text {
                             Layout.fillWidth: true
-                            text: win.st.title
+                            text: win.st.name || win.st.title
                             color: win.c.bright_foreground
-                            font { family: rig.font; pixelSize: 30 * win.u; bold: true }
+                            font { family: rig.font; pixelSize: 40 * win.u; bold: true; letterSpacing: 0.5 * win.u }
                             fontSizeMode: Text.HorizontalFit  // a long bank name shrinks before it elides
-                            minimumPixelSize: 16
+                            minimumPixelSize: 18
                             elide: Text.ElideRight
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: win.st.subtitle
-                            color: win.c.dark_foreground
+                            text: win.st.tagline || win.st.subtitle
+                            color: win.c.foreground
                             font { family: rig.font; pixelSize: 16 * win.u }
                             elide: Text.ElideRight
                         }
+                    }
+                    Rectangle {  // search every bank (/ or Ctrl+K)
+                        Layout.preferredWidth: searchRow.implicitWidth + 22 * win.u
+                        Layout.preferredHeight: searchRow.implicitHeight + 14 * win.u
+                        radius: 8 * win.u
+                        color: searchHit.containsMouse ? win.c.lighter_background : "transparent"
+                        border.width: Math.max(1, win.u)
+                        border.color: win.c.selection
+                        Row {
+                            id: searchRow
+                            anchors.centerIn: parent
+                            spacing: 8 * win.u
+                            Text { text: "⌕"; color: win.c.accent; font { family: rig.font; pixelSize: 18 * win.u; bold: true } }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "SEARCH  /"
+                                color: win.c.foreground
+                                font { family: rig.font; pixelSize: 13 * win.u; bold: true; letterSpacing: 1.5 * win.u }
+                            }
+                        }
+                        MouseArea { id: searchHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.openSearch() }
                     }
                     GuitarChip {
                         guitars: rig.guitars; c: win.c; u: win.u; fontFamily: rig.font
@@ -436,7 +460,7 @@ Window {
                         elide: Text.ElideRight
                     }
                     Text {
-                        text: "click a pedal or press 1–0 · ↑↓ bank · [ ] tuning · T tuner · G guitars · close to stop the rig"
+                        text: "click a pedal or press 1–0 · ↑↓ bank · [ ] tuning · T tuner · G guitars · / search · close to stop the rig"
                         color: win.c.dark_foreground
                         font { family: rig.font; pixelSize: 14 * win.u }
                     }
@@ -484,26 +508,19 @@ Window {
                                 sourceSize.width: 128
                                 opacity: !modelData.cover ? 0 : modelData.current ? 1 : 0.75  // keep the slot: numbers line up
                             }
-                            Text {
-                                Layout.preferredWidth: 34 * win.u
-                                horizontalAlignment: Text.AlignHCenter
-                                text: modelData.number
-                                color: modelData.current ? win.c.accent : win.c.dark_foreground
-                                font { family: rig.font; pixelSize: 28 * win.u; bold: true }
-                            }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: 0
                                 Text {
                                     Layout.fillWidth: true
-                                    text: modelData.title
+                                    text: modelData.name || modelData.title
                                     color: modelData.current ? win.c.bright_foreground : win.c.foreground
-                                    font { family: rig.font; pixelSize: 17 * win.u; bold: true }
+                                    font { family: rig.font; pixelSize: 19 * win.u; bold: true }
                                     elide: Text.ElideRight
                                 }
                                 Text {
                                     Layout.fillWidth: true
-                                    text: modelData.subtitle
+                                    text: modelData.number + " · " + (modelData.tagline || modelData.subtitle)
                                     color: win.c.dark_foreground
                                     font { family: rig.font; pixelSize: 13 * win.u }
                                     elide: Text.ElideRight
@@ -536,7 +553,7 @@ Window {
                 spacing: 0
                 Text {
                     Layout.fillWidth: true
-                    text: win.st.title
+                    text: win.st.name || win.st.title
                     color: win.c.bright_foreground
                     font { family: rig.font; pixelSize: 22 * win.u; bold: true }
                     elide: Text.ElideRight
@@ -601,6 +618,15 @@ Window {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ search
+    SearchPanel {
+        id: searchPanel
+        anchors.fill: parent
+        visible: win.searchOpen
+        c: win.c; u: win.compact ? win.u * 0.9 : win.u * 1.1; fontFamily: rig.font
+        onClose: win.searchOpen = false
     }
 
     // ------------------------------------------------------------------ the tuner (SW10)
