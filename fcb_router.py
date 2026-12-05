@@ -40,6 +40,43 @@ sys.path.insert(0, str(REPO))
 import whammy as whammy_mod  # noqa: E402
 from whammy import Whammy  # noqa: E402
 
+
+def fix_alsa_midi_poll():
+    """alsa-midi 1.0.4 (the latest) hands event_input's timeout to select.poll in SECONDS, but
+    poll takes milliseconds: a 0.25 s wait returns at once, so the router busy-polls ~1000 times a
+    second (1.6 % of a core in the live GuitarMood, experiments D43). Patch it to milliseconds.
+    Only the known-bad version is patched; a fixed release is left alone."""
+    try:
+        import errno
+        import importlib.metadata
+        from alsa_midi import client
+    except ImportError:
+        return False
+    if importlib.metadata.version("alsa-midi") != "1.0.4" or getattr(client.SequencerClient, "_ms_poll", False):
+        return False
+
+    def event_input(self, prefer_bytes=False, timeout=None):
+        until = time.monotonic() + timeout if timeout else None
+        while True:
+            result, event = self._event_input(prefer_bytes=prefer_bytes)
+            if result != -errno.EAGAIN:
+                break
+            remaining = None
+            if until is not None:
+                remaining = until - time.monotonic()
+                if remaining <= 0:
+                    return None
+            self._read_poll.poll(None if remaining is None else max(1, math.ceil(remaining * 1000)))
+        client._check_alsa_error(result)
+        return event
+
+    client.SequencerClient.event_input = event_input
+    client.SequencerClient._ms_poll = True
+    return True
+
+
+fix_alsa_midi_poll()
+
 SCENE_SELECT_CC = 81  # tone3000.SCENE_SELECT_CC: > 63 = the clean instance plays
 ADDRESS_CHANNEL = 15  # MIDI channel 16 (0-based)
 ADDRESS_CC = {6: 102, 7: 103, 8: 104, 9: 105, 10: 106}  # SW6..SW10; the value is the bank

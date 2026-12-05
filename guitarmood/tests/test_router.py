@@ -274,3 +274,29 @@ def test_clean_songs_play_on_the_clean_instance():
     _, heavy = t.translate(router.address(0, 1))  # Images and Words
     assert ("cc", 0, 81, 0) in heavy and not any(e[0] == "pc" and e[1] == 1 for e in heavy)
     assert fcb.CLEAN_SONGS >= {33, 35, 1, 2}  # the Dream Theater cleans, Maiden Clean and Acoustic
+
+
+def test_alsa_midi_poll_waits_in_milliseconds():
+    """D43: alsa-midi 1.0.4 polled with seconds as milliseconds (a busy loop). The router patches it."""
+    from alsa_midi import client
+    import fcb_router
+    assert getattr(client.SequencerClient, "_ms_poll", False)
+
+    class FakePoll:
+        def __init__(self):
+            self.calls = []
+
+        def poll(self, ms):
+            self.calls.append(ms)
+
+    class Fake:
+        _read_poll = FakePoll()
+        n = 0
+
+        def _event_input(self, prefer_bytes=False):
+            Fake.n += 1
+            return (-11, None) if Fake.n < 3 else (0, "event")  # EAGAIN twice, then an event
+
+    assert client.SequencerClient.event_input(Fake(), timeout=0.25) == "event"
+    assert all(ms is not None and 1 <= ms <= 250 for ms in Fake._read_poll.calls)
+    assert Fake._read_poll.calls[0] >= 200, "a 0.25 s wait polls ~250 ms, not 0"
