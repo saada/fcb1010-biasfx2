@@ -1606,6 +1606,50 @@ Script: `verb_ratio.py`.
   Am's SW8 + SW9), the Road King modes whose downloads are refused, and the new guitar: every
   number is the JP70 DI, as in D29.
 
+## D39 — A whammy on EXP A for the hardtail: which shifter, and how to switch it in cleanly
+
+*Data:* `d39-whammy-candidates.csv` (`whammy_bench.py`: every installed shifter, offline), `d39-whammy-gain.csv` (gx_detune's shifted-path gain against shift, on both DI takes), `d39-whammy-path.csv` (`whammy_bench.py OUT path`: the chosen stage driven the way the router drives it), `d39-whammy-rigsim.csv` (dived DI through ToT Lead and Rule the World).
+
+- **Question:** the owner: "I no longer have a whammy with that guitar [the hardtail Boden], so suddenly I need the pedal to help with dive bombs during distorted leads or wiggles during clean playing." Can EXP A be a pitch pedal, with low enough latency to play through, a dive that glides instead of stepping, and nothing changed at rest?
+- **Hypothesis:** one of the installed LV2 shifters is good enough when it's only in the path while the pedal is off the toe. A 14-bit pitch bend fixes the 7-bit CC's 9.4-cent steps over −12 st.
+- **Method:**
+  - `experiments/lv2host.py` is a minimal offline LV2 host (ctypes, no lilv). It offers urid:map, worker:schedule (requests run after `run()`, as a host worker thread would) and boundedBlockLength. It runs each plugin's installed `.so` in 512-frame blocks at 48 kHz.
+  - `whammy_bench.py` measures latency (output onset minus input onset), pitch (YIN on every pitched frame of di-ref + di-palm-b, against the input × ratio), a B1 F#2 B2 power chord (spectral correlation with the input scaled by the ratio), warble and excess AM on a held note, a 0 → −12 st glide in 1.5 s, and CPU per block.
+  - Qtractor's controller handling was read from its v1.6.4 source, not guessed. A plugin `<controller type="PITCHBEND">` scales 0..0x3FFF linearly over the port (`qtractorMidiControlObserver::midiScale`), and pitch bend on the control bus reaches plugin observers as `0x2000 + value` (`qtractorMidiEngine.cpp` capture). `CONTROL14` and `NRPN` are 14-bit too.
+- **Result, candidates** (latency at −2 / −12 st; pitch median |cents|; chord match; CPU per 512 frames):
+
+  | candidate | latency ms | pitch ¢ (−2 / −12) | chord | CPU µs | note |
+  |---|---|---|---|---|---|
+  | gx_detune realtime | 11.2 / 10.1 | 3.3 / 1.8 | 0.79 / 0.78 | 27 | chosen |
+  | gx_detune high quality | 62.7 / 69.8 | 2.3 / 4.9 | 0.91 / 0.85 | 4 (p99 106) | too late to play |
+  | Rubber Band Live | 56.3 / 73.2 | 0.7 / 2.9 | 0.85 / 0.90 | 250 | too late; whole semitones + cents only |
+  | Rubber Band R2 | 174 / 182 | 1.2 / 3.6 | 0.84 / 0.89 | 130 | too late |
+  | x42 fat1 (offset) | 22.3 | 0.7 / — | 0.50 | 20 | ±2 st at most, one note at a time |
+
+  - Rubber Band's LV2 ports are integers: semitones and cents can't glide on one controller.
+  - gx_detune realtime warbles 0.6 cents on a held note, and its glide follows the sweep within 6 cents (median).
+- **Findings that shaped the stage:**
+  - **gx_detune only applies a LATENCY mode set after it starts running.** It re-plans when the port changes, but the plan reads the value its DSP last saw. That DSP doesn't run until the first re-plan, so a value set at load is never applied: after load it reports 1536 samples (high quality), and after a change of the port it reports 0 (realtime). This is `run_dsp_` → `mem_alloc` in the guitarix source. So the router moves CC 118 0 → 127 once Qtractor is up. The bench replays that sequence: 1536 after load, 0 after the move.
+  - **The shifted path is not transparent at 0 st.** It's 13.5 ms late, +3.1 dB, nulls only to −9.6 dB, and loses everything above 6 kHz, because gx_detune shifts at a quarter of the sample rate. The dry path (WET 0, DRY 100) nulls to −240 dB with no delay. So at rest the stage is dry.
+  - **Its gain moves with the shift:** −2.5 dB near 0 st, about 0 around −3…−5, and +1.5…+3.3 dB at −12, with the two takes within about 1.5 dB of each other (`d39-whammy-gain.csv`). WET trims it toward −0.5 dB, from the mean curve (`whammy.wet_level`). It can only cut, so near 0 st the shifted path stays about 2 dB under the dry one. The trimmed −2 / −5 / −12 st takes measure −0.34 / −0.21 / +0.39 dB against the dry take.
+  - **Switching dry ↔ shifted in one block clicks.** gx_detune steps WET/DRY once a block, and the dry and shifted paths are 13 ms apart. The largest sample step was 30× the dry note's p99.9. A crossfade took it to 5× at 50 ms, 3–4× at 100 ms and 2–3× at 200 ms. 100 ms (`whammy.FADE`) keeps quick dives responsive. Steady, the shifted path is as smooth as the dry note (0.0025 against 0.0029).
+- **Result, the path** (`d39-whammy-path.csv`, the router's state machine driving the plugin block by block): a slow 4 s dive to −12 st with the raw 7-bit CC stepped up to 19 cents in a block, every change over 5 cents. With the router's glide (14-bit, each 7-bit step ramped over the gap since the last), the largest step was 5 cents and no change was over 5.
+- **Result, through the amps** (rigsim `--exact` on the dived DI, `d39-whammy-rigsim.csv`): ToT Lead held its level within 0.33 LU of the dry DI at −2, −5 and −12 st. Rule the World (clean) came out 1.1 / 1.6 / 0.3 LU quieter: no amp compression, and the K-weighting scores lower notes lower anyway.
+- **Conclusion:** *hypothesis confirmed, with gx_detune in its realtime mode and three fixes around it.* `whammy.py` + `qtractor_rig.WHAMMY`:
+  - The guitar profile's `exp_a` decides it: `whammy` on both Boden profiles, `wah` on the JP70 and by default.
+  - **Placement:** the Whammy runs right after Guitar Match, so the heavy, clean and harmony rigs all get the dive and the amp distorts it. The DI track stays raw.
+  - **Toe:** rest, dry and bit-exact. Leaving the toe fades in the shifted path over 100 ms while the pitch glides.
+  - **Heel:** −12 st on gain and lead presets, −2 st on cleans (a clean preset, a clean scene, a clean-instance song), or the preset's own `whammy_st`.
+  - **Back at the toe:** the pitch glides home, holds 250 ms (wiggles through the toe stay engaged), then fades to dry.
+  - **SW6** arms and disarms it in every bank (armed when the mode comes on). The pitch is a 14-bit pitch bend with the router's glide.
+- **Not measured:**
+  - Anything live: the owner's rig was up the whole time.
+  - The stage on Qtractor itself: the PITCHBEND controller in the session, the LATENCY move landing on both of the mono plugin's per-channel instances, and the worker thread there.
+  - The round-trip latency with the stage engaged, and xruns.
+  - How the 6 kHz ceiling and the ~2 dB dip near 0 st sound on cleans. On distorted presets the cab rolls off above 5 kHz anyway.
+  - The FCB's own EXP A resolution and rest value. `REST_RAW` 123 assumes the toe reads 123–127.
+  - The level trim is the mean of two takes, so other material may differ by about ±1 dB.
+
 ## D40 — GuitarMood's own tuner: a tenth of a cent, and why the period alone isn't enough
 
 *Data:* `d40-tuner-accuracy.csv`: the 7 open strings B1–E4, each in tune, −7.3 and +12 cents off, with ideal strings and with wound-string stiffness (inharmonicity B = 2×10⁻⁴). For each: the median and worst |error| in cents of YIN alone and of the refined reading, after the window fills.

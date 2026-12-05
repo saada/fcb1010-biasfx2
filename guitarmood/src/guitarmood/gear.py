@@ -199,5 +199,8 @@ def describe(block, rig=None, daw_settings=None):
                      {"name": "Mix", "value": s.get("mix", 0) * 10, "text": f"{round(s.get('mix', 0) * 100)}%"}]
         elif role == "wah":
             return {"type": "wah", "brand": "", "model": "Wah", "sub": "EXP A", "body": body, "ink": ink, "knobs": []}
+        elif role == "whammy":  # a treadle too: EXP A, the pitch it's at now (D39)
+            return {"type": "wah", "brand": "", "model": "Whammy", "sub": block.get("detail") or "EXP A",
+                    "body": body, "ink": ink, "knobs": []}
         return {"type": "stomp", "brand": "", "model": model, "sub": sub, "body": body, "ink": ink, "knobs": knobs}
     return {"type": "stomp", "brand": "", "model": role.title(), "sub": "", "body": "#555555", "ink": "#f0f0f0", "knobs": []}

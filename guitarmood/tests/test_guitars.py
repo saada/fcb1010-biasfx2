@@ -95,7 +95,7 @@ def test_the_session_starts_with_the_active_guitar_first_on_the_heavy_track(save
     root = ET.fromstring(qr.session_xml(tails={}).split("\n", 2)[2])
     heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
     labels = [p.findtext("label") for p in heavy.find("plugins").findall("plugin")]
-    assert labels[:3] == ["Guitar", "Guitar Match", "Tuner Mute"], "before the tuner mute, the Selector and the harmony tap"
+    assert labels[:4] == ["Guitar", "Guitar Match", "Whammy", "Tuner Mute"], "before the tuner mute, the Selector and the harmony tap"
     match = heavy.find("plugins").findall("plugin")[1]
     params = {int(p.get("index")): float(p.text) for p in match.find("params")}
     assert params[qr.MATCH_GAIN_PORT] == -2.5 and params[31] == -3.0 and params[29] == 3500.0

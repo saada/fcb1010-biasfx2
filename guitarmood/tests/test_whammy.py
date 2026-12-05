@@ -1,0 +1,295 @@
+"""The whammy (whammy.py, experiments D39): EXP A as a pitch pedal for a guitar with no tremolo."""
+
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from guitarmood import engine as engine_mod
+from guitarmood.board import Board, fcb, qr, t3k
+from guitarmood.state import RigState
+
+whammy = qr.whammy
+router = qr.fcb_router
+LAYOUT = {(b, s): [tuple(e) for e in m] for b, s, m in fcb.layout()}
+EXP_A = ("cc", 0, router.EXP_A_CC)
+
+
+@pytest.fixture(autouse=True)
+def saved(tmp_path, monkeypatch):
+    monkeypatch.setenv("GUITARMOOD_GUITARS", str(tmp_path / "guitars"))
+
+
+def sent(events):
+    return [e for e in events if e[0] in ("pc", "cc", "pb")]
+
+
+def statuses(events):
+    return [e for e in events if e[0] == "whammy"]
+
+
+# ------------------------------------------------------------------ the guitar decides
+def test_the_hardtail_gets_the_whammy_and_the_jp70_keeps_its_wah():
+    g = qr.guitars
+    assert g.exp_a(g.get("jp70")) == "wah"
+    assert g.exp_a(g.get("boden-n27-voice1")) == g.exp_a(g.get("boden-n27-voice2")) == "whammy"
+    assert g.exp_a({}) == "wah"
+
+
+def test_dive_depth_by_preset():
+    ranges = whammy.ranges()
+    rigs = {r["name"]: r for r in t3k.load_rigs()}
+    pc = lambda name: rigs[name]["pc"]
+    assert ranges[pc("ToT Lead")] == ranges[pc("Satan 50 Modern")] == ranges[pc("Maiden Heavy")] == -12.0
+    assert ranges[pc("Maiden Clean")] == ranges[pc("Rule the World")] == ranges[pc("I&W Clean")] == -2.0
+    assert whammy.dive_st({"whammy_st": -24}) == -12.0  # the port's range
+    assert whammy.dive_st({"whammy_st": -5}) == -5.0
+
+
+def test_pitch_bend_resolution_and_toe_rest():
+    assert whammy.pitchbend(-12) == 0 and whammy.pitchbend(12) == whammy.PB_MAX
+    assert abs(whammy.st_from_pitchbend(whammy.pitchbend(0.0))) < 0.002
+    step = (whammy.PORT_RANGE[1] - whammy.PORT_RANGE[0]) / whammy.PB_MAX * 100
+    assert step < 0.2  # cents per pitch-bend step (a 7-bit CC would be 9.4 over -12)
+    assert whammy.shift_for(127, -12) == whammy.shift_for(whammy.REST_RAW, -12) == 0.0
+    assert whammy.shift_for(0, -12) == -12.0 and whammy.shift_for(0, -2) == -2.0
+    assert -0.15 < whammy.shift_for(whammy.REST_RAW - 1, -12) < 0
+
+
+# ------------------------------------------------------------------ the state machine
+def run(w, t0, t1, step=whammy.TICK):
+    out, t = [], t0
+    while t <= t1:
+        out += w.tick(t)
+        t += step
+    return out
+
+
+def test_dive_engages_glides_holds_and_fades_back_to_dry():
+    w = whammy.Whammy(mode=True)
+    w.rest()
+    assert w.pedal(126, 0.0) == [] and not w.engaged  # resting at the toe: nothing
+    first = w.pedal(0, 0.1)  # heel
+    assert first[0] == ("pb", 0, whammy.pitchbend(0.0)) and w.engaged
+    ev = run(w, 0.1, 0.4)
+    pbs = [e[2] for e in ev if e[0] == "pb"]
+    assert pbs[-1] == whammy.pitchbend(-12.0) and pbs == sorted(pbs, reverse=True), "a glide, down only"
+    wet = [e[3] for e in first + ev if e[0] == "cc" and e[2] == whammy.CC_WET]
+    dry = [e[3] for e in first + ev if e[0] == "cc" and e[2] == whammy.CC_DRY]
+    assert dry[-1] == 0 and wet[-1] == round(127 * whammy.wet_level(-12.0)) and len(wet) > 5, "a crossfade, level-trimmed"
+    w.pedal(127, 1.0)  # back to the toe
+    ev = run(w, 1.0, 1.0 + whammy.HOLD - 0.02)
+    assert w.engaged and any(e[0] == "pb" and e[2] == whammy.pitchbend(0.0) for e in ev), "pitch home, still on the shifted path"
+    ev = run(w, 1.0 + whammy.HOLD, 1.0 + whammy.GLIDE_MAX + whammy.HOLD + whammy.FADE + 0.02)
+    assert not w.engaged and not w.gliding
+    assert w.sent == (0, 127), "back on the dry path: bit-exact, no latency"
+
+
+def test_a_wiggle_back_through_the_toe_stays_on_the_shifted_path():
+    w = whammy.Whammy(mode=True, dive=-2.0)
+    w.pedal(100, 0.0)
+    run(w, 0.0, 0.3)
+    w.pedal(127, 0.31)
+    run(w, 0.31, 0.4)
+    w.pedal(100, 0.41)  # before HOLD runs out
+    ev = run(w, 0.41, 0.6)
+    assert w.engaged and not any(e[0] == "cc" and e[2] == whammy.CC_DRY and e[3] > 0 for e in ev)
+
+
+def test_disarmed_the_pedal_does_nothing():
+    w = whammy.Whammy(mode=True)
+    ev = w.toggle_arm(0.0)
+    assert not w.armed and ("cc", 0, whammy.CC_ARMED, 0) in ev and ("cc", 0, whammy.CC_DRY, 127) in ev
+    assert w.pedal(0, 0.1) == [] and run(w, 0.1, 0.5) == []
+    ev = w.toggle_arm(0.6)  # armed with the pedal at the heel: dives right away
+    assert ("cc", 0, whammy.CC_ARMED, 127) in ev and w.engaged
+
+
+def test_slow_dive_has_no_staircase():
+    """The FCB's 7-bit steps over -12 st are 9.4 cents; the glide spreads each over the gap
+    between messages, so no 10.7 ms block jumps more than a few cents (D39)."""
+    w = whammy.Whammy(mode=True)
+    block = 512 / 48000  # what Qtractor applies: one value per block
+    t, raw, nxt, next_block, per_block = 0.0, 127, 0.0, 0.0, []
+    while t < 4.5:
+        if t >= nxt and raw > 0:  # one 7-bit step every 31 ms: a 4 s dive
+            raw -= 1
+            w.pedal(raw, t)
+            nxt = t + 4.0 / 127
+        w.tick(t)
+        if t >= next_block:
+            per_block.append(w.pb)
+            next_block += block
+        t += whammy.TICK
+    cents = [abs(a - b) * 2400 / whammy.PB_MAX for a, b in zip(per_block, per_block[1:])]
+    assert max(cents) < 6.0, max(cents)  # vs 9.4 cents in one block for the raw CC
+
+
+# ------------------------------------------------------------------ the router
+def test_wah_mode_is_untouched():
+    t = router.Translator(LAYOUT, ranges=whammy.ranges(), exp_a="wah")
+    assert t.translate(EXP_A + (64,)) == (None, [EXP_A + (64,)])
+    assert t.translate(router.address(3, 6))[1] == LAYOUT[(3, 6)]
+
+
+def test_whammy_mode_takes_exp_a_and_sw6_in_every_bank():
+    t = router.Translator(LAYOUT, ranges=whammy.ranges(), exp_a="whammy")
+    _, ev = t.translate(EXP_A + (0,), now=1.0)
+    assert EXP_A + (0,) not in ev and sent(ev)[0][0] == "pb" and statuses(ev)
+    for bank in sorted({b for b, _ in LAYOUT}):
+        if (bank, 6) not in LAYOUT:
+            continue
+        addr, ev = t.translate(router.address(bank, 6), now=2.0 + bank)
+        assert addr == (bank, 6)
+        assert ("cc", 0, whammy.WAH_TOGGLE_CC, 127) not in ev, f"bank {bank}: SW6 still toggles the wah"
+        assert statuses(ev) and any(e[2] == whammy.CC_ARMED for e in sent(ev) if e[0] == "cc")
+
+
+def test_the_dive_follows_the_preset_and_the_clean_scene():
+    t = router.Translator(LAYOUT, ranges=whammy.ranges(), exp_a="whammy")
+    rigs = {r["name"]: r for r in t3k.load_rigs()}
+    song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["ToT Lead"]["pc"]) in m)
+    t.translate(router.address(*song), now=0.0)
+    assert t.whammy.dive == -12.0
+    clean_song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["Rule the World"]["pc"]) in m)
+    t.translate(router.address(*clean_song), now=1.0)
+    assert t.whammy.dive == -2.0
+    maiden = next(b for b in fcb.SCENE_BANKS)
+    t.translate(router.address(maiden, 1), now=2.0)  # RHYTHM
+    assert t.whammy.dive == -12.0
+    t.translate(router.address(maiden, 3), now=3.0)  # CLEAN: the clean instance plays
+    assert t.whammy.dive == -2.0
+
+
+def test_switching_guitars_puts_the_stage_at_rest():
+    t = router.Translator(LAYOUT, ranges={}, exp_a="wah")
+    ev = t.set_exp_a("whammy")
+    assert ("cc", 0, whammy.CC_DRY, 127) in ev and ("cc", 0, whammy.CC_WET, 0) in ev and ("pb", 0, whammy.pitchbend(0)) in ev
+    assert t.whammy.mode and t.set_exp_a("whammy") == []
+    assert not t.set_exp_a("wah")[-1][1]
+
+
+def test_the_ccs_are_free():
+    taken = {cc for _, cc in t3k.MIDI_MAP} | set(router.ADDRESS_CC.values()) | {
+        v for k, v in vars(qr).items() if k.startswith("CC_") and isinstance(v, int)} | {
+        qr.guitars.CC_GAIN, *qr.guitars.CC_BANDS, fcb.VOLUME_CC, fcb.WAH_SWEEP_CC, t3k.SCENE_DRIVE_CC, t3k.SCENE_SELECT_CC}
+    for cc in (whammy.CC_ARMED, whammy.CC_WET, whammy.CC_DRY, whammy.CC_LATENCY):
+        assert cc not in taken
+        assert cc not in (qr.CC_HARMONY_SCALE + 1, qr.CC_HARMONY_SCALE + 2)
+
+
+# ------------------------------------------------------------------ the session
+def test_the_session_has_the_whammy_after_guitar_match_dry_at_rest():
+    root = ET.fromstring(qr.session_xml(tails={}).split("\n", 2)[2])
+    heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
+    plugins = heavy.find("plugins").findall("plugin")
+    labels = [p.findtext("label") for p in plugins]
+    assert labels[:4] == ["Guitar", "Guitar Match", "Whammy", "Tuner Mute"]
+    w = plugins[2]
+    assert w.findtext("filename") == "http://guitarix.sourceforge.net/plugins/gx_detune_#_detune_"
+    params = {int(p.get("index")): float(p.text) for p in w.find("params")}
+    assert params[5] == 2 and params[6] == 0 and params[7] == 100 and params[2] == 0  # realtime, dry
+    ctl = {(c.get("type"), int(c.findtext("param"))): int(c.get("index")) for c in w.find("controllers")}
+    assert ctl == {("PITCHBEND", 0): 2, ("CONTROLLER", whammy.CC_WET): 6, ("CONTROLLER", whammy.CC_DRY): 7,
+                   ("CONTROLLER", whammy.CC_LATENCY): 5}
+    assert all(c.findtext("hook") == "1" for c in w.find("controllers"))
+
+
+def test_layout_json_carries_the_dives_and_the_guitar(monkeypatch):
+    import json
+    import subprocess
+    import sys
+    out = subprocess.run([sys.executable, str(qr.Path(fcb.__file__)), "layout"], capture_output=True, text=True, check=True)
+    data = json.loads(out.stdout)
+    assert data["exp_a"] == "wah" and len(data["whammy"]) == len(t3k.load_rigs())
+
+
+# ------------------------------------------------------------------ GuitarMood
+def boden_state():
+    rig = RigState(Board())
+    rig.guitar = qr.guitars.get("boden-n27-voice2")
+    return rig
+
+
+def test_the_board_shows_the_whammy_for_the_hardtail():
+    rig = boden_state()
+    snap = rig.snapshot()
+    sw6 = snap["switches"][5]
+    assert (sw6["key"], sw6["label"], sw6["on"]) == ("whammy", "Whammy", True)
+    assert sw6["detail"].startswith("EXP A dives")
+    assert snap["expA"]["label"] == "Whammy" and snap["expA"]["readout"] == "rest"
+    rig.feed(("whammy", True, True, -7.0, -12.0, 52))
+    snap = rig.snapshot()
+    assert snap["expA"]["readout"] == "-7.0 st" and snap["expA"]["value"] == pytest.approx(52 / 127)
+    stage = next(s for s in rig.chain() if s["role"] == "whammy")
+    assert stage["detail"] == "-7.0 st" and stage["on"] is True
+    assert (stage["gear"]["type"], stage["gear"]["model"], stage["gear"]["sub"]) == ("wah", "Whammy", "-7.0 st")
+    assert not any(s["role"] == "wah" for s in rig.chain())
+    rig.feed(("cc", 0, qr.CC_WAH, 127))  # an on-screen SW6: the router reports the arm, never the wah
+    assert rig.daw["wah"] is False
+    rig.feed(("whammy", True, False, 0.0, -12.0, 127))
+    assert rig.snapshot()["switches"][5]["on"] is False and rig.last == "Whammy off"
+
+
+def test_the_jp70_board_is_unchanged():
+    rig = RigState(Board())
+    snap = rig.snapshot()
+    assert snap["switches"][5]["key"] == "wah" and snap["expA"]["label"] == "Wah sweep"
+    assert any(s["role"] == "wah" for s in rig.chain())
+
+
+def test_an_on_screen_sw6_goes_to_the_router_in_whammy_mode():
+    class FakeRouter:
+        def __init__(self):
+            self.translator = router.Translator(LAYOUT, ranges={}, exp_a="whammy")
+            self.injected = []
+
+        def inject(self, item):
+            self.injected.append(item)
+
+    eng = engine_mod.Engine(lambda s: None, lambda ev: None, lambda daw: None, no_rig=True)
+    eng.router = FakeRouter()
+    eng.send([("cc", 0, whammy.WAH_TOGGLE_CC, 127)])
+    assert eng.router.injected == [("arm",)] and eng.actions.empty()
+    eng.set_guitar(qr.guitars.get("jp70"))
+    assert eng.router.injected[-1] == ("exp_a", "wah")
+
+
+def test_router_glides_pitch_bends_out_on_test_ports():
+    """A real router in whammy mode between two test ports: EXP A to the heel comes out as a
+    burst of 14-bit pitch bends that glide down (not one jump), and the crossfade CCs."""
+    import subprocess
+    import threading
+    import time
+
+    from alsa_midi import PortCaps, SequencerClient
+
+    sink = SequencerClient("FCB Router whammy sink")
+    rx = sink.create_port("rx", PortCaps.WRITE | PortCaps.SUBS_WRITE)  # noqa: F841 - a dropped port is deleted
+    src = SequencerClient("FCB Router whammy source")
+    tx = src.create_port("tx", PortCaps.READ | PortCaps.SUBS_READ)  # noqa: F841
+    got = []
+    r = router.Router(on_events=lambda addr, events: got.append(events),
+                      source=("FCB Router whammy source", "tx"), dest=("FCB Router whammy sink", "rx"),
+                      name="FCB Router (whammy test)", table=LAYOUT, watch=False, restore_direct=False)
+    r.translator = router.Translator(LAYOUT, ranges={}, exp_a="whammy")
+    threading.Thread(target=r.run, daemon=True).start()
+    assert r.ready.wait(5)
+    port = f"{r.client.client_id}:{r.inp.port_id}"
+    try:
+        time.sleep(0.3)
+        subprocess.run(["aseqsend", "-p", port, "B0", "1B", "00"], check=True)  # EXP A to the heel
+        bends, ccs, deadline = [], [], time.monotonic() + 1.0
+        while time.monotonic() < deadline:
+            e = sink.event_input(timeout=0.1)
+            if e is not None and e.type.name == "PITCHBEND":
+                bends.append(e.value + 0x2000)
+            elif e is not None and e.type.name == "CONTROLLER":
+                ccs.append((e.param, e.value))
+        assert len(bends) > 3 and bends == sorted(bends, reverse=True) and bends[-1] == whammy.pitchbend(-12.0)
+        assert (whammy.CC_DRY, 0) in ccs and any(p == whammy.CC_WET and v > 60 for p, v in ccs)
+        assert ("cc", 0, router.EXP_A_CC, 0) not in [e for events in got for e in events]
+    finally:
+        r.stop()
+        r.closed.wait(2)
+        sink.close()
+        src.close()
