@@ -250,7 +250,7 @@ Item {
                     width: visible ? 64 * board.u : 0; height: board.h
                     radius: 10 * board.u
                     opacity: slot.dim
-                    color: "#1b1b1b"
+                    color: slot.g.body || "#1b1b1b"
                     border.width: Math.max(1, (slot.on ? 2 : 1) * board.u)
                     border.color: slot.on ? board.c.magenta : "#3a3a3a"
                     Rectangle {  // the rubber treadle
@@ -265,11 +265,19 @@ Item {
                         }
                     }
                     Led { anchors { right: parent.right; bottom: parent.bottom; margins: 9 * board.u } lit: slot.on; hue: "#ff3b30" }
-                    Text {
-                        anchors { left: parent.left; bottom: parent.bottom; margins: 8 * board.u }
-                        text: "WAH"
-                        color: "#d8d8d8"
-                        font { family: board.fontFamily; pixelSize: 11 * board.u; bold: true; letterSpacing: 1.5 * board.u }
+                    Column {  // its name, and for the whammy the pitch it's at now
+                        anchors { left: parent.left; bottom: parent.bottom; margins: 7 * board.u }
+                        Text {
+                            visible: slot.g.model === "Whammy"
+                            text: slot.g.sub || ""
+                            color: "#f5f5f5"
+                            font { family: board.fontFamily; pixelSize: 10 * board.u; bold: true }
+                        }
+                        Text {
+                            text: (slot.g.model || "Wah").toUpperCase()
+                            color: slot.g.ink || "#d8d8d8"
+                            font { family: board.fontFamily; pixelSize: (slot.g.model === "Whammy" ? 9 : 11) * board.u; bold: true; letterSpacing: 1.2 * board.u }
+                        }
                     }
                 }
 
