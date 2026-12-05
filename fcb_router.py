@@ -36,6 +36,11 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
+sys.path.insert(0, str(REPO))
+import whammy as whammy_mod  # noqa: E402
+from whammy import Whammy  # noqa: E402
+
+SCENE_SELECT_CC = 81  # tone3000.SCENE_SELECT_CC: > 63 = the clean instance plays
 ADDRESS_CHANNEL = 15  # MIDI channel 16 (0-based)
 ADDRESS_CC = {6: 102, 7: 103, 8: 104, 9: 105, 10: 106}  # SW6..SW10; the value is the bank
 SWITCH_BY_CC = {cc: sw for sw, cc in ADDRESS_CC.items()}
@@ -44,7 +49,13 @@ IN_PORT, OUT_PORT = "from FCB", "to rig"
 FCB_CLIENT = "USB Midi"  # the FCB1010's USB-MIDI interface
 DEST = ("Qtractor", "FCB")  # Qtractor's first MIDI input bus
 # Files the layout is generated from: any mtime change reloads it.
-WATCH = [REPO / "rig.py", REPO / "tone3000.py", REPO / "lib/fcb1010.py", REPO / "rigs"]
+WATCH = [REPO / "rig.py", REPO / "tone3000.py", REPO / "lib/fcb1010.py", REPO / "rigs", REPO / "whammy.py"]
+
+
+def watched():
+    """WATCH + the active-guitar file (its EXP A job is in the layout, D39)."""
+    import guitars
+    return WATCH + [guitars.user_dir() / "active"]
 
 
 # ---------------------------------------------------------------- EXP B volume (pure, no ALSA)
@@ -132,39 +143,96 @@ def parse_aseqdump(line):
     return None
 
 
-def load_layout():
+def load_layout(full=False):
     """{(bank, sw): [events]} from `rig.py layout`, run in a fresh interpreter so every edit
-    to rig.py, tone3000.py or rigs/ is seen, and a half-saved edit can't break this process."""
+    to rig.py, tone3000.py or rigs/ is seen, and a half-saved edit can't break this process.
+    full=True: (table, {PC: whammy dive semitones}, the active guitar's EXP A job)."""
     out = subprocess.run([sys.executable, str(REPO / "rig.py"), "layout"],
                          capture_output=True, text=True, timeout=60)
     if out.returncode:
         raise RuntimeError((out.stderr.strip().splitlines() or ["rig.py layout failed"])[-1])
-    return {(b, s): [tuple(e) for e in events] for b, s, events in json.loads(out.stdout)["layout"]}
+    data = json.loads(out.stdout)
+    table = {(b, s): [tuple(e) for e in events] for b, s, events in data["layout"]}
+    if not full:
+        return table
+    return table, {int(k): v for k, v in data.get("whammy", {}).items()}, data.get("exp_a", "wah")
 
 
 def layout_stamp():
     stamp = []
-    for path in WATCH:
+    for path in watched():
         files = sorted(path.rglob("*")) if path.is_dir() else [path]
         stamp += [(str(f), f.stat().st_mtime_ns) for f in files if f.is_file()]
     return tuple(stamp)
 
 
+EXP_A_CC = 27  # EXP A, MIDI channel 1 (rig.WAH_SWEEP_CC)
+
+
 class Translator:
-    """Address -> the layout's messages. `table` is swapped whole on reload (atomic)."""
+    """Address -> the layout's messages. `table` is swapped whole on reload (atomic).
 
-    def __init__(self, table=None):
-        self.table = load_layout() if table is None else table
+    In whammy mode (the active guitar's `exp_a`, whammy.py) EXP A becomes the whammy's pitch and
+    SW6 arms it, in every bank; the bursts then end with a ("whammy", ...) status tuple, which
+    the router hands to on_events but never sends. Pitch glides between pedal values come from
+    tick() (the router calls it every few ms while one runs)."""
 
-    def translate(self, ev):
+    def __init__(self, table=None, ranges=None, exp_a=None):
+        if table is None:
+            table, loaded_ranges, loaded_exp_a = load_layout(full=True)
+            ranges = loaded_ranges if ranges is None else ranges
+            exp_a = loaded_exp_a if exp_a is None else exp_a
+        self.table = table
+        self.ranges = ranges or {}
+        self.whammy = Whammy(mode=exp_a == "whammy")
+        self.heavy_pc = self.clean_pc = None
+        self.clean_selected = False
+
+    # ---- whammy
+    def set_exp_a(self, job, now=None):
+        """The guitar changed: "whammy" or "wah". -> events that put the stage at rest."""
+        if (job == "whammy") == self.whammy.mode:
+            return []
+        return self.whammy.set_mode(job == "whammy") + [self.whammy.status()]
+
+    def _follow(self, events, now):
+        """Track which preset plays (heavy PC, clean PC, the Selector) for the dive depth."""
+        for e in events:
+            if e[0] == "pc" and e[1] == 0:
+                self.heavy_pc = e[2]
+            elif e[0] == "pc" and e[1] == 1:
+                self.clean_pc = e[2]
+            elif e[0] == "cc" and e[1] == 0 and e[2] == SCENE_SELECT_CC:
+                self.clean_selected = e[3] > 63
+        pc = self.clean_pc if self.clean_selected else self.heavy_pc
+        return self.whammy.set_dive(self.ranges.get(pc, whammy_mod.DIVE_ST), now)
+
+    def tick(self, now):
+        events = self.whammy.tick(now)
+        return events + [self.whammy.status()] if events else []
+
+    def translate(self, ev, now=None):
         """-> ((bank, sw) | None, events to send). Non-address messages pass through unchanged,
-        except EXP B, whose value goes through the volume taper."""
+        except EXP B, whose value goes through the volume taper, and EXP A in whammy mode."""
+        now = time.monotonic() if now is None else now
         addr = decode(ev)
+        w = self.whammy
         if addr is None:  # stray channel-16 messages are dropped, everything else passes
             if ev[0] == "cc" and ev[1] == 0 and ev[2] == VOLUME_CC:
                 return None, [("cc", 0, VOLUME_CC, VOLUME_TABLE[ev[3]])]
-            return None, [] if ev[1] == ADDRESS_CHANNEL else [ev]
-        return addr, list(self.table.get(addr, ()))
+            if w.mode and ev[0] == "cc" and ev[1] == 0 and ev[2] == EXP_A_CC:
+                return None, w.pedal(ev[3], now) + [w.status()]
+            if ev[1] == ADDRESS_CHANNEL:
+                return None, []
+            return None, [ev] + self._status_if(self._follow([ev], now))
+        events = list(self.table.get(addr, ()))
+        if w.mode and ("cc", 0, whammy_mod.WAH_TOGGLE_CC, 127) in events:  # SW6: arm, not the wah
+            events = [e for e in events if e != ("cc", 0, whammy_mod.WAH_TOGGLE_CC, 127)] + w.toggle_arm(now)
+        follow = self._follow(events, now)
+        return addr, events + self._status_if(follow, force=w.mode and addr[1] == 6)
+
+    def _status_if(self, extra, force=False):
+        return extra + [self.whammy.status()] if (extra or force) else []
 
 
 # ---------------------------------------------------------------- the ALSA client
@@ -190,6 +258,8 @@ class Router:
         self.client = self.inp = self.out = None
         self._links = {}
         self._stamp = layout_stamp() if watch else None
+        self._inject = []  # ("arm",) / ("exp_a", job): handled in the router thread (thread-safe list ops)
+        self._startup_at = None  # when to put the Whammy in realtime + rest after Qtractor appears
 
     # ---- lifecycle
     def stop(self):
@@ -218,23 +288,59 @@ class Router:
             self.ready.set()
             next_check = time.monotonic() + 1
             while not self.stopping.is_set():
-                ev = self.client.event_input(timeout=0.25)
+                w = self.translator.whammy
+                ev = self.client.event_input(timeout=whammy_mod.TICK if w.gliding else 0.25)
                 if ev is not None:
                     self._handle(ev)
-                if time.monotonic() >= next_check:
+                now = time.monotonic()
+                self._housekeeping(now)
+                if now >= next_check:
                     self._connect()
                     next_check = time.monotonic() + 1
         finally:
             self._close()
 
+    # ---- the whammy's side jobs (router thread)
+    def inject(self, item):
+        """From another thread: ("arm",) = SW6 pressed on screen in whammy mode; ("exp_a", job) =
+        the guitar changed. Done in the router thread, which owns the translator's whammy."""
+        self._inject.append(item)
+
+    def _housekeeping(self, now):
+        out = []
+        while self._inject:
+            item = self._inject.pop(0)
+            if item[0] == "arm" and self.translator.whammy.mode:
+                out += self.translator.whammy.toggle_arm(now) + [self.translator.whammy.status()]
+            elif item[0] == "exp_a":
+                out += self.translator.set_exp_a(item[1], now)
+        if self._startup_at is not None and now >= self._startup_at:
+            self._startup_at = None
+            w = self.translator.whammy
+            out += Whammy.startup() + w.rest() + [w.status()]
+        out += self.translator.tick(now)
+        if out:
+            self._send(None, out)
+
+    def _send(self, addr, events):
+        for e in events:
+            if e[0] in ("pc", "cc", "pb"):  # ("whammy", ...) status tuples are for on_events only
+                self.client.event_output(self._alsa_event(e), port=self.out)
+        self.client.drain_output()
+        self.on_events(addr, events)
+
     # ---- the hot path
     def _alsa_event(self, e):
-        """("pc"|"cc", ...) -> an alsa-midi event, built once per distinct message."""
+        """("pc"|"cc"|"pb", ...) -> an alsa-midi event, built once per distinct message."""
         out = self._events.get(e)
         if out is None:
-            from alsa_midi import ControlChangeEvent, ProgramChangeEvent
-            out = ProgramChangeEvent(channel=e[1], value=e[2]) if e[0] == "pc" else \
-                ControlChangeEvent(channel=e[1], param=e[2], value=e[3])
+            from alsa_midi import ControlChangeEvent, PitchBendEvent, ProgramChangeEvent
+            if e[0] == "pc":
+                out = ProgramChangeEvent(channel=e[1], value=e[2])
+            elif e[0] == "pb":  # ALSA's pitch bend is signed: 0 = centre (Qtractor adds 0x2000 back)
+                out = PitchBendEvent(channel=e[1], value=e[2] - 0x2000)
+            else:
+                out = ControlChangeEvent(channel=e[1], param=e[2], value=e[3])
             self._events[e] = out
         return out
 
@@ -252,10 +358,7 @@ class Router:
             self.client.drain_output()
             return
         addr, events = self.translator.translate(msg)
-        for e in events:
-            self.client.event_output(self._alsa_event(e), port=self.out)
-        self.client.drain_output()  # one write for the whole burst (alsa-midi 1.0.4's *_direct buffers too)
-        self.on_events(addr, events)
+        self._send(addr, events)  # one write for the whole burst (alsa-midi 1.0.4's *_direct buffers too)
 
     # ---- layout reload
     def _watch_loop(self):
@@ -266,7 +369,10 @@ class Router:
                     continue
                 time.sleep(0.3)  # let an editor finish writing
                 stamp = layout_stamp()
-                self.translator.table = load_layout()
+                table, ranges, exp_a = load_layout(full=True)
+                self.translator.table, self.translator.ranges = table, ranges
+                if (exp_a == "whammy") != self.translator.whammy.mode:
+                    self.inject(("exp_a", exp_a))
                 self._stamp = stamp
                 n = len(self.translator.table)
                 print(f"layout reloaded: {n} switches mapped", flush=True)
@@ -307,6 +413,8 @@ class Router:
                 self.client.subscribe_port(me_out, dst)
                 print(f"connected to {dst.client_name}:{dst.name.strip()}", flush=True)
             links["qtractor"] = True
+        if links["qtractor"] and not self._links.get("qtractor") and self.dest_name == DEST:  # Qtractor (re)started: Whammy realtime + rest
+            self._startup_at = time.monotonic() + 1.5
         if links != self._links:
             self._links = links
             self.on_status({"fcb": links["fcb"],

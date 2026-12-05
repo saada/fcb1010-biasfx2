@@ -1,0 +1,12 @@
+case,value
+"Qtractor start: LATENCY 2 at load, then CC 118 0 -> 127","reported latency 1536 samples after load, 0 after the nudge"
+"slow dive 0 -> -12 st over 4 s, raw 7-bit CC","largest step 19.0 cents a block, 100 % of changes over 5 cents, audio roughness 8.33"
+"slow dive 0 -> -12 st over 4 s, router glide (14-bit)","largest step 5.0 cents a block, 0 % of changes over 5 cents, audio roughness 6.41"
+"engage + release, clean wiggle (-2 st dive), crossfade 0 ms",4 WET/DRY blocks; largest sample step 0.0897 (30.5x the dry note's p99.9 0.0029)
+"engage + release, clean wiggle (-2 st dive), crossfade 50 ms",12 WET/DRY blocks; largest sample step 0.0133 (4.5x the dry note's p99.9 0.0029)
+"engage + release, clean wiggle (-2 st dive), crossfade 100 ms",21 WET/DRY blocks; largest sample step 0.0108 (3.7x the dry note's p99.9 0.0029)
+"engage + release, clean wiggle (-2 st dive), crossfade 200 ms",40 WET/DRY blocks; largest sample step 0.0060 (2.0x the dry note's p99.9 0.0029)
+"engage + release, dive bomb (-12 st), crossfade 0 ms",9 WET/DRY blocks; largest sample step 0.0897 (30.5x the dry note's p99.9 0.0029)
+"engage + release, dive bomb (-12 st), crossfade 50 ms",17 WET/DRY blocks; largest sample step 0.0162 (5.5x the dry note's p99.9 0.0029)
+"engage + release, dive bomb (-12 st), crossfade 100 ms",24 WET/DRY blocks; largest sample step 0.0084 (2.8x the dry note's p99.9 0.0029)
+"engage + release, dive bomb (-12 st), crossfade 200 ms",40 WET/DRY blocks; largest sample step 0.0082 (2.8x the dry note's p99.9 0.0029)

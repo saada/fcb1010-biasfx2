@@ -120,6 +120,18 @@ it again only focuses the window, so there is never a second rig.
   back to steady only when all three match, and the footer says which one missed if not. While
   shifted, a yellow "C standard · pitch shifted" chip sits next to the key: the shifter adds
   11–31 ms. B turns it off. A preset or `@tag` row with its own `pitch_st` keeps it.
+- **Whammy (a guitar with no tremolo):** a guitar profile with `"exp_a": "whammy"` (both Boden
+  profiles) turns EXP A into a pitch pedal and SW6 into its on/off, in every bank. Picking the
+  guitar switches it live, and the board shows SW6 as WHAMMY and EXP A as the pitch ("-7.0 st").
+  - **Toe:** no shift. At rest the stage is dry: bit-exact, no latency.
+  - **Rocking back:** the shifted path fades in over 100 ms and the pitch glides down (a 14-bit
+    pitch bend that the FCB router smooths between the pedal's 7-bit steps).
+  - **Heel:** −12 semitones on distorted and lead presets (dive bombs), −2 on cleans (bar
+    wiggles); a preset can set its own `whammy_st`.
+  - **Back at the toe:** the pitch glides home, and after 250 ms the stage fades back to dry.
+  - **While it shifts:** it plays about 10 ms late and drops everything above 6 kHz. Near 0 st it
+    runs about 2 dB quieter, and the dive's level is trimmed (experiments D39).
+  - The JP70 keeps its wah.
 - **Guitars:** the **GUITAR** chip in the header (or **G**) opens the guitar list and calibration.
   Every preset is voiced and levelled on the JP70, so another guitar gets one stage in front of
   the whole rig, **Guitar Match** (x42 fil4, first on the Heavy track, before the tuner mute, the
@@ -261,6 +273,8 @@ The seven Maiden era banks (Number of the Beast to Dance of Death) are retired. 
 is in `rigs/archive/`, and the builder skips it.
 
 **Two soloists:** use the neck pickup for Murray's fluid legato and the bridge for Smith's and Gers' bite. **Wah** is SW6 plus EXP A; **volume swells** are EXP B.
+
+**On the hardtail Boden** (any guitar whose profile says `exp_a: whammy`): SW6 + EXP A are the whammy instead of the wah. On a lead preset, rock back to the heel for a dive bomb (−12 st), and flick it for a gargle. On a clean preset, small rocks are bar wiggles (−2 st at the heel). SW6 disarms it, so a bumped pedal can't detune.
 
 ### When something's off
 

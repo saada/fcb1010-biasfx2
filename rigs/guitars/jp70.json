@@ -6,6 +6,7 @@
   "tuning": "B E A D G B E",
   "scale": "25.5\"",
   "pickups": "Two hot ceramic humbuckers (bridge about 18 kOhm, neck about 10 kOhm), 3-way toggle, no coil split, passive",
+  "exp_a": "wah",
   "notes": "The rig's reference guitar (AGENTS.md, experiments D29): the DI takes in ~/Music/fcb-rig/ (di-ref.wav, di-palm-b.wav) are this guitar, and jp70.fingerprint.json is measured from them (guitar_match.py fingerprint). Its match is flat by definition. Calibrating it from GuitarMood measures today's input level against those takes (the interface's gain knob moves), and can record a same-phrase take for tone matching other guitars.",
   "sources": [
     "https://sterlingbymusicman.com/products/john-petrucci-jp70-stealth-black-guitar",

@@ -16,7 +16,7 @@ Usage:
 Signal flow. The rigs sit on MIDI tracks because Qtractor only feeds MIDI to plugins on
 MIDI tracks/buses, and only the CLAP build of TONE3000 gets raw Program Change:
 
-  Scarlett In 2 ─► Heavy: [Guitar] ─► Guitar Match ─► [Selector] ─► Wah ─► Vibe ─► TONE3000 ─► Octaver ─► Chorus ─► Solo ┐
+  Scarlett In 2 ─► Heavy: [Guitar] ─► Guitar Match ─► Whammy ─► [Selector] ─► Wah ─► Vibe ─► TONE3000 ─► Octaver ─► Chorus ─► Solo ┐
                                           │ send (CC 81 > 63)                                  ├► bus Rig:
                    Clean: [Clean In] ◄────┘ ─► TONE3000 ────────────────────────────────────────┘  Compressor
                                                                  ─► Volume (EXP B) ─► Limiter ─► Scarlett out
@@ -60,6 +60,7 @@ from queue import Queue
 import fcb_router
 import guitars
 import tone3000 as t3k
+import whammy
 
 SESSION_DIR = Path.home() / "Music/fcb-rig"
 SESSION = SESSION_DIR / "rig.qtr"
@@ -209,6 +210,22 @@ def guitar_match(guitar=None):
     return ("Guitar Match", GUITAR_MATCH_URI, True, params, ccs)
 
 
+# WHAMMY = EXP A as a pitch pedal when the guitar has no tremolo (whammy.py, experiments D39):
+# guitarix's gx_detune in its realtime mode (10-12 ms while shifting, 2-3 cents), right after
+# Guitar Match, so the heavy, clean and harmony rigs all hear the dive and the amp distorts it.
+# At rest it plays its dry path (DRY 100, WET 0: bit-exact, no latency); the router switches to
+# the shifted path when the pedal leaves the toe. DETUNE (-12..+12 st) follows the 14-bit pitch
+# bend on ch 1. gx_detune only re-plans when LATENCY changes while it runs (a value set at load
+# never applies), so the router moves CC 118 0 -> 127 once Qtractor is up (whammy.startup).
+# Mono, so Qtractor runs one per channel of the Heavy track, like the Octaver (27 us a block each).
+WHAMMY = ("Whammy", "http://guitarix.sourceforge.net/plugins/gx_detune_#_detune_", True,
+          {2: ("DETUNE", 0.0), 3: ("OCTAVE", 0), 4: ("COMPENSATE", 0), 5: ("LATENCY", 2), 6: ("WET", 0.0),
+           7: ("DRY", 100.0), 8: ("LOW", 1.0), 9: ("MIDDLELOW", 1.0), 10: ("MIDDLETREBLE", 1.0), 11: ("TREBLE", 1.0),
+           13: ("BYPASS", 1.0)},
+          {("PITCHBEND", 0): (2, "hook"), whammy.CC_WET: (6, "hook"), whammy.CC_DRY: (7, "hook"),
+           whammy.CC_LATENCY: (5, "hook")})
+
+
 # TONE3000: (label, "tone3000", scene its startup preset comes from, MIDI map)
 HEAVY_T3K = ("TONE3000 Heavy", "tone3000", "heavy", HEAVY_MIDI_MAP)
 CLEAN_T3K = ("TONE3000 Clean", "tone3000", "clean", TONE3000_MIDI_MAP)
@@ -350,8 +367,11 @@ def audio_bus(parent, name, mode, channels, ins=(), outs=(), plugins=(), panning
 
 
 def controller(parent, name, index, cc, mode, channel=0):
-    c = el(parent, "controller", name=name, index=index, type="CONTROLLER")
-    fields(c, channel=channel, param=cc, logarithmic=0, feedback=0, invert=0,
+    """A plugin port bound to a MIDI controller. `cc` is a CC number, or ("PITCHBEND", 0) for
+    the 14-bit pitch bend (Qtractor 1.6.4 maps 0..16383 linearly over the port, D39)."""
+    ctype, param = ("CONTROLLER", cc) if isinstance(cc, int) else cc
+    c = el(parent, "controller", name=name, index=index, type=ctype)
+    fields(c, channel=channel, param=param, logarithmic=0, feedback=0, invert=0,
            hook=int(mode == "hook"), latch=int(mode == "latch"))
 
 
@@ -630,6 +650,7 @@ def session_xml(tails=None):
     rig_track(tracks, "Heavy", 0, lambda ps: (
         insert(ps, "Guitar", [GUITAR, GUITAR]),
         plugin(ps, *guitar_match()),  # the plugged-in guitar, matched to the JP70 (guitars.py, D37)
+        plugin(ps, *WHAMMY),  # EXP A's dive when the guitar has no tremolo (whammy.py, D39); dry at rest
         # SW10 tuner: active = silence (dry 0, wet 0). It sits before the Selector and the harmony
         # tap, so it mutes all three rigs, and their reverb tails ring out. On a bus, a bypassed
         # Insert stayed silent (experiments D13).

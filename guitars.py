@@ -171,6 +171,11 @@ def quantized(match):
     return {"gain_db": round(from_cc(to_cc(m["gain_db"])), 2), "eq_db": [round(from_cc(to_cc(g)), 2) for g in m["eq_db"]]}
 
 
+def exp_a(guitar):
+    """What EXP A and SW6 do with this guitar: "wah" (default) or "whammy" (no tremolo: whammy.py, D39)."""
+    return "whammy" if (guitar or {}).get("exp_a") == "whammy" else "wah"
+
+
 def summary(guitar):
     """'+3.5 dB · 3.5k +2.0 · 8k -1.5' for the board, or 'flat'."""
     m = clean_match(guitar.get("match"))

@@ -69,6 +69,8 @@ class RigState:
         self.via = "pedal"  # or "screen": the FCB's own display doesn't follow screen presses
         self.last_at = time.monotonic()
         self.guitar = qr.guitars.active()  # the plugged-in guitar (the Bridge updates it on a pick)
+        # the whammy (D39), as the router last reported it; on/off follows the guitar's EXP A job
+        self.whammy = {"armed": True, "st": 0.0, "dive": None, "raw": None}
 
     # ---------------------------------------------------------------- input
     def feed(self, event):
@@ -81,8 +83,20 @@ class RigState:
             else:
                 self.last, self.last_sw = f"Bank {bank} SW{sw}: nothing on it in the layout", None
             return None
+        if event[0] == "whammy":  # the router's whammy status: (mode, armed, st, dive, raw)
+            _, mode, armed, st, dive, raw = event
+            if armed != self.whammy["armed"] and self.whammy_mode:
+                self.presses += 1
+                self.last_sw = self._switch_for("wah")
+                self.last = f"Whammy {'armed' if armed else 'off'}"
+            self.whammy.update(armed=armed, st=st, dive=dive, raw=raw)
+            return None
         kind, ch, *rest = event
         self.last_at = time.monotonic()
+        if kind == "pb":  # the whammy's pitch (14-bit), when no status came with it
+            if ch == 0:
+                self.whammy["st"] = round(qr.whammy.st_from_pitchbend(rest[0]), 2)
+            return None
         if kind == "pc":
             (program,) = rest
             if ch == 0:
@@ -108,6 +122,8 @@ class RigState:
         if cc == t3k.SCENE_SELECT_CC:
             self.select = value
             self._settle_scene()
+            return None
+        if cc == qr.CC_WAH and self.whammy_mode:  # SW6 arms the whammy: the router reports it
             return None
         if cc in TOGGLES and value >= 64:
             tid, where = TOGGLES[cc]
@@ -164,6 +180,23 @@ class RigState:
         return short((self.board.rigs.get(pc) or {}).get("reference", ""), 90)
 
     # ---------------------------------------------------------------- queries
+    @property
+    def whammy_mode(self):
+        """EXP A + SW6 are the whammy (the guitar has no tremolo), not the wah."""
+        return qr.guitars.exp_a(self.guitar) == "whammy"
+
+    def whammy_dive(self):
+        """The heel's dive on the preset playing now (semitones)."""
+        if self.whammy["dive"] is not None:
+            return self.whammy["dive"]
+        pc = self.clean_pc if self.select > 63 else self.heavy_pc
+        rig = self.board.rigs.get(pc)
+        return qr.whammy.dive_st(rig) if rig else qr.whammy.DIVE_ST
+
+    def whammy_readout(self):
+        st = self.whammy["st"] or 0.0
+        return "rest" if abs(st) < 0.005 else f"{st:+.1f} st"
+
     def toggle_on(self, tid):
         """True/False, or None when the rig doesn't know (adopted session, empty block)."""
         if tid in self.daw:
@@ -222,7 +255,10 @@ class RigState:
 
         add({"role": "guitar", "name": "Guitar", "label": g.get("name", "").replace("Strandberg ", "").replace("Sterling ", ""),
              "detail": "reference" if g["id"] == qr.guitars.REFERENCE else qr.guitars.summary(g), "on": True, "daw": True})
-        if "wah" in toggles:
+        if "wah" in toggles and self.whammy_mode:  # SW6 + EXP A are the whammy with this guitar (D39)
+            add({"role": "whammy", "name": "Whammy", "label": "EXP A", "detail": self.whammy_readout(),
+                 "on": self.whammy["armed"], "daw": True}, sw=sw_of["wah"])
+        elif "wah" in toggles:
             add({"role": "wah", "name": "Wah", "label": "EXP A", "detail": "", "on": self.daw["wah"], "daw": True}, sw=sw_of["wah"])
         if "vibe" in toggles:
             add({"role": "vibe", "name": "Vibe", "label": "Uni-Vibe-style", "detail": "", "on": self.daw["vibe"], "daw": True},
@@ -290,7 +326,11 @@ class RigState:
                         detail = "empty slot in this preset"
             else:
                 on, known = False, True
-            switches.append({"sw": sw, "kind": s.kind, "key": s.key, "label": s.label, "detail": detail,
+            key, label = s.key, s.label
+            if s.key == "wah" and self.whammy_mode:  # this guitar has no tremolo: SW6 arms the whammy (D39)
+                key, label, on, known = "whammy", "Whammy", self.whammy["armed"], True
+                detail = f"EXP A dives {self.whammy_dive():+g} st"
+            switches.append({"sw": sw, "kind": s.kind, "key": key, "label": label, "detail": detail,
                              "on": on, "known": known, "last": sw == self.last_sw})
         song = bank.song
         ms = b.settings.get(bank.presets.get("heavy"), (None,))[0] if bank.kind == "scenes" else None
@@ -310,8 +350,12 @@ class RigState:
             "bank": self.bank, "bankKind": bank.kind, "title": bank.title, "subtitle": bank.subtitle,
             "facts": facts, "playing": playing, "synced": self.synced,
             "switches": switches,
-            "expA": {"cc": qr.CC_WAH_SWEEP, "label": "Wah sweep", "value": self.exp[qr.CC_WAH_SWEEP],
-                     "live": self.daw["wah"]},
+            "expA": ({"cc": qr.CC_WAH_SWEEP, "label": "Whammy", "live": self.whammy["armed"],
+                      "value": None if self.whammy["raw"] is None else self.whammy["raw"] / 127,
+                      "readout": self.whammy_readout(), "whammy": True}
+                     if self.whammy_mode else
+                     {"cc": qr.CC_WAH_SWEEP, "label": "Wah sweep", "value": self.exp[qr.CC_WAH_SWEEP],
+                      "live": self.daw["wah"]}),
             "expB": {"cc": fcb.VOLUME_CC, "label": "Volume", "value": self.exp[fcb.VOLUME_CC], "live": True,
                      "readout": volume_readout(self.volume_cc)},
             "tuning": self.tuning,

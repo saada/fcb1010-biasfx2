@@ -524,8 +524,11 @@ def main():
     command = args[0] if args else "show"
     if command == "show":
         show()
-    elif command == "layout":
-        print(json.dumps({"layout": layout()}))
+    elif command == "layout":  # + the whammy's dive per PC and the active guitar's EXP A job (D39)
+        import guitars
+        import whammy
+        print(json.dumps({"layout": layout(), "whammy": whammy.ranges(),
+                          "exp_a": guitars.exp_a(guitars.active())}))
     elif command == "syx" and "--universal" in args:
         rest = [a for a in args[1:] if a != "--universal"]
         out = Path(rest[0]) if rest else Path.home() / "Music/fcb-rig/fcb1010-universal.syx"

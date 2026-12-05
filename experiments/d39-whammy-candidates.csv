@@ -1,0 +1,6 @@
+candidate,latency_ms_0,latency_ms_2,latency_ms_12,pitch_med_cents_2,pitch_within20_2,pitch_med_cents_12,pitch_within20_12,chord_match_2,chord_match_12,warble_cents_sd,excess_am,cpu_us_median,cpu_us_p99,glide_14bit_err_cents,glide_14bit_rough,glide_14bit_max_step,glide_7bit_err_cents,glide_7bit_rough,glide_7bit_max_step
+gx_detune high quality,77.3,62.7,69.8,2.3,0.918,4.9,0.859,0.91,0.848,0.02,-0.024,4.0,105.7,11.0,4.39,15.6,10.5,4.66,16.6
+gx_detune realtime,12.3,11.2,10.1,3.3,0.927,1.8,0.843,0.793,0.782,0.59,0.011,27.0,34.0,6.1,5.8,21.4,5.9,5.84,21.8
+Rubber Band Live,55.3,56.3,73.2,0.7,0.984,2.9,0.923,0.848,0.899,0.02,0.001,250.4,442.0,26.9,3.11,7.9,27.0,3.25,8.8
+Rubber Band R2,170.7,174.0,182.3,1.2,0.944,3.6,0.922,0.844,0.889,17.0,0.051,130.4,268.4,24.7,7.45,46.8,24.6,7.5,48.4
+"fat1 (offset only, ±2 st)",22.0,22.3,22.3,0.7,0.991,999.9,0.0,0.495,0.697,0.01,-0.002,19.7,36.2,401.4,0.34,5.4,401.4,0.42,5.9

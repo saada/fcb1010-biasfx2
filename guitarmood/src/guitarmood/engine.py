@@ -213,8 +213,14 @@ class Engine:
         self.actions.put(action)
 
     def send(self, events):
-        """A switch pressed on screen: the same messages, into the same Qtractor port as the FCB."""
-        self.actions.put(("send", events))
+        """A switch pressed on screen: the same messages, into the same Qtractor port as the FCB.
+        In whammy mode SW6 arms the whammy, which the router owns: it goes there instead (D39)."""
+        arm = ("cc", 0, router_mod.whammy_mod.WAH_TOGGLE_CC, 127)
+        if self.router and self.router.translator.whammy.mode and arm in events:
+            events = [e for e in events if e != arm]
+            self.router.inject(("arm",))
+        if events:
+            self.actions.put(("send", events))
 
     def _act_loop(self):
         while True:
@@ -254,8 +260,11 @@ class Engine:
 
     def set_guitar(self, guitar):
         """Move the Guitar Match stage to `guitar`'s match (a profile dict). The next rig start
-        builds the session with it anyway (qtractor_rig.guitar_match)."""
+        builds the session with it anyway (qtractor_rig.guitar_match). Its EXP A job (wah or
+        whammy, D39) goes to the router, which owns EXP A."""
         self.actions.put(("guitar", guitar))
+        if self.router:
+            self.router.inject(("exp_a", qr.guitars.exp_a(guitar)))
 
     # ---------------------------------------------------------------- guitar tuning
     def pitch_status(self, st, phase, detail=""):
