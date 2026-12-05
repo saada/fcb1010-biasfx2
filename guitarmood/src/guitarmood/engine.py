@@ -75,6 +75,8 @@ class Engine:
         self.actions = queue.Queue()
         self.tuner_proc = None
         self.tuning = False
+        # SW10 shows GuitarMood's own tuner; GUITARMOOD_FRETWISE=1 brings back the bar panel.
+        self.in_app_tuner = not os.environ.get("GUITARMOOD_FRETWISE")
         self.settings = qr.song_settings()
 
     def status(self, engine, detail="", **extra):
@@ -109,6 +111,7 @@ class Engine:
             self.on_adopt(daw)
             self.port = qr.qtractor_port()
             return self.status("live", "Joined the running rig")
+        self.build_presets()
         self.status("starting", "Building the session and starting Qtractor…")
         qr.up(helper=False)
         for _ in range(40):
@@ -120,6 +123,22 @@ class Engine:
         if first is not None and self.port:
             qr.send_song(self.port, first, self.settings)  # the session starts on the first scene bank
         self.status("live", f"Qtractor up · quantum {qr.QUANTUM}")
+
+    def build_presets(self):
+        """A fresh start installs the presets rigs/ + tone.csv describe (tone3000.build), so a
+        merged change (a new preset, a moved PC) is live on the next launch without a manual
+        build. The rig is down here by definition, and builds are cached (D34: ~2 s warm).
+        A failed build is a warning: the rig starts on the presets already installed.
+        GUITARMOOD_NO_BUILD=1 skips it."""
+        if os.environ.get("GUITARMOOD_NO_BUILD"):
+            return
+        self.status("starting", "Installing the presets from rigs/…")
+        try:
+            qr.t3k.build()
+        except SystemExit as e:
+            self.on_status({"warning": f"presets not rebuilt ({e}): starting on the installed ones"})
+        except Exception as e:  # noqa: BLE001 - never block the rig on a build
+            self.on_status({"warning": f"presets not rebuilt ({type(e).__name__}: {e}): starting on the installed ones"})
 
     # ---------------------------------------------------------------- FCB
     def _routed(self, addr, events):
@@ -217,7 +236,11 @@ class Engine:
                     qr.send_song(port, arg, self.settings)
                 elif kind == "tuner":
                     self.tuning = arg
-                    self.tuner_proc = qr.set_tuning(arg, port, self.tuner_proc)
+                    if self.in_app_tuner:  # GuitarMood's own tuner (tuner.py): only mute the rig here
+                        subprocess.run(["aseqsend", "-p", port, *midi_hex(("cc", 0, qr.CC_TUNER_MUTE, 127 if arg else 0))],
+                                       check=True)
+                    else:
+                        self.tuner_proc = qr.set_tuning(arg, port, self.tuner_proc)
                 elif kind == "retune":
                     self._retune(arg)
                 elif kind == "guitar":  # the Guitar Match stage to this guitar, live (guitars.match_ccs)

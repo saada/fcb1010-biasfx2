@@ -15,7 +15,7 @@ The FCB's UP/DOWN pedals send nothing, so the bank shown is the one the last pre
 import re
 import time
 
-from .board import TOGGLES, Board, fcb, key_name, qr, t3k
+from .board import TOGGLES, Board, fcb, key_name, qr, short, t3k
 
 LINE = re.compile(r"(Program change|Control change)\s+(\d+), (?:program (\d+)|controller (\d+), value (\d+))")
 
@@ -28,6 +28,11 @@ def parse(line):
     if m.group(1) == "Program change":
         return ("pc", int(m.group(2)), int(m.group(3)))
     return ("cc", int(m.group(2)), int(m.group(4)), int(m.group(5)))
+
+
+def short_label(text):
+    """A block label for the chain strip: its first clause, at most 26 characters."""
+    return short(text, 26)
 
 
 def volume_readout(cc):
@@ -62,6 +67,7 @@ class RigState:
         self.presses = 0
         self.via = "pedal"  # or "screen": the FCB's own display doesn't follow screen presses
         self.last_at = time.monotonic()
+        self.guitar = qr.guitars.active()  # the plugged-in guitar (the Bridge updates it on a pick)
 
     # ---------------------------------------------------------------- input
     def feed(self, event):
@@ -149,6 +155,13 @@ class RigState:
         self.last_sw = next(sw for sw, s in bank.switches.items() if s.key == self.scene)
         self.last = f"{bank.switches[self.last_sw].label}"
 
+    def _reference(self):
+        """The record the playing preset is after: its `reference`, first clause."""
+        pc = self.clean_pc if self.select > 63 else self.heavy_pc
+        if not self.synced:
+            return ""
+        return short((self.board.rigs.get(pc) or {}).get("reference", ""), 90)
+
     # ---------------------------------------------------------------- queries
     def toggle_on(self, tid):
         """True/False, or None when the rig doesn't know (adopted session, empty block)."""
@@ -180,6 +193,52 @@ class RigState:
         self.t3k_known = False
         self.synced = False
         self.last = "Joined a running rig: press a scene switch to sync"
+
+    # ---------------------------------------------------------------- the signal path
+    # TONE3000 blocks (left chain index) each toggle switches; "lead" = boost + echo together.
+    BLOCK_TOGGLES = {0: ("boost", "lead"), 1: ("drive",), 4: ("delay", "lead"), 5: ("delay2",)}
+    ROLE_NAMES = {"boost": "Boost", "drive": "Drive", "amp": "Amp", "cab": "Cab", "echo": "Delay", "ambience": "Room"}
+
+    def chain(self):
+        """What the guitar goes through right now, in order: the guitar match, the DAW stages
+        this bank switches, the playing preset's blocks, each lit or not (None = unknown)."""
+        b = self.board
+        bank = b.banks[self.bank]
+        toggles = {s.key for s in bank.switches.values() if s.kind == "toggle"}
+        clean = self.select > 63
+        pc = self.clean_pc if clean else self.heavy_pc
+        rig = b.rigs.get(pc) or {}
+        g = self.guitar
+        out = [{"role": "guitar", "name": "Guitar", "label": g.get("name", "").replace("Strandberg ", "").replace("Sterling ", ""),
+                "detail": "reference" if g["id"] == qr.guitars.REFERENCE else qr.guitars.summary(g), "on": True, "daw": True}]
+        if "wah" in toggles:
+            out.append({"role": "wah", "name": "Wah", "label": "EXP A", "detail": "", "on": self.daw["wah"], "daw": True})
+        if "vibe" in toggles:
+            out.append({"role": "vibe", "name": "Vibe", "label": "Uni-Vibe-style", "detail": "", "on": self.daw["vibe"], "daw": True})
+        for i, blk in enumerate(rig.get("left", [])):
+            if blk.get("type") == "insert":
+                continue
+            default = bool(blk.get("enabled", True))
+            on = default
+            if not clean:
+                hits = [t for t in self.BLOCK_TOGGLES.get(i, ()) if t in toggles]
+                if hits and not self.t3k_known:
+                    on = None
+                elif hits:
+                    on = default ^ (sum(self.flips.get(t, 0) for t in hits) % 2 == 1)
+            role = blk.get("role", blk.get("type", ""))
+            detail = f"{blk['delay_ms']} ms" if blk.get("type") == "echo" and blk.get("delay_ms") else ""
+            out.append({"role": role, "name": self.ROLE_NAMES.get(role, role.title()), "label": short_label(blk.get("label", "")),
+                        "detail": detail, "on": on, "daw": False})
+        if rig.get("right") and rig.get("split_after") is not None:
+            out.append({"role": "stereo", "name": "Dual", "label": short_label(next((x.get("label", "") for x in rig["right"]
+                        if x.get("role") == "amp"), "right rig")), "detail": "right side", "on": True, "daw": False})
+        for tid, name in (("octaver", "Octaver"), ("chorus", "Chorus"), ("harmony", "Harmony")):
+            if tid in toggles:
+                out.append({"role": tid, "name": name, "label": "", "detail": "", "on": self.daw[tid], "daw": True})
+        if clean and "chorus" in rig:
+            out.append({"role": "chorus", "name": "Chorus", "label": "clean", "detail": "", "on": True, "daw": True})
+        return out
 
     # ---------------------------------------------------------------- output
     def snapshot(self):
@@ -232,6 +291,9 @@ class RigState:
             "expB": {"cc": fcb.VOLUME_CC, "label": "Volume", "value": self.exp[fcb.VOLUME_CC], "live": True,
                      "readout": volume_readout(self.volume_cc)},
             "tuning": self.tuning,
+            "chain": self.chain(),
+            "reference": self._reference(),
+            "presses": self.presses,
             "last": self.last + (" · on screen" if self.via == "screen" else ""),
             "via": self.via,
             "up": nb(numbers[i + 1] if i + 1 < len(numbers) else None),

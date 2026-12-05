@@ -10,6 +10,8 @@ Environment, for testing without the rig:
   GUITARMOOD_CAPTURE_SOURCE="cmd"   calibrate from a command's raw float32 mono 48 kHz (not pw-record)
   GUITARMOOD_GUITARS=DIR            saved guitars and the active one here (not ~/.config/guitarmood/guitars)
   GUITARMOOD_PANEL=guitars          open the guitar panel;  GUITARMOOD_CALIBRATE=1  start calibrating
+  GUITARMOOD_TUNER=1                press the tuner switch at start (the tuner reads GUITARMOOD_CAPTURE_SOURCE)
+  GUITARMOOD_FRETWISE=1             SW10 opens the Fretwise bar panel instead of GuitarMood's own tuner
 """
 
 import os
@@ -23,7 +25,7 @@ from PySide6.QtGui import QFont, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow  # noqa: F401 - root objects come back as QQuickWindow
 
-from . import calibrate, retune, theme
+from . import calibrate, retune, theme, tuner
 from .board import Board
 from .engine import Engine
 from .state import RigState
@@ -41,7 +43,9 @@ class Bridge(QObject):
     _status = Signal(object)
     _adopt = Signal(object)
     guitarsChanged = Signal()
+    tunerChanged = Signal()
     _calib = Signal(object)
+    _tuned = Signal(object)
 
     def __init__(self):
         super().__init__()
@@ -59,6 +63,9 @@ class Bridge(QObject):
         self._status.connect(self._on_status)
         self._adopt.connect(self._on_adopt)
         self._calib.connect(self._on_calib)
+        self._tuned.connect(self._on_tuned)
+        self.tuner = None  # the running tuner.Tuner while SW10 is on
+        self._tunerv = {"on": False}
         self.calibration = None  # the running / last calibrate.Calibration
         self._calibv = None  # what the panel shows about it
         self._guitarsv = {}
@@ -90,6 +97,49 @@ class Bridge(QObject):
     def font(self):
         return self._font
 
+    # ---------------------------------------------------------------- tuner (SW10)
+    @Property("QVariantMap", notify=tunerChanged)
+    def tunerState(self):
+        return self._tunerv
+
+    def _tuner(self, on):
+        """SW10 went on or off: run GuitarMood's own tuner on the dry input while it's on."""
+        if not self.engine.in_app_tuner:
+            return
+        if on and self.tuner is None and not self.closing:
+            tuning = (calibrate.guitars.active().get("tuning") or "B E A D G B E")
+            self._tunerv = {"on": True, "pitched": False, "a4": tuner.load_a4(),
+                            "strings": [dict(s, cents=None, tuned=False, near=False) for s in tuner.string_targets(tuning, tuner.load_a4())],
+                            "guitar": calibrate.guitars.active().get("name", "")}
+            self.tuner = tuner.Tuner(self._tuned.emit, tuning=tuning).start()
+        elif not on and self.tuner is not None:
+            self.tuner.stop()
+            self.tuner = None
+            self._tunerv = {"on": False}
+        self.tunerChanged.emit()
+
+    def _on_tuned(self, reading):
+        if self.tuner is None:
+            return
+        self._tunerv = {**self._tunerv, **reading, "on": True}
+        self.tunerChanged.emit()
+
+    @Slot(float)
+    def setA4(self, a4):
+        if self.tuner:
+            self.tuner.set_a4(a4)
+            self._tunerv = {**self._tunerv, "a4": self.tuner.a4}
+        else:
+            tuner.save_a4(max(tuner.A4_RANGE[0], min(tuner.A4_RANGE[1], a4)))
+        self.tunerChanged.emit()
+
+    @Slot()
+    def toggleTuner(self):
+        """T on the keyboard: press this bank's tuner switch (SW10 in every bank)."""
+        sw = next((s["sw"] for s in self.rig.snapshot()["switches"] if s["key"] == "tuner"), None)
+        if sw:
+            self.press(self.rig.bank, sw)
+
     # ---------------------------------------------------------------- guitars
     @Property("QVariantMap", notify=guitarsChanged)
     def guitars(self):
@@ -112,6 +162,9 @@ class Bridge(QObject):
                          "saved": it.get("origin") == "saved", "shipped": bool(it.get("shipped")),
                          "eq": it["match"]["eq_db"], "gain": it["match"]["gain_db"], "error": it.get("error", "")})
         cur = next((r for r in rows if r["id"] == active), rows[0] if rows else {})
+        if hasattr(self, "rig"):
+            self.rig.guitar = g.active()
+            self._dirty = True
         self._guitarsv = {"active": active, "current": cur, "items": rows, "toneReference": tone_ref,
                           "calibration": self._calibv, "instructions": calibrate.INSTRUCTIONS, "error": error,
                           "bands": calibrate.guitars.BAND_LABELS}
@@ -252,6 +305,8 @@ class Bridge(QObject):
         self.closing = True
         if self.calibration and self.calibration.thread.is_alive():
             self.calibration.cancel()  # stops its pw-record
+        if self.tuner:
+            self.tuner.stop()
 
         def run():
             self.engine.stop()
@@ -265,6 +320,8 @@ class Bridge(QObject):
             self.rig.via = via
         if action := self.rig.feed(ev):
             self.engine.act(action)
+            if action[0] == "tuner":
+                self._tuner(action[1])
         self._dirty = True
 
     @staticmethod
@@ -287,6 +344,7 @@ class Bridge(QObject):
 
     def _on_adopt(self, daw):
         self.rig.adopt(daw)
+        self._tuner(self.rig.tuning)  # a rig that was left in tuner mode
         self._dirty = True
 
     def _flush(self):
@@ -318,6 +376,8 @@ def run():
         signal.signal(sig, lambda *_: bridge.shutdown())
     if os.environ.get("GUITARMOOD_PANEL") == "guitars":  # tests / snapshots: open the guitar panel
         engine.rootObjects()[0].setProperty("guitarsOpen", True)
+    if os.environ.get("GUITARMOOD_TUNER"):  # tests / snapshots: press the tuner switch
+        QTimer.singleShot(300, bridge.toggleTuner)
     if os.environ.get("GUITARMOOD_CALIBRATE"):  # tests / snapshots: start calibrating the active guitar
         QTimer.singleShot(0, lambda: bridge.startCalibration(""))
     if shot := os.environ.get("GUITARMOOD_SNAPSHOT"):  # tests: render offscreen at WxH, save a PNG, quit
@@ -340,6 +400,8 @@ def run():
     if bridge.calibration:  # never leave a pw-record behind (a snapshot exits without shutdown())
         bridge.calibration.cancel()
         bridge.calibration._stop_proc()
+    if bridge.tuner:
+        bridge.tuner.stop()
     sys.exit(code)
 
 

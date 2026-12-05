@@ -63,6 +63,30 @@ def short(text, limit=48):
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
+YEAR = re.compile(r"\b(19[5-9]\d|20[0-4]\d)\b")
+NOT_ARTIST = re.compile(r"BPM|\bmajor\b|\bminor\b|^~?\d")
+
+
+def song_detail(name, reference):
+    """What a song tile says under its name: who and when, from the preset's `reference`.
+    'Crazy Train (138 BPM): Ozzy Osbourne, Blizzard of Ozz (1980, ...)' -> 'Ozzy Osbourne · 1980';
+    'The rhythm tone of Images and Words (Dream Theater, 1992, ...)' -> 'Dream Theater · 1992'."""
+    ref = (reference or "").strip()
+    head, colon, tail = ref.partition(": ")
+    paren = re.search(r"\(([^)]*)\)", head)
+    if paren and not NOT_ARTIST.search(paren.group(1)):
+        source = paren.group(1)
+    elif colon and head.lower().startswith(name.split(" ")[0].lower()):
+        source = tail
+    else:
+        source = head
+    artist = re.split(r", | \(| / ", source, maxsplit=1)[0].strip()
+    if not artist or YEAR.fullmatch(artist) or NOT_ARTIST.search(artist):
+        artist = re.split(r", | \(| / ", head, maxsplit=1)[0].strip()
+    year = YEAR.search(ref)
+    return short(f"{artist} · {year.group(1)}" if year and year.group(1) not in artist else artist, 40)
+
+
 def key_name(song):
     """'E natural minor (Rime ...)' -> 'E minor'; falls back to the harmony scale."""
     note = song.get("harmony_scale_note", "")
@@ -122,7 +146,7 @@ class Board:
             hit = next(((pc, name) for s, pc, name in songs if s == sw), None)
             if hit:
                 pc, name = hit
-                b.switches[sw] = Switch(sw, "song", str(pc), name, short(self.rigs[pc].get("reference", ""), 40))
+                b.switches[sw] = Switch(sw, "song", str(pc), name, song_detail(name, self.rigs[pc].get("reference", "")))
                 self.song_pc[pc] = (bank, sw)
             else:
                 b.switches[sw] = Switch(sw, "empty", "", "—")

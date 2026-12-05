@@ -84,6 +84,7 @@ Window {
         sequence: "G"; enabled: !win.typing
         onActivated: if (!win.guitarsOpen || !rig.guitars.calibration || rig.guitars.calibration.phase !== "listening") win.guitarsOpen = !win.guitarsOpen
     }
+    Shortcut { sequence: "T"; enabled: !win.typing; onActivated: rig.toggleTuner() }
     Shortcut { sequence: "Escape"; enabled: win.guitarsOpen; onActivated: if (!rig.guitars.calibration || rig.guitars.calibration.phase !== "listening") win.guitarsOpen = false }
 
     // ------------------------------------------------------------------ full board
@@ -101,60 +102,129 @@ Window {
                 Layout.fillHeight: true
                 spacing: 18 * win.u
 
-                // Header: bank, era, song facts; what is playing; rig status.
+                // Top bar: the bank, then the rig's settings and status on the right.
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 20 * win.u
+                    spacing: 16 * win.u
 
-                    Rectangle {
-                        Layout.preferredWidth: 132 * win.u
-                        Layout.preferredHeight: 140 * win.u
+                    Rectangle {  // bank badge
+                        Layout.preferredWidth: 78 * win.u
+                        Layout.preferredHeight: 78 * win.u
                         radius: 16 * win.u
-                        color: win.c.lighter_background
-                        border.width: Math.max(2, 3 * win.u)
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: win.c.lighter_background }
+                            GradientStop { position: 1; color: win.c.dark_background }
+                        }
+                        border.width: Math.max(2, 2.5 * win.u)
                         border.color: win.st.synced ? win.c.accent : win.c.muted
-                        Column {
-                            anchors.centerIn: parent
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: "BANK"
-                                color: win.c.dark_foreground
-                                font { family: rig.font; pixelSize: 16 * win.u; bold: true; letterSpacing: 3 * win.u }
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: win.st.synced ? win.st.bank : "?"
-                                color: win.c.accent
-                                font { family: rig.font; pixelSize: 76 * win.u; bold: true }
-                            }
+                        Text {
+                            anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 6 * win.u }
+                            text: "BANK"
+                            color: win.c.dark_foreground
+                            font { family: rig.font; pixelSize: 11 * win.u; bold: true; letterSpacing: 2.5 * win.u }
+                        }
+                        Text {
+                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 * win.u }
+                            text: win.st.synced ? win.st.bank : "?"
+                            color: win.c.accent
+                            font { family: rig.font; pixelSize: 50 * win.u; bold: true }
                         }
                     }
-
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 6 * win.u
+                        spacing: 2 * win.u
                         Text {
                             Layout.fillWidth: true
                             text: win.st.title
                             color: win.c.bright_foreground
-                            font { family: rig.font; pixelSize: 44 * win.u; bold: true }
+                            font { family: rig.font; pixelSize: 34 * win.u; bold: true }
                             elide: Text.ElideRight
                         }
                         Text {
                             Layout.fillWidth: true
                             text: win.st.subtitle
-                            color: win.c.foreground
-                            font { family: rig.font; pixelSize: 22 * win.u }
+                            color: win.c.dark_foreground
+                            font { family: rig.font; pixelSize: 16 * win.u }
                             elide: Text.ElideRight
                         }
-                        Flow {
+                    }
+                    GuitarChip {
+                        guitars: rig.guitars; c: win.c; u: win.u; fontFamily: rig.font
+                        onClicked: win.guitarsOpen = true
+                    }
+                    TuningPicker {
+                        pitch: win.pitch; c: win.c; u: win.u; fontFamily: rig.font
+                        onPicked: st => rig.setTuning(st)
+                    }
+                    Rectangle {  // rig status pill
+                        Layout.preferredWidth: pillRow.implicitWidth + 26 * win.u
+                        Layout.preferredHeight: pillRow.implicitHeight + 14 * win.u
+                        radius: height / 2
+                        color: Qt.rgba(win.engineColor.r, win.engineColor.g, win.engineColor.b, 0.15)
+                        border.width: Math.max(1, win.u)
+                        border.color: win.engineHue()
+                        Row {
+                            id: pillRow
+                            anchors.centerIn: parent
+                            spacing: 8 * win.u
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 10 * win.u; height: width; radius: width / 2
+                                color: win.engineHue()
+                                SequentialAnimation on opacity {  // a live rig breathes
+                                    loops: Animation.Infinite; running: win.engine === "live"
+                                    NumberAnimation { to: 0.35; duration: 1400; easing.type: Easing.InOutSine }
+                                    NumberAnimation { to: 1; duration: 1400; easing.type: Easing.InOutSine }
+                                }
+                            }
+                            Text {
+                                text: win.engineText()
+                                color: win.engineHue()
+                                font { family: rig.font; pixelSize: 14 * win.u; bold: true; letterSpacing: 1.5 * win.u }
+                            }
+                        }
+                    }
+                }
+
+                // Now playing: the sound, the record it's after, and its signal path.
+                Rectangle {
+                    id: heroCard
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: hero.implicitHeight + 30 * win.u
+                    radius: 18 * win.u
+                    readonly property color hh: win.hueFor(win.active)
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Qt.rgba(heroCard.hh.r, heroCard.hh.g, heroCard.hh.b, win.active ? 0.14 : 0.04) }
+                        GradientStop { position: 0.55; color: win.c.lighter_background }
+                        GradientStop { position: 1; color: win.c.dark_background }
+                    }
+                    border.width: Math.max(1, win.u)
+                    border.color: win.c.selection
+                    Rectangle {  // accent bar in the sound's colour
+                        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 12 * win.u }
+                        width: 5 * win.u; radius: width / 2
+                        color: parent.hh
+                        opacity: win.active ? 1 : 0.3
+                        Behavior on color { ColorAnimation { duration: 200 } }
+                    }
+                    ColumnLayout {
+                        id: hero
+                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 32 * win.u; rightMargin: 20 * win.u }
+                        spacing: 8 * win.u
+                        RowLayout {
                             Layout.fillWidth: true
                             spacing: 10 * win.u
+                            Text {
+                                text: win.st.synced ? "NOW PLAYING" : "PRESS A SCENE OR SONG"
+                                color: win.c.dark_foreground
+                                font { family: rig.font; pixelSize: 13 * win.u; bold: true; letterSpacing: 3 * win.u }
+                            }
                             Repeater {
                                 model: win.st.facts
                                 Rectangle {
-                                    width: factText.implicitWidth + 22 * win.u
-                                    height: factText.implicitHeight + 10 * win.u
+                                    width: factText.implicitWidth + 18 * win.u
+                                    height: factText.implicitHeight + 8 * win.u
                                     radius: height / 2
                                     color: win.c.selection
                                     Text {
@@ -162,14 +232,14 @@ Window {
                                         anchors.centerIn: parent
                                         text: modelData
                                         color: win.c.light_foreground
-                                        font { family: rig.font; pixelSize: 16 * win.u; bold: true }
+                                        font { family: rig.font; pixelSize: 13 * win.u; bold: true }
                                     }
                                 }
                             }
                             Rectangle {  // the rig is pitch shifted: say so next to the key
                                 visible: win.shifted
-                                width: shiftText.implicitWidth + 22 * win.u
-                                height: shiftText.implicitHeight + 10 * win.u
+                                width: shiftText.implicitWidth + 18 * win.u
+                                height: shiftText.implicitHeight + 8 * win.u
                                 radius: height / 2
                                 color: Qt.rgba(win.yellow.r, win.yellow.g, win.yellow.b, 0.18)
                                 border.width: Math.max(1, win.u)
@@ -179,62 +249,37 @@ Window {
                                     anchors.centerIn: parent
                                     text: win.pitch ? win.pitch.name + " · pitch shifted" : ""
                                     color: win.yellow
-                                    font { family: rig.font; pixelSize: 16 * win.u; bold: true }
+                                    font { family: rig.font; pixelSize: 13 * win.u; bold: true }
                                 }
                             }
-                        }
-                    }
-
-                    ColumnLayout {
-                        Layout.alignment: Qt.AlignRight | Qt.AlignTop
-                        spacing: 6 * win.u
-                        RowLayout {
-                        Layout.alignment: Qt.AlignRight
-                        spacing: 18 * win.u
-                        GuitarChip {
-                            guitars: rig.guitars; c: win.c; u: win.u; fontFamily: rig.font
-                            onClicked: win.guitarsOpen = true
-                        }
-                        TuningPicker {
-                            pitch: win.pitch; c: win.c; u: win.u; fontFamily: rig.font
-                            onPicked: st => rig.setTuning(st)
-                        }
-                        Rectangle {  // rig status pill
-                            Layout.alignment: Qt.AlignRight
-                            Layout.preferredWidth: pillRow.implicitWidth + 26 * win.u
-                            Layout.preferredHeight: pillRow.implicitHeight + 12 * win.u
-                            radius: height / 2
-                            color: Qt.rgba(win.engineColor.r, win.engineColor.g, win.engineColor.b, 0.15)
-                            border.width: Math.max(1, win.u)
-                            border.color: win.engineHue()
-                            Row {
-                                id: pillRow
-                                anchors.centerIn: parent
-                                spacing: 8 * win.u
-                                Rectangle {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 11 * win.u; height: width; radius: width / 2
-                                    color: win.engineHue()
-                                }
-                                Text {
-                                    text: win.engineText()
-                                    color: win.engineHue()
-                                    font { family: rig.font; pixelSize: 15 * win.u; bold: true; letterSpacing: 1.5 * win.u }
-                                }
+                            Item { Layout.fillWidth: true }
+                            Text {
+                                text: "last · " + win.st.last
+                                color: win.c.dark_foreground
+                                elide: Text.ElideLeft
+                                Layout.maximumWidth: 420 * win.u
+                                font { family: rig.font; pixelSize: 13 * win.u }
                             }
                         }
+                        Text {
+                            Layout.fillWidth: true
+                            text: win.active ? win.active.label : (win.st.synced ? "—" : "?")
+                            color: win.active ? win.c.bright_foreground : win.c.muted
+                            font { family: rig.font; pixelSize: 54 * win.u; bold: true }
+                            elide: Text.ElideRight
                         }
                         Text {
-                            Layout.alignment: Qt.AlignRight
-                            text: win.st.tuning ? "TUNER" : win.active ? win.active.label.toUpperCase() : (win.st.synced ? "" : "PRESS A SCENE")
-                            color: win.st.tuning ? win.c.yellow : win.hueFor(win.active)
-                            font { family: rig.font; pixelSize: 50 * win.u; bold: true; letterSpacing: 2 * win.u }
+                            Layout.fillWidth: true
+                            visible: text.length > 0
+                            text: win.st.reference || ""
+                            color: win.c.foreground
+                            font { family: rig.font; pixelSize: 16 * win.u }
+                            elide: Text.ElideRight
                         }
-                        Text {
-                            Layout.alignment: Qt.AlignRight
-                            text: win.st.tuning ? "rig muted · tune in the Fretwise panel · SW10 to play" : "last press · " + win.st.last
-                            color: win.c.dark_foreground
-                            font { family: rig.font; pixelSize: 15 * win.u }
+                        ChainStrip {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4 * win.u
+                            chain: win.st.chain; c: win.c; u: win.u; fontFamily: rig.font
                         }
                     }
                 }
@@ -260,7 +305,7 @@ Window {
                                 SwitchTile {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Layout.preferredWidth: 100; Layout.preferredHeight: 100
-                                    s: modelData; u: win.u; hue: win.hueFor(modelData)
+                                    s: modelData; u: win.u; hue: win.hueFor(modelData); pulse: win.st.presses
                                     opacity: win.st.tuning && modelData.key !== "tuner" ? 0.35 : 1
                                     onClicked: rig.pressSwitch(modelData.sw)
                                 }
@@ -276,7 +321,7 @@ Window {
                                 SwitchTile {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Layout.preferredWidth: 100; Layout.preferredHeight: 100
-                                    s: modelData; u: win.u; hue: win.hueFor(modelData)
+                                    s: modelData; u: win.u; hue: win.hueFor(modelData); pulse: win.st.presses
                                     opacity: win.st.tuning && modelData.key !== "tuner" ? 0.35 : 1
                                     onClicked: rig.pressSwitch(modelData.sw)
                                 }
@@ -327,7 +372,7 @@ Window {
                         elide: Text.ElideRight
                     }
                     Text {
-                        text: "click a switch or press 1–0 · ↑↓ bank · [ ] tuning · G guitars · close to stop the rig"
+                        text: "1–0 switches · ↑↓ bank · [ ] tuning · T tuner · G guitars · close to stop the rig"
                         color: win.c.dark_foreground
                         font { family: rig.font; pixelSize: 14 * win.u }
                     }
@@ -484,6 +529,16 @@ Window {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ the tuner (SW10)
+    TunerView {
+        anchors.fill: parent
+        visible: !!rig.tunerState.on
+        t: rig.tunerState; c: win.c; u: win.u; fontFamily: rig.font
+        compact: win.compact
+        opacity: visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
     }
 
     // ------------------------------------------------------------------ guitars + calibration

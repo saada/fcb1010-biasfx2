@@ -106,12 +106,14 @@ def _frames(x):
 
 
 def yin(frames, sr=SR):
-    """f0 per frame (0 = no single clear pitch), by YIN's cumulative-mean-normalised difference."""
-    W = N // 2
-    tmax = int(sr / F0_MIN) + 2
+    """f0 per frame (0 = no single clear pitch), by YIN's cumulative-mean-normalised difference.
+    Frames of any width (the tuner uses its own)."""
+    width = frames.shape[1]
+    W = width // 2
+    tmax = min(int(sr / F0_MIN) + 2, W)
     tmin = int(sr / F0_MAX)
     a = frames[:, :W]
-    size = 2 * N
+    size = 2 * width
     r = np.fft.irfft(np.fft.rfft(frames, size) * np.conj(np.fft.rfft(a, size)), size)[:, :tmax]
     sq = np.concatenate([np.zeros((len(frames), 1)), np.cumsum(frames ** 2, axis=1)], axis=1)
     taus = np.arange(tmax)

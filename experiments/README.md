@@ -1511,3 +1511,17 @@ Script: `verb_ratio.py`.
   - The CPU cost of fil4 (one IIR stage) and the capture on the live graph.
   - Whether `pw-record` at 512 frames stays clean alongside the rig.
   - The level's accuracy on independent content with enough notes. The halves were ~7 s of playing each, with few shared notes.
+
+## D40 — GuitarMood's own tuner: a tenth of a cent, and why the period alone isn't enough
+
+*Data:* `d40-tuner-accuracy.csv`: the 7 open strings B1–E4, each in tune, −7.3 and +12 cents off, with ideal strings and with wound-string stiffness (inharmonicity B = 2×10⁻⁴). For each: the median and worst |error| in cents of YIN alone and of the refined reading, after the window fills.
+
+- **Question:** the owner asked for a "world class" tuner. SW10 opened the Fretwise bar panel. Can GuitarMood read the dry input itself, accurately enough for a seven-string's low B, and show it better?
+- **Hypothesis:** YIN's period on a 171 ms window (8192 samples, about 10 periods of B1) is accurate on ideal strings. Real wound strings are stiff, so their partials run sharp and pull a period estimate sharp. Measuring the phase advance of one low harmonic over a 1024-sample hop (a phase vocoder) gives the frequency of that partial alone.
+- **Method:** `guitarmood/src/guitarmood/tuner.py`. Every 1024 samples (21 ms), YIN on the last 8192 samples (Hann-windowed spectra for the refinement), then the strongest of harmonics 1–3 is refined by its phase advance and divided by its number. A refined reading more than 30 cents from YIN's falls back to YIN. Synthetic plucked strings (`tests/test_tuner.py` `string_tone`): 29 decaying partials with a pick-position comb, with noise at −80 dB.
+- **Result (median over the 21 string × detune cases, then the worst case):**
+  - **Ideal strings:** YIN alone 0.018 / 0.041 cents median error (worst reading 0.21). Refined 0.003 / 0.037 (worst reading 0.07).
+  - **Stiff strings:** YIN alone **1.93 / 2.00** cents median error, worst reading **7.4**. Refined **0.17 / 0.17**, worst reading 0.25.
+- **Conclusion:** *hypothesis confirmed.* On ideal strings the period is already good to a few hundredths of a cent. On stiff strings it reads about 2 cents sharp and swings up to 7, which is the difference between in tune and not. The phase-vocoder step keeps it under a quarter of a cent. The display takes the median of five readings (about 100 ms), holds the last note for 1.2 s after the string stops, counts ±2 cents as in tune, and marks a string tuned after 0.4 s held there.
+- **The rest of the UI pass (no numbers):** a top bar (bank, guitar, tuning, rig status), a "now playing" card with the sound's record and its signal path (`RigState.chain`), switch tiles that flash on every press, and song tiles showing artist and year (`board.song_detail`) instead of repeating the name. Rendered offscreen at 1600×900, 1180×760 and 560×380.
+- **Not measured:** a real guitar into the tuner. Nothing ran live, because the owner's rig was up. Also not measured: how long the tuner takes to settle on a real pluck, and the `pw-record` stream's effect on the live graph (it opens only while SW10 is on, at the rig's quantum).
