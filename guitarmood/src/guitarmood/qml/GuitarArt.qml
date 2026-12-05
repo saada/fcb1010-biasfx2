@@ -9,10 +9,18 @@ Item {
     id: art
     property var look: ({})
     property string image: ""      // file URL of a photo, or ""
+    property bool horizontal: false  // lying on its side, body left, headstock right
     readonly property bool headless: look && look.shape === "headless"
     readonly property var colors: look && look.colors && look.colors.length === 3 ? look.colors : ["#7a7a86", "#4a4a55", "#24242a"]
     readonly property color hardware: look && look.hardware ? look.hardware : "#bdbdbd"
-    implicitWidth: 50; implicitHeight: 100
+    implicitWidth: horizontal ? 100 : 50; implicitHeight: horizontal ? 50 : 100
+
+    Item {  // the guitar upright; turned on its side when horizontal
+      id: frame
+      width: art.horizontal ? art.height : art.width
+      height: art.horizontal ? art.width : art.height
+      anchors.centerIn: parent
+      rotation: art.horizontal ? 90 : 0
 
     Image {
         anchors.fill: parent
@@ -28,7 +36,7 @@ Item {
         visible: art.image === ""
         width: 100; height: 200
         anchors.centerIn: parent
-        scale: Math.min(art.width / 100, art.height / 200)
+        scale: Math.min(frame.width / 100, frame.height / 200)
 
         // neck (behind the body)
         Rectangle { x: 43; y: art.headless ? 14 : 22; width: 14; height: 100; radius: 2; color: "#c9925a"
@@ -104,5 +112,6 @@ Item {
             model: [{ x: 74, y: 170 }, { x: 78, y: 181 }, { x: 70, y: 150 }]
             Rectangle { x: modelData.x; y: modelData.y; width: index === 2 ? 3 : 6; height: index === 2 ? 8 : 6; radius: index === 2 ? 1 : 3; color: art.hardware }
         }
+    }
     }
 }

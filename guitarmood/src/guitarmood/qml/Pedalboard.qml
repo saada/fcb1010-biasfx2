@@ -151,39 +151,37 @@ Item {
                 readonly property real dim: on || unknown ? 1 : 0.45
                 Cable { visible: index > 0 }
 
-                // the guitar: drawn (or its photo), with its name and match
+                // the guitar, lying on the board with its cable into the first pedal
                 Rectangle {
                     visible: slot.g.type === "jack"
-                    width: visible ? 150 * board.u : 0; height: board.h
+                    width: visible ? 236 * board.u : 0; height: board.h
                     radius: 12 * board.u
                     color: board.c.lighter_background
                     border.width: Math.max(1, 1.5 * board.u)
                     border.color: board.c.yellow
                     GuitarArt {
-                        id: guitarArt
-                        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 6 * board.u }
-                        width: 52 * board.u
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 * board.u; topMargin: 2 * board.u }
+                        height: parent.height * 0.62
+                        horizontal: true
                         look: slot.g.look || ({})
                         image: slot.g.image || ""
                     }
-                    Column {
-                        anchors { left: guitarArt.right; right: parent.right; top: parent.top; margins: 8 * board.u; leftMargin: 4 * board.u }
-                        spacing: 3 * board.u
-                        Text { text: "GUITAR"; color: board.c.yellow; font { family: board.fontFamily; pixelSize: 10 * board.u; bold: true; letterSpacing: 2 * board.u } }
-                        Text {
-                            width: parent.width
-                            text: slot.g.model || ""
-                            color: board.c.bright_foreground
-                            wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight
-                            font { family: board.fontFamily; pixelSize: 13 * board.u; bold: true }
-                        }
-                        Text {
-                            width: parent.width
-                            text: slot.g.sub || ""
-                            color: board.c.dark_foreground
-                            wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight
-                            font { family: board.fontFamily; pixelSize: 10 * board.u }
-                        }
+                    Text {
+                        anchors { left: parent.left; bottom: parent.bottom; margins: 9 * board.u }
+                        width: parent.width * 0.62
+                        text: slot.g.model || ""
+                        color: board.c.bright_foreground
+                        elide: Text.ElideRight
+                        font { family: board.fontFamily; pixelSize: 13 * board.u; bold: true }
+                    }
+                    Text {
+                        anchors { right: parent.right; bottom: parent.bottom; margins: 9 * board.u }
+                        horizontalAlignment: Text.AlignRight
+                        width: parent.width * 0.36
+                        text: slot.g.sub || ""
+                        color: board.c.yellow
+                        elide: Text.ElideRight
+                        font { family: board.fontFamily; pixelSize: 11 * board.u; bold: true }
                     }
                 }
 

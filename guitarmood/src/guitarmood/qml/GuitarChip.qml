@@ -26,8 +26,15 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: 8 * chip.u
+        GuitarArt {  // the plugged-in guitar, on its side
+            anchors.verticalCenter: parent.verticalCenter
+            width: 74 * chip.u; height: 24 * chip.u
+            horizontal: true
+            look: chip.cur && chip.cur.look ? chip.cur.look : ({})
+            image: chip.cur && chip.cur.image ? chip.cur.image : ""
+        }
         Text {
-            visible: chip.showLabel
+            visible: chip.showLabel && !(chip.cur && chip.cur.image)
             anchors.verticalCenter: parent.verticalCenter
             text: "GUITAR"
             color: chip.c.dark_foreground
