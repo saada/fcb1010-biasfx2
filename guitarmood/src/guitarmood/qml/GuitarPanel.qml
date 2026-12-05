@@ -12,11 +12,14 @@ Rectangle {
     required property string fontFamily
     readonly property var cal: guitars ? guitars.calibration : null
     readonly property string phase: cal ? cal.phase : "idle"
+    readonly property var noise: guitars ? guitars.noise : null
+    readonly property string noisePhase: noise ? noise.phase : "idle"
+    readonly property var cur: guitars && guitars.current ? guitars.current : null
     readonly property bool typing: nameField.activeFocus
     signal close()
 
     color: Qt.rgba(c.darker_background.r, c.darker_background.g, c.darker_background.b, 0.92)
-    MouseArea { anchors.fill: parent; onClicked: if (panel.phase !== "listening") panel.close() }
+    MouseArea { anchors.fill: parent; onClicked: if (panel.phase !== "listening" && panel.noisePhase !== "listening") panel.close() }
 
     component Btn: Rectangle {
         id: btn
@@ -241,7 +244,7 @@ Rectangle {
                         elide: Text.ElideRight
                         font { family: panel.fontFamily; pixelSize: 15 * panel.u; bold: true; letterSpacing: 2 * panel.u }
                     }
-                    Btn { text: "Close  (G)"; hue: panel.c.selection; enabledBtn: panel.phase !== "listening"; onHit: panel.close() }
+                    Btn { text: "Close  (G)"; hue: panel.c.selection; enabledBtn: panel.phase !== "listening" && panel.noisePhase !== "listening"; onHit: panel.close() }
                 }
 
                 // idle: what to play, and the buttons
@@ -282,6 +285,70 @@ Rectangle {
                             primary: true; hue: panel.c.red
                             onHit: rig.startCalibration(panel.guitars.active)
                         }
+                    }
+                }
+
+                // noise gate: the Guitar Gate before the amps, set from this guitar's own idle noise (D45)
+                ColumnLayout {
+                    visible: panel.phase === "idle" || panel.phase === "error"
+                    Layout.fillWidth: true
+                    Layout.topMargin: 10 * panel.u
+                    spacing: 10 * panel.u
+                    Rectangle { Layout.fillWidth: true; height: Math.max(1, panel.u); color: panel.c.selection }
+                    Text {
+                        Layout.fillWidth: true
+                        text: "NOISE GATE · " + (panel.cur ? (panel.cur.gate > -95 ? panel.cur.gate.toFixed(1) + " dB" : "off")
+                                                           + (panel.cur.gateMeasured ? "  ·  measured, noise " + Number(panel.cur.gateFloor).toFixed(1) + " dBFS"
+                                                                                     : "  ·  default, not measured") : "")
+                        color: panel.cur && panel.cur.gateMeasured ? panel.c.accent : panel.c.dark_foreground
+                        elide: Text.ElideRight
+                        font { family: panel.fontFamily; pixelSize: 15 * panel.u; bold: true; letterSpacing: 1 * panel.u }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: panel.noisePhase === "listening" ? (panel.guitars ? panel.guitars.noiseInstructions : "")
+                              : "Mute the strings and it listens for 3 s to this guitar's own hum and hiss, then sets the gate before the amps "
+                                + "just over it, so the noise never opens it and your notes do."
+                        color: panel.noisePhase === "listening" ? panel.c.foreground : panel.c.dark_foreground
+                        font { family: panel.fontFamily; pixelSize: (panel.noisePhase === "listening" ? 17 : 14) * panel.u }
+                    }
+                    Rectangle {  // 3 s progress, with the level coming in
+                        visible: panel.noisePhase === "listening"
+                        Layout.fillWidth: true
+                        height: 10 * panel.u
+                        radius: height / 2
+                        color: panel.c.lighter_background
+                        Rectangle {
+                            width: parent.width * Math.min(1, panel.noise ? panel.noise.elapsed / panel.noise.target : 0)
+                            height: parent.height
+                            radius: parent.radius
+                            color: panel.noise && panel.noise.level_db > -45 ? panel.c.orange : panel.c.accent
+                        }
+                    }
+                    Text {
+                        visible: panel.noisePhase !== "idle"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: !panel.noise ? ""
+                              : panel.noisePhase === "listening" ? panel.noise.elapsed.toFixed(1) + " / " + panel.noise.target.toFixed(0) + " s  ·  "
+                                                                   + panel.noise.level_db.toFixed(1) + " dBFS" + (panel.noise.level_db > -45 ? "  ·  something is ringing" : "")
+                              : panel.noisePhase === "saved" ? "✓ Gate at " + panel.noise.result.threshold_db.toFixed(1) + " dB: the noise reads "
+                                                               + panel.noise.result.floor_db.toFixed(1) + " dBFS. Saved for this guitar" + (panel.cur && panel.cur.voice ? "'s " + panel.cur.voice.replace("voice", "Voice ") : "") + "."
+                              : "⚠ " + (panel.noise.detail || "")
+                        color: panel.noisePhase === "error" ? panel.c.orange : panel.noisePhase === "saved" ? panel.c.green : panel.c.foreground
+                        font { family: panel.fontFamily; pixelSize: 15 * panel.u }
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 10 * panel.u
+                        Btn {
+                            visible: panel.noisePhase !== "listening"
+                            text: "◐ Measure noise"
+                            primary: true
+                            onHit: rig.measureNoise(panel.guitars.active)
+                        }
+                        Btn { visible: panel.noisePhase === "listening"; text: "Cancel"; hue: panel.c.selection; onHit: rig.cancelNoise() }
                     }
                 }
 

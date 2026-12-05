@@ -95,13 +95,80 @@ def test_the_session_starts_with_the_active_guitar_first_on_the_heavy_track(save
     root = ET.fromstring(qr.session_xml(tails={}).split("\n", 2)[2])
     heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
     labels = [p.findtext("label") for p in heavy.find("plugins").findall("plugin")]
-    assert labels[:4] == ["Guitar", "Guitar Match", "Whammy", "Tuner Mute"], "before the tuner mute, the Selector and the harmony tap"
-    match = heavy.find("plugins").findall("plugin")[1]
+    assert labels[:5] == ["Guitar", "Guitar Gate", "Guitar Match", "Whammy", "Tuner Mute"], \
+        "gate, then match: before the tuner mute, the Selector and the harmony tap"
+    match = heavy.find("plugins").findall("plugin")[2]
     params = {int(p.get("index")): float(p.text) for p in match.find("params")}
     assert params[qr.MATCH_GAIN_PORT] == -2.5 and params[31] == -3.0 and params[29] == 3500.0
     ctl = {int(c.findtext("param")): int(c.get("index")) for c in match.find("controllers")}
     assert ctl == {108: 3, 109: 15, 110: 19, 111: 23, 112: 27, 113: 31, 114: 35}
     assert all(c.findtext("hook") == "1" and c.findtext("channel") == "0" for c in match.find("controllers"))
+
+
+# ------------------------------------------------------------------ the gate (D45)
+def test_gate_cc_follows_qtractors_cubic_mapping():
+    # Qtractor's "logarithmic" controller: value = min + (cc/127)^3 * (max - min) (qtractorMidiControlObserver)
+    lo, hi = guitars.GATE_PORT_RANGE
+    for cc in (1, 9, 13, 18, 127):
+        assert guitars.gate_from_cc(cc) == pytest.approx(20 * np.log10(lo + (cc / 127) ** 3 * (hi - lo)))
+    assert guitars.gate_cc(-96) == 0 and guitars.gate_cc(0) == 127
+    for db in (-70, -60, -52, -45):
+        assert abs(guitars.gate_from_cc(guitars.gate_cc(db)) - db) < 1.6  # half a step: steps are 2-3 dB here
+
+
+def test_gate_threshold_defaults_and_follows_the_voice(saved):
+    assert guitars.gate_threshold({}) == guitars.GATE_DEFAULT_DB
+    guitars.set_voice("boden-n27", "voice2")
+    guitars.save(guitars.get("boden-n27") | {"gate": {"threshold_db": -51.5, "floor_db": -61.5, "at": "x"}})
+    assert guitars.gate_threshold(guitars.get("boden-n27")) == -51.5
+    guitars.set_voice("boden-n27", "voice1")
+    assert "gate" not in guitars.get("boden-n27"), "each voice keeps its own gate"
+    assert guitars.gate_threshold(guitars.get("boden-n27")) == guitars.GATE_DEFAULT_DB
+    guitars.set_voice("boden-n27", "voice2")
+    assert guitars.get("boden-n27")["gate"]["threshold_db"] == -51.5
+
+
+def test_input_ccs_are_the_match_then_the_gate():
+    g = {"match": {"gain_db": 0, "eq_db": [0] * 6}, "gate": {"threshold_db": -52}}
+    ccs = guitars.input_ccs(g)
+    assert ccs[:-1] == guitars.match_ccs(g) and ccs[-1] == (guitars.CC_GATE, guitars.gate_cc(-52))
+
+
+def test_gate_cc_is_free():
+    taken = {cc for _, cc in t3k.MIDI_MAP} | set(qr.fcb_router.ADDRESS_CC.values()) | {
+        v for k, v in vars(qr).items() if k.startswith("CC_") and isinstance(v, int)} | {
+        fcb.VOLUME_CC, fcb.WAH_SWEEP_CC, t3k.SCENE_DRIVE_CC, t3k.SCENE_SELECT_CC, guitars.CC_GAIN, *guitars.CC_BANDS,
+        qr.whammy.CC_ARMED, qr.whammy.CC_WET, qr.whammy.CC_DRY, qr.whammy.CC_LATENCY}
+    assert guitars.CC_GATE not in taken and guitars.CC_GATE < 120, "120-127 are channel mode messages"
+
+
+def test_the_session_gates_the_raw_guitar_at_the_active_guitars_threshold(saved):
+    guitars.save(guitars.get("boden-n27") | {"gate": {"threshold_db": -51.5, "floor_db": -61.5, "at": "x"}})
+    guitars.set_active("boden-n27")
+    root = ET.fromstring(qr.session_xml(tails={}).split("\n", 2)[2])
+    heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
+    gate = heavy.find("plugins").findall("plugin")[1]
+    assert gate.findtext("filename") == qr.GUITAR_GATE_URI
+    params = {int(p.get("index")): float(p.text) for p in gate.find("params")}
+    want = guitars.gate_from_cc(guitars.gate_cc(-51.5))  # as CC 119 will set it
+    assert 20 * np.log10(params[qr.GATE_THRESHOLD_PORT]) == pytest.approx(want, abs=0.01)
+    assert params[19] == 0, "no lookahead: no latency"
+    assert params[28] == 1 and params[31] < 1, "hysteresis below the threshold (relative)"
+    (c,) = gate.find("controllers")
+    assert (int(c.findtext("param")), int(c.get("index")), c.findtext("logarithmic"), c.findtext("hook")) == \
+        (guitars.CC_GATE, qr.GATE_THRESHOLD_PORT, "1", "1")
+
+
+def test_noise_gate_from_muted_strings_and_a_string_that_rang():
+    rng = np.random.default_rng(3)
+    hum = lambda n: (10 ** (-66 / 20) * np.sqrt(2) * np.sin(2 * np.pi * 60 * np.arange(n) / gm.SR)
+                     + rng.normal(0, 10 ** (-72 / 20), n))
+    quiet = hum(3 * gm.SR)
+    r = gm.noise_gate(quiet)
+    assert r["ok"] and -67 < r["floor_db"] < -63 and r["threshold_db"] == guitars.gate_for(r["floor_db"])
+    rang = quiet + np.concatenate([np.zeros(gm.SR), plucks([40, 47, 52], seconds=0.6, level=0.2)[: 2 * gm.SR]])[: len(quiet)]
+    assert not gm.noise_gate(rang)["ok"]
+    assert not gm.noise_gate(quiet[: gm.SR // 2])["ok"]
 
 
 # ------------------------------------------------------------------ the analysis
@@ -223,6 +290,37 @@ def test_picking_a_guitar_sends_its_match_live(monkeypatch):
         threading.Event().wait(0.02)
     assert sent[0] == ["aseqsend", "-p", "128:0", "B0", "6C", "7F"]  # CC 108 = +18 dB
     assert sent[5][-2:] == ["71", f"{guitars.to_cc(-6):02X}"]  # CC 113 = 3.5 kHz -6 dB
+    for _ in range(100):
+        if len(sent) >= 8:
+            break
+        threading.Event().wait(0.02)
+    assert sent[7] == ["aseqsend", "-p", "128:0", "B0", "77", f"{guitars.gate_cc(guitars.GATE_DEFAULT_DB):02X}"]  # CC 119 = the gate
+
+
+def test_measuring_noise_listens_3_s_and_saves_the_voices_gate(saved, tmp_path, monkeypatch):
+    rng = np.random.default_rng(5)
+    n = 5 * gm.SR
+    hum = 10 ** (-64 / 20) * np.sqrt(2) * np.sin(2 * np.pi * 60 * np.arange(n) / gm.SR) + rng.normal(0, 10 ** (-74 / 20), n)
+    raw = tmp_path / "idle.f32"
+    hum.astype("<f4").tofile(raw)
+    monkeypatch.setenv("GUITARMOOD_CAPTURE_SOURCE", f"cat {raw}")
+    events, done = [], threading.Event()
+
+    def progress(p):
+        events.append(p)
+        if p["phase"] in ("done", "error", "cancelled"):
+            done.set()
+
+    job = calibrate.NoiseMeasure("boden-n27", progress, seconds=3.0).start()
+    assert done.wait(20)
+    assert any(e["phase"] == "listening" and -70 < e["level_db"] < -60 for e in events)
+    r = events[-1]["result"]
+    assert r["ok"] and r["seconds"] == 3.0 and r["threshold_db"] == pytest.approx(r["floor_db"] + guitars.GATE_MARGIN_DB)
+    g = calibrate.apply_gate(r, guitars.get("boden-n27"))
+    assert g["gate"]["threshold_db"] == r["threshold_db"] and g["voice"] == "voice2"
+    assert job.proc.poll() is not None, "no capture left running"
+    with pytest.raises(ValueError):
+        calibrate.apply_gate({"ok": False, "warning": "a string rang"}, g)
 
 
 def test_profiles_are_valid_json_with_sources():

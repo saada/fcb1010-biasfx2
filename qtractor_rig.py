@@ -210,6 +210,39 @@ def guitar_match(guitar=None):
     return ("Guitar Match", GUITAR_MATCH_URI, True, params, ccs)
 
 
+# GUITAR GATE = a noise gate on the raw guitar (guitars.py "Guitar Gate", experiments D45): LSP
+# Gate Stereo, first on the Heavy track, before Guitar Match, so its threshold reads the input
+# in the units the input meter shows and the guitar's own hum and hiss never reach the amps'
+# gain. RMS sidechain (10 ms), opens in 1 ms, holds 40 ms, releases in 100 ms, and closes 3 dB
+# under where it opens (hysteresis: LSP's hysteresis threshold and zones are relative to the
+# threshold), down 80 dB. No lookahead, so no latency. The session starts at the active guitar's
+# threshold; GuitarMood moves it live through CC 119 with Qtractor's cubic "logarithmic" mapping
+# (guitars.gate_cc). TONE3000's own per-preset gate stays as it was, after the amp's input.
+GUITAR_GATE_URI = "http://lsp-plug.in/plugins/lv2/gate_stereo"
+GATE_THRESHOLD_PORT = 29
+
+
+def gate_params(threshold_db):
+    """The Guitar Gate's ports (index -> (name, value)) at `threshold_db` dBFS."""
+    g = lambda db: round(10 ** (db / 20), 6)
+    return {8: ("Enabled", 1), 9: ("Input gain", 1.0), 10: ("Output gain", 1.0), 15: ("Stereo split", 0),
+            17: ("Sidechain input", 0), 18: ("Sidechain mode", 1), 19: ("Sidechain lookahead", 0.0),
+            21: ("Sidechain source", 0), 22: ("Sidechain reactivity", 10.0), 23: ("Sidechain preamp", 1.0),
+            24: ("High-pass filter mode", 0), 26: ("Low-pass filter mode", 0),
+            28: ("Hysteresis", 1), GATE_THRESHOLD_PORT: ("Curve threshold", g(threshold_db)),
+            30: ("Curve zone size", g(-6)), 31: ("Hysteresis threshold", g(-3)), 32: ("Hysteresis zone size", g(-6)),
+            33: ("Attack", 1.0), 34: ("Release", 100.0), 35: ("Hold time", 40.0), 36: ("Reduction", g(-80)),
+            37: ("Makeup gain", 1.0), 38: ("Dry gain", 0.0), 39: ("Wet gain", 1.0), 40: ("Dry/Wet balance", 100.0)}
+
+
+def guitar_gate(guitar=None):
+    """The Guitar Gate stage's plugin spec at `guitar`'s threshold (default: the active guitar's),
+    as CC 119 will set it (quantized), so a fresh start and a live change agree."""
+    threshold = guitars.gate_from_cc(guitars.gate_cc(guitars.gate_threshold(guitar or guitars.active())))
+    return ("Guitar Gate", GUITAR_GATE_URI, True, gate_params(threshold),
+            {guitars.CC_GATE: (GATE_THRESHOLD_PORT, "hook", "log")})
+
+
 # WHAMMY = EXP A as a pitch pedal when the guitar has no tremolo (whammy.py, experiments D39):
 # guitarix's gx_detune in its realtime mode (10-12 ms while shifting, 2-3 cents), right after
 # Guitar Match, so the heavy, clean and harmony rigs all hear the dive and the amp distorts it.
@@ -366,12 +399,13 @@ def audio_bus(parent, name, mode, channels, ins=(), outs=(), plugins=(), panning
         connects(b, "output-connects", outs)
 
 
-def controller(parent, name, index, cc, mode, channel=0):
+def controller(parent, name, index, cc, mode, channel=0, logarithmic=False):
     """A plugin port bound to a MIDI controller. `cc` is a CC number, or ("PITCHBEND", 0) for
-    the 14-bit pitch bend (Qtractor 1.6.4 maps 0..16383 linearly over the port, D39)."""
+    the 14-bit pitch bend (Qtractor 1.6.4 maps 0..16383 linearly over the port, D39).
+    `logarithmic`: Qtractor maps the value cubically, (v/127)^3 over the range (D45)."""
     ctype, param = ("CONTROLLER", cc) if isinstance(cc, int) else cc
     c = el(parent, "controller", name=name, index=index, type=ctype)
-    fields(c, channel=channel, param=param, logarithmic=0, feedback=0, invert=0,
+    fields(c, channel=channel, param=param, logarithmic=int(logarithmic), feedback=0, invert=0,
            hook=int(mode == "hook"), latch=int(mode == "latch"))
 
 
@@ -431,14 +465,14 @@ def plugin(parent, label, uri, active, params, ccs=None):
     ps = el(p, "params")
     for index, (name, value) in params.items():
         el(ps, "param", value, index=index, name=name)
-    if any(target == "Activate" for target, _ in ccs.values()):
+    if any(spec[0] == "Activate" for spec in ccs.values()):
         fields(p, activate_subject_index=ACTIVATE_INDEX)
     cs = el(p, "controllers")
-    for cc, (target, mode) in ccs.items():
+    for cc, (target, mode, *scale) in ccs.items():  # (port, mode) or (port, mode, "log")
         if target == "Activate":
             controller(cs, "Activate", ACTIVATE_INDEX, cc, mode)
         else:
-            controller(cs, params[target][0], target, cc, mode)
+            controller(cs, params[target][0], target, cc, mode, logarithmic=scale == ["log"])
 
 
 def insert(parent, label, returns, send=0, wet=1, active=True, activate_cc=None, dry=0, activate_mode="latch"):
@@ -649,6 +683,7 @@ def session_xml(tails=None):
     # guitar to the clean rig and mutes this one) -> wah -> TONE3000 -> octaver -> solo.
     rig_track(tracks, "Heavy", 0, lambda ps: (
         insert(ps, "Guitar", [GUITAR, GUITAR]),
+        plugin(ps, *guitar_gate()),  # the guitar's own noise, gated before any gain (guitars.py, D45)
         plugin(ps, *guitar_match()),  # the plugged-in guitar, matched to the JP70 (guitars.py, D37)
         plugin(ps, *WHAMMY),  # EXP A's dive when the guitar has no tremolo (whammy.py, D39); dry at rest
         # SW10 tuner: active = silence (dry 0, wet 0). It sits before the Selector and the harmony

@@ -249,8 +249,8 @@ class Engine:
                         self.tuner_proc = qr.set_tuning(arg, port, self.tuner_proc)
                 elif kind == "retune":
                     self._retune(arg)
-                elif kind == "guitar":  # the Guitar Match stage to this guitar, live (guitars.match_ccs)
-                    for cc, value in qr.guitars.match_ccs(arg):
+                elif kind == "guitar":  # Guitar Gate + Guitar Match to this guitar, live (guitars.input_ccs)
+                    for cc, value in qr.guitars.input_ccs(arg):
                         subprocess.run(["aseqsend", "-p", port, *midi_hex(("cc", 0, cc, value))], check=True)
             except Exception as e:  # noqa: BLE001
                 if kind == "retune":
@@ -259,8 +259,8 @@ class Engine:
                     self.on_status({"warning": f"{kind}: {e}"})
 
     def set_guitar(self, guitar):
-        """Move the Guitar Match stage to `guitar`'s match (a profile dict). The next rig start
-        builds the session with it anyway (qtractor_rig.guitar_match). Its EXP A job (wah or
+        """Move the Guitar Gate and Guitar Match stages to `guitar`'s gate threshold and match (a
+        profile dict). The next rig start builds the session with them anyway (qtractor_rig). Its EXP A job (wah or
         whammy, D39) goes to the router, which owns EXP A."""
         self.actions.put(("guitar", guitar))
         if self.router:

@@ -11,6 +11,7 @@ Environment, for testing without the rig:
   GUITARMOOD_CAPTURE_SOURCE="cmd"   calibrate from a command's raw float32 mono 48 kHz (not pw-record)
   GUITARMOOD_GUITARS=DIR            saved guitars and the active one here (not ~/.config/guitarmood/guitars)
   GUITARMOOD_PANEL=guitars          open the guitar panel;  GUITARMOOD_CALIBRATE=1  start calibrating
+  GUITARMOOD_NOISE=1                measure the active guitar's noise for its gate (with the panel)
   GUITARMOOD_TUNER=1                press the tuner switch at start (the tuner reads GUITARMOOD_CAPTURE_SOURCE)
   GUITARMOOD_FRETWISE=1             SW10 opens the Fretwise bar panel instead of GuitarMood's own tuner
   GUITARMOOD_VIBE_INSTALL=<job id>  press a finished vibe's "Install & play it" once the rig is live
@@ -53,6 +54,7 @@ class Bridge(QObject):
     _vibePatch = Signal(object)
     _restartNow = Signal()
     _calib = Signal(object)
+    _noise = Signal(object)
     _tuned = Signal(object)
 
     def __init__(self):
@@ -73,6 +75,7 @@ class Bridge(QObject):
         self._status.connect(self._on_status)
         self._adopt.connect(self._on_adopt)
         self._calib.connect(self._on_calib)
+        self._noise.connect(self._on_noise)
         self._tuned.connect(self._on_tuned)
         self._vibePatch.connect(self._on_vibe_patch)
         self._restartNow.connect(self.shutdown)
@@ -85,6 +88,8 @@ class Bridge(QObject):
         self.tuner = None  # the running tuner.Tuner while SW10 is on
         self._tunerv = {"on": False}
         self.calibration = None  # the running / last calibrate.Calibration
+        self.noise = None  # the running / last calibrate.NoiseMeasure
+        self._noisev = None
         self._calibv = None  # what the panel shows about it
         self._guitarsv = {}
         self._refresh_guitars()
@@ -296,6 +301,8 @@ class Bridge(QObject):
                          "look": it.get("look") or {},
                          "voices": [{"id": v["id"], "name": v.get("name", v["id"])} for v in it.get("voices") or []],
                          "voice": it.get("voice", ""),
+                         "gate": g.gate_threshold(it), "gateMeasured": bool(it.get("gate")),
+                         "gateFloor": (it.get("gate") or {}).get("floor_db"),
                          "image": (lambda img: img.as_uri() if img else "")(g.image_for(it) if not it.get("error") else None)})
         cur = next((r for r in rows if r["id"] == active), rows[0] if rows else {})
         if hasattr(self, "rig"):
@@ -303,6 +310,7 @@ class Bridge(QObject):
             self._dirty = True
         self._guitarsv = {"active": active, "current": cur, "items": rows, "toneReference": tone_ref,
                           "calibration": self._calibv, "instructions": calibrate.INSTRUCTIONS, "error": error,
+                          "noise": self._noisev, "noiseInstructions": calibrate.NOISE_INSTRUCTIONS,
                           "bands": calibrate.guitars.BAND_LABELS}
         self.guitarsChanged.emit()
 
@@ -375,6 +383,52 @@ class Bridge(QObject):
         self.engine.set_guitar(saved)
         self._calibv = None
         self._refresh_guitars()
+
+    @Slot(str)
+    def measureNoise(self, gid):
+        """Listen to `gid` (the guitar plugged in, its selected voice) with the strings muted and
+        set its Guitar Gate from that noise (D45). Saved and applied live when it worked."""
+        if self.closing or (self.noise and self.noise.thread.is_alive()) or \
+                (self.calibration and self.calibration.thread.is_alive()):
+            return
+        gid = gid or calibrate.guitars.active_id()
+        self._noisev = {"phase": "listening", "guitar": gid, "elapsed": 0, "target": calibrate.NOISE_SECONDS,
+                        "level_db": -120}
+        self.noise = calibrate.NoiseMeasure(gid, self._noise.emit).start()
+        self._refresh_guitars()
+
+    @Slot()
+    def cancelNoise(self):
+        if self.noise and self.noise.thread.is_alive():
+            self.noise.cancel()
+        else:
+            self._noisev = None
+            self._refresh_guitars()
+
+    def _on_noise(self, patch):
+        if self._noisev is None:
+            return
+        if patch.get("phase") == "cancelled":
+            self._noisev = None
+            return self._refresh_guitars()
+        self._noisev = {**self._noisev, **patch}
+        if patch.get("phase") == "done":
+            r = patch["result"]
+            if r.get("ok"):
+                g = calibrate.guitars
+                try:
+                    saved = calibrate.apply_gate(r, g.get(self._noisev["guitar"]) or g.active())
+                except Exception as e:  # noqa: BLE001
+                    self._noisev = {**self._noisev, "phase": "error", "detail": f"saving the gate: {e}"}
+                    return self._refresh_guitars()
+                if g.active_id() == saved["id"]:
+                    self.engine.set_guitar(g.active())
+                self._noisev = {**self._noisev, "phase": "saved"}
+            else:
+                self._noisev = {**self._noisev, "phase": "error", "detail": r.get("warning", "")}
+            return self._refresh_guitars()
+        self._guitarsv = {**self._guitarsv, "noise": self._noisev}
+        self.guitarsChanged.emit()
 
     @Slot()
     def saveToneReference(self):
@@ -462,6 +516,8 @@ class Bridge(QObject):
         self.closing = True
         if self.calibration and self.calibration.thread.is_alive():
             self.calibration.cancel()  # stops its pw-record
+        if self.noise and self.noise.thread.is_alive():
+            self.noise.cancel()
         if self.tuner:
             self.tuner.stop()
 
@@ -575,6 +631,8 @@ def run():
         QTimer.singleShot(400, search)
     if os.environ.get("GUITARMOOD_TUNER"):  # tests / snapshots: press the tuner switch
         QTimer.singleShot(300, bridge.toggleTuner)
+    if os.environ.get("GUITARMOOD_NOISE"):  # tests / snapshots: measure the active guitar's noise
+        QTimer.singleShot(0, lambda: bridge.measureNoise(""))
     if os.environ.get("GUITARMOOD_CALIBRATE"):  # tests / snapshots: start calibrating the active guitar
         QTimer.singleShot(0, lambda: bridge.startCalibration(""))
     if shot := os.environ.get("GUITARMOOD_SNAPSHOT"):  # tests: render offscreen at WxH, save a PNG, quit
@@ -608,9 +666,10 @@ def run():
         if bank is not None and sw is not None:
             os.environ["GUITARMOOD_GOTO"] = f"{bank},{sw}"
         os.execv(sys.executable, [sys.executable, *sys.argv])
-    if bridge.calibration:  # never leave a pw-record behind (a snapshot exits without shutdown())
-        bridge.calibration.cancel()
-        bridge.calibration._stop_proc()
+    for job in (bridge.calibration, bridge.noise):  # never leave a pw-record behind (a snapshot exits without shutdown())
+        if job:
+            job.cancel()
+            job._stop_proc()
     if bridge.tuner:
         bridge.tuner.stop()
     sys.exit(code)

@@ -526,6 +526,46 @@ def calibrate(new, ref, tone_ref=None):
     return out
 
 
+# ------------------------------------------------------------------ noise (the Guitar Gate, D45)
+NOISE_WINDOW = 0.05     # s: the input meter's 50 ms RMS
+NOISE_RANG_DB = 12.0    # a window this far over the capture's quiet end = a string rang
+NOISE_MIN_SECONDS = 1.5
+
+
+def noise_windows(x, sr=SR):
+    w = int(NOISE_WINDOW * sr)
+    n = len(x) // w
+    return 20 * np.log10(np.sqrt((np.asarray(x[: n * w], np.float64).reshape(n, w) ** 2).mean(1)) + 1e-12)
+
+
+def idle_floor(db):
+    """The idle noise's loud end (dBFS): p90 of the windows within 10 dB of the quietest 5 %.
+    Strings muted, that is the noise's top; in played audio, the gaps' (plus some decays)."""
+    quiet = db[db < np.percentile(db, 5) + 10]
+    return float(np.percentile(quiet, 90))
+
+
+def noise_gate(x, sr=SR):
+    """The Guitar Gate threshold from a capture of the guitar with its strings muted (D45):
+    {floor_db, threshold_db, quiet_db, max_db, seconds, ok, warning}. Not ok = a string rang or
+    the capture is too short: measure again rather than gate notes."""
+    db = noise_windows(x, sr)
+    seconds = len(x) / sr
+    if len(db) == 0:
+        return {"ok": False, "warning": "no audio came in", "seconds": round(seconds, 1)}
+    floor = idle_floor(db)
+    out = {"floor_db": round(floor, 1), "threshold_db": guitars.gate_for(floor),
+           "quiet_db": round(float(np.percentile(db, 5)), 1), "max_db": round(float(db.max()), 1),
+           "seconds": round(seconds, 1), "ok": True, "warning": ""}
+    rang = float((db > floor + NOISE_RANG_DB).mean())
+    if seconds < NOISE_MIN_SECONDS:
+        out |= {"ok": False, "warning": f"only {seconds:.1f} s: hold the strings quiet a little longer"}
+    elif rang > 0.1:
+        out |= {"ok": False, "warning": f"a string rang ({rang:.0%} of the time, up to {db.max():.0f} dBFS): "
+                                        "rest your hand on the strings and measure again"}
+    return out
+
+
 def reference_fingerprint(gid=guitars.REFERENCE):
     """The reference guitar's fingerprint: the DI takes every preset was levelled on."""
     return json.loads((guitars.SHIPPED / f"{gid}.fingerprint.json").read_text())

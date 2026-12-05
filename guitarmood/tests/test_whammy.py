@@ -182,8 +182,8 @@ def test_the_session_has_the_whammy_after_guitar_match_dry_at_rest():
     heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
     plugins = heavy.find("plugins").findall("plugin")
     labels = [p.findtext("label") for p in plugins]
-    assert labels[:4] == ["Guitar", "Guitar Match", "Whammy", "Tuner Mute"]
-    w = plugins[2]
+    assert labels[:5] == ["Guitar", "Guitar Gate", "Guitar Match", "Whammy", "Tuner Mute"]
+    w = plugins[3]
     assert w.findtext("filename") == "http://guitarix.sourceforge.net/plugins/gx_detune_#_detune_"
     params = {int(p.get("index")): float(p.text) for p in w.find("params")}
     assert params[5] == 2 and params[6] == 0 and params[7] == 100 and params[2] == 0  # realtime, dry

@@ -112,6 +112,7 @@ DAW_LOOKS = {  # DAW stages and TONE3000's own echo / room
     "ambience": ("Room", "Reverb", "#3f3f6e", "#e8e8ff"),
     "whammy": ("Whammy", "Whammy", "#b3262c", "#f5f5f5"),
     "wah": ("Wah", "Wah", "#1c1c1c", "#d8d8d8"),
+    "gate": ("Gate", "Noise Gate", "#2b2d31", "#f2f2f2"),
 }
 LIFT_IR_DB = -18.9  # a single-impulse echo block at out_db 0, as TONE3000 plays it (rigsim, experiments D41)
 FALLBACK_PEDAL = {"boost": ("#c47f2e", "#1d1d1d"), "drive": ("#a63a3a", "#f2f2f2")}
@@ -208,6 +209,10 @@ def describe(block, rig=None, daw_settings=None):
                      {"name": "Depth", "value": min(10, s.get("depth_ms", s.get("depth", 0) * 5) * (2 if "depth_ms" in s else 1)),
                       "text": f"{s['depth_ms']:g}ms" if "depth_ms" in s else f"{s.get('depth', 0):g}"},
                      {"name": "Mix", "value": s.get("mix", 0) * 10, "text": f"{round(s.get('mix', 0) * 100)}%"}]
+        elif role == "gate" and daw_settings:  # the Guitar Gate's threshold: -90 dB = 0 .. -30 dB = 10 (D45)
+            t = daw_settings["threshold_db"]
+            knobs = [{"name": "Thresh", "value": max(0.0, min(10.0, (t + 90) / 6)), "text": f"{t:g}dB"}]
+            sub = "measured" if daw_settings.get("measured") else "default"
         elif role == "wah":
             return {"type": "wah", "brand": "", "model": "Wah", "sub": "EXP A", "body": body, "ink": ink, "knobs": []}
         elif role == "whammy":  # a treadle too: EXP A, the pitch it's at now (D39)

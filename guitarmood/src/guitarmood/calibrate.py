@@ -135,6 +135,60 @@ class Calibration:
         return np.concatenate(chunks)
 
 
+NOISE_SECONDS = 3.0
+NOISE_INSTRUCTIONS = "Rest your hand on the strings so nothing rings, volume up, and keep still."
+
+
+class NoiseMeasure(Calibration):
+    """Measure a guitar's idle noise for the Guitar Gate (guitar_match.noise_gate, D45): listen
+    NOISE_SECONDS with the strings muted. on_progress gets {"phase": "listening", "elapsed",
+    "target", "level_db"}, then {"phase": "done", "result"} / "error" / "cancelled"."""
+
+    def __init__(self, guitar_id, on_progress, seconds=NOISE_SECONDS):
+        super().__init__(guitar_id, on_progress)
+        self.seconds = seconds
+        self.thread.name = "noise"
+
+    def _run(self):
+        try:
+            x = self._listen_for(self.seconds)
+            if self._cancel.is_set():
+                return self.on_progress({"phase": "cancelled"})
+            result = gm.noise_gate(x) | {"guitar": self.guitar_id, "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            self.on_progress({"phase": "done", "result": result})
+        except Exception as e:  # noqa: BLE001
+            self.on_progress({"phase": "error", "detail": f"{type(e).__name__}: {e}"})
+        finally:
+            self._stop_proc()
+
+    def _listen_for(self, seconds):
+        self.proc = subprocess.Popen(capture_command(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        chunks, got = [], 0
+        block = int(SR * PROGRESS_EVERY) * 4
+        while not self._finish.is_set() and got < seconds * SR:
+            raw = self.proc.stdout.read(block)
+            if not raw:
+                break
+            x = np.frombuffer(raw[: len(raw) // 4 * 4], "<f4").astype(np.float64)
+            chunks.append(x)
+            got += len(x)
+            self.on_progress({"phase": "listening", "elapsed": round(got / SR, 1), "target": seconds,
+                              "level_db": round(float(10 * np.log10(np.mean(x ** 2) + 1e-12)), 1)})
+        self._stop_proc()
+        if not chunks:
+            raise RuntimeError("no audio came in from the guitar input")
+        return np.concatenate(chunks)[: int(seconds * SR)]
+
+
+def apply_gate(result, guitar):
+    """Save a noise measurement as the guitar's (its selected voice's) gate and return the guitar."""
+    if not result.get("ok"):
+        raise ValueError(result.get("warning") or "the measurement didn't work")
+    g = dict(guitar)
+    g["gate"] = {k: result[k] for k in ("threshold_db", "floor_db", "at")}
+    return guitars.save(g)
+
+
 def apply(result, guitar, mode="level", name=None):
     """Save a calibration into a guitar profile and return it. mode: "level" (the guitar keeps its
     own tone, only its level is matched) or "tone" (level + the same-phrase tone match).
