@@ -4,7 +4,7 @@
 # ///
 """Screen candidate chains from a JSON spec: distortion, tone, level-matched auditions (D32).
 
-  uv run experiments/screen.py SPEC.json [--only NAME ...] [--out DIR] [--csv F] [--no-wav]
+  uv run experiments/screen.py SPEC.json [--only NAME ...] [--out DIR] [--csv F] [--no-wav] [--jobs N]
 
 SPEC = {"base": "<preset name the candidates start from>", "target_lufs": -14,
         "candidates": {"name": {"left": [...], "right": [...], "split_after": 2, "params": {...},
@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--out", default="/tmp/screen")
     ap.add_argument("--csv")
     ap.add_argument("--no-wav", action="store_true")
+    ap.add_argument("--jobs", type=int, default=6, help="parallel renders (2 while the live rig plays)")
     a = ap.parse_args()
     spec = json.loads(Path(a.spec).read_text())
     prefix = Path(a.spec).stem
@@ -73,7 +74,7 @@ def main():
     tones = out / "tones.wav"
     tb.write_tones(tones)
     rigsim.set_di(str(tones))
-    keys, res, _ = rigsim.simulate(cands, exact=True, use_cache=False, wav=str(out / "thd"), jobs=6)
+    keys, res, _ = rigsim.simulate(cands, exact=True, use_cache=False, wav=str(out / "thd"), jobs=a.jobs)
     thd = {}
     for r, k in zip(cands, keys):
         if "error" in res[k]:
@@ -83,7 +84,7 @@ def main():
     cands = [r for r in cands if r["name"] in thd]
 
     rigsim.set_di(str(DI))
-    keys, res, _ = rigsim.simulate(cands, exact=True, use_cache=False, wav=str(out / "di"), jobs=6)
+    keys, res, _ = rigsim.simulate(cands, exact=True, use_cache=False, wav=str(out / "di"), jobs=a.jobs)
     a_, b_ = int(4.0 * RATE), int(14.5 * RATE)
     rows = []
     for r, k in zip(cands, keys):

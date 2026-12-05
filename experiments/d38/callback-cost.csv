@@ -1,0 +1,5 @@
+preset,rigs,variant,blocks,irs,median_ms,p99_ms,max_ms,mean_ms,spikes,spike_period_blocks,spike_median_ms,max_share_of_quantum
+I&W Rhythm,worktree,daw-tails,1125,1ch/0.89s/short 1ch/2.10s/long 1ch/0.17s/short 1ch/0.89s/short 1ch/2.10s/long,0.494,0.671,0.784,0.462,0,0,0.0,0.15
+As I Am,worktree,daw-tails,1125,1ch/0.17s/short 1ch/2.31s/long 1ch/0.17s/short 1ch/0.89s/short 1ch/0.89s/short 1ch/2.31s/long,0.493,0.676,1.536,0.469,1,0,1.536,0.29
+ToT Rhythm,worktree,daw-tails,1125,1ch/0.17s/short 1ch/2.31s/long 1ch/0.17s/short 1ch/0.89s/short 1ch/0.89s/short 1ch/2.31s/long,0.622,1.086,1.279,0.658,0,0,0.0,0.24
+ToT Lead,worktree,daw-tails,1125,1ch/0.17s/short 1ch/2.31s/long,0.622,1.553,1.679,0.654,0,0,0.0,0.31

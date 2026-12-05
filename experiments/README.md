@@ -1512,6 +1512,100 @@ Script: `verb_ratio.py`.
   - Whether `pw-record` at 512 frames stays clean alongside the rig.
   - The level's accuracy on independent content with enough notes. The halves were ~7 s of playing each, with few shared notes.
 
+## D38 — Train of Thought gets its own rhythm and lead presets, and its own bank
+
+*Data:* `d38/` — screen specs (`tot-rhythm*.json`, `tot-lead*.json`), screen.py's THD/tone rows
+(`*-screen.csv`), spectral scores against the record (`*-score.csv`, `final-score.csv`,
+`tot_score.py`), palm-mute rows (`palm-mono.csv`, `palm-rhythm.csv`, `palm-final.csv`,
+`palm_screen.py` / `palm_boom.py`), levels (`levels.csv`), wet ratios (`verb-before.csv`,
+`verb-after.csv`) and CPU (`callback-cost.csv`).
+
+- **Question:** the owner: "I'm not happy with the Train of Thought patch. I need a better rhythm
+  and a better lead sound." The ToT heavy patch was As I Am (D35): the Road King's Red channel,
+  double-tracked, no boost, with the solo as SW8 + SW9 on the same amp. What rhythm is closest to
+  the record and tighter on the owner's low B, and what dedicated lead is closer to the solo?
+- **Research** (sources in the preset JSONs): one Road King Series I and a Rectifier 4x12 of V30s
+  for everything, "mostly dry" (BOSS Users Group 2004, Music Player 2007). His tech names channels
+  one and three with two clean, two rhythm and two lead presets (Equipboard; a later tour). Forum
+  lore only: channel 4 Modern for rhythm, a lead mode for solos, "occasionally" a Tube Screamer-type
+  pedal in front. No settings, mics or delay times are documented. This Dying Soul is a
+  seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in
+  C standard (unofficial).
+- **Hypothesis:** a TS-style push in front of the Road King tightens the low B without moving the
+  riff's spectrum away from the record, and a Road King lead mode with a boost scores closer to
+  the solo than the rhythm amp with SW8 + SW9.
+- **Method:** D35's references (the AI guitar stem's riff, 0:40-1:40, and the isolated solo) and
+  scoring (1/3-octave LTAS, 250 Hz-6.3 kHz, mean offset removed), now `tot_score.py`, plus the
+  5-10 kHz share ("fizz") and the 80-200 Hz share. Candidates through `screen.py` on `di-ref.wav`
+  (mono chains). Low B: `palm_screen.py` (new: palm_boom.py's per-event measurement over screen.py
+  candidates) and `palm_boom.py run` on the owner's palm take, summarised by `palm_lowb.py`.
+  `level_loop.py`, `verb_ratio.py` and `callback_cost.py` as in D29-D32. Every render ran at nice
+  19 with 2 jobs, because the owner's rig was live (`screen.py`, `level_loop.py` and
+  `audition.py` gained `--jobs`; `audition.py` also `--sheet`).
+- **Result, what could be screened:** the catalog's storage now answers HTTP 403 to model
+  downloads, so only captures already in the local cache could render: of the Road King's 32
+  modes, Red High, Red Hot-In, Red Vintage Lead, Orange High, Orange Recto-Tube, Orange Modern Lead
+  and the two Low modes. The Zalt and Medium modes, the EL34 modes and the TS808 pack
+  (106500) were skipped.
+- **Result, rhythm** (riff error dB; fizz and low shares dB; `tot-rhythm-*.csv`):
+  - 36 amp x boost pairs (Road King Red High / Hot-In / Orange High / Recto-Tube, three Dual
+    Rectifiers; no boost, TS9 D0 T6 L10, Maxon OD808, Fortin 33, TS808 boost) and 9 other high-gain
+    amps with the TS9 (Mark IV, Mark V, IIC+ x3, Mark VII, 5150, Dual Rectifier Rev G): the Road
+    King Red channel stays closest (2.59 with any TS, 2.65 without, the next family 2.59 for the
+    IIC+ Tight Rhythm and 3.0+ for the rest). With As I Am's +4 dB at 3.5 kHz on the cab, the
+    TS9 versions tie As I Am (2.15-2.16): the score has a floor here, because the bench DI isn't
+    the record's riff.
+  - Palm-muted low notes (B1/C#2 against E2-A2): the fundamental's share falls with the TS9 and
+    with tight_db, mono and as stereo builds (`palm-rhythm.csv`): no boost -22.2 dB, TS9 -22.9,
+    + tight_db -3 -23.7, + tight_db -6 -24.7. in_db ±2 moved it 0.2 dB or less.
+  - A 32-point EQ grid on the boosted Red channel: -2 dB at 650 Hz and 1.6 kHz with +4 at 3.5 kHz
+    tied the best error (2.15) and had the least 800 Hz excess of the TS9 renders (+3.3 dB over
+    the record against +4.2 flat; the TS9's mid hump), at +1 dB of fizz.
+  - **ToT Rhythm as built** (TS9 always on, Red High left, Red Hot-In right at r_cab_db -3, V30
+    SM57 with the grid's EQ, tight_db -3, `final-score.csv`, sides scored separately because a
+    mono sum of the align wobble comb-filters): riff error 2.12 / 2.21 against As I Am's
+    2.14 / 2.15; the low notes' fundamental share -23.5 against -21.8 dB (1.7 dB less boom) and
+    their loudness against E2-A2 -0.4 against -1.5 LU (more even); fizz -23.5 / -24.0 against
+    -25.0 / -24.9 dB, under the record riff's -22.9.
+- **Result, lead** (solo error dB; `tot-lead-*.csv`):
+  - 31 amp x boost pairs: the Mark IIC+ Creamy Lead was closest (1.42 with the OD808, 1.52 with
+    no boost), then the Road King Orange Modern Lead (1.76 with the hot TS808, 1.77 with the TS9),
+    then As I Am's solo chain (TS9 + Red High + 4 dB at 3.5 kHz, 1.92). The Red Vintage Lead mode
+    was the farthest (4.1-5.0), as in D35.
+  - A 48-point EQ grid on the Modern Lead: +2 dB at 3.5 kHz took it to 1.58 (hot TS808) and 1.61
+    (OD808); trimming 8 kHz or adding 650 Hz / 1.6 kHz made it worse.
+  - THD at 330 Hz, -12 dBFS input: Modern Lead + TS808 -7.2 dB against As I Am's solo chain -7.6
+    (more saturated); Creamy Lead + OD808 -8.6.
+  - **ToT Lead as built** (hot TS808 always on, Orange Modern Lead, V30 SM57 +2 dB at 3.5 kHz,
+    462 ms solo delay on at load, Small Plate): solo error 2.01 against 2.49 for As I Am with
+    SW8 + SW9 (both with their delay and reverb, so above the dry screen numbers); fizz -24.0
+    against -26.0 dB, the record's solo -19.5.
+  - The IIC+ was not chosen: it is the Images and Words lead amp (I&W Lead), and the record is all
+    Road King.
+- **Levels and room** (rigsim --exact): ToT Rhythm -14.0 LUFS (sides -17.04 / -17.01; Red Hot-In
+  came out 3 dB hot, as in D35), ToT Lead -11.1 (rhythm + 3 dB, as the record's solo sits),
+  As I Am unchanged at -14.0. Wet ratio against Back in Black: the boosted rhythm played 4.7 dB
+  under (the TS9 compresses the room), so verb_db +4.5 → -1.2 dB; the lead -0.8 to -1.4 dB across
+  two runs. (Back in Black itself read -12.43 and -11.79 in two runs.)
+- **CPU** (callback_cost, daw-tails, nice 19 on a busy machine): ToT Rhythm median 0.62 ms, p99
+  1.09; ToT Lead 0.62 / 1.55; As I Am 0.49 / 0.68; I&W Rhythm 0.49 / 0.67. The third capture
+  (the TS9 in front of two amps) costs about 0.13 ms; the deadline at quantum 512 is 10.67 ms.
+- **The bank:** Dream Theater splits in two (`rig.py`): bank 0 Images and Words (I&W Clean,
+  Rhythm, Lead; SW4/SW5 empty), bank 1 Train of Thought (ToT Clean, ToT Rhythm, ToT Lead, and
+  As I Am on SW4 for A/B). Every other bank moves up one, as in PR #17 (Maiden to 2, Legends to
+  8), and GuitarMood still starts on Maiden. PCs keep their files: the new presets are 38 and 39,
+  so the generated Maiden Harmony moves from 38 to 40. No flash: the router maps the pedal's
+  universal addresses to the new layout.
+- **Conclusion:** *hypothesis confirmed, with small margins on the rhythm.* Against the record,
+  ToT Rhythm ties As I Am, and its gain is on the owner's own instrument: 1.7 dB less fundamental
+  on palm-muted low notes, from the TS9 and tight_db -3. ToT Lead is a dedicated preset that is
+  closer to the solo (2.01 vs 2.49), more saturated and level with the record's +3 dB, with no
+  footswitch dance.
+- **Not measured:** the live rig (it was in use, so nothing was built or installed), anything by
+  ear (auditions: `~/Music/fcb-rig/audition/d38-*.wav`, with `d38-solo-37-as-i-am.wav` for As I
+  Am's SW8 + SW9), the Road King modes whose downloads are refused, and the new guitar: every
+  number is the JP70 DI, as in D29.
+
 ## D40 — GuitarMood's own tuner: a tenth of a cent, and why the period alone isn't enough
 
 *Data:* `d40-tuner-accuracy.csv`: the 7 open strings B1–E4, each in tune, −7.3 and +12 cents off, with ideal strings and with wound-string stiffness (inharmonicity B = 2×10⁻⁴). For each: the median and worst |error| in cents of YIN alone and of the refined reading, after the window fills.

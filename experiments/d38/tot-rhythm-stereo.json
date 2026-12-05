@@ -1,0 +1,858 @@
+{
+ "base": "As I Am",
+ "target_lufs": -14,
+ "candidates": {
+  "st-noboost": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": false,
+     "label": "TS9"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "split_after": 2,
+   "right": [
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703394,
+     "enabled": true,
+     "label": "Red Hot"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+   },
+   "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+   }
+  },
+  "st-TS9": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Red High"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "split_after": 2,
+   "right": [
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703394,
+     "enabled": true,
+     "label": "Red Hot"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+   },
+   "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+   }
+  },
+  "st-TS9-tight3": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Red High",
+     "tight_db": -3
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "split_after": 2,
+   "right": [
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703394,
+     "enabled": true,
+     "label": "Red Hot",
+     "tight_db": -3
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+   },
+   "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+   }
+  },
+  "st-TS9-tight6": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Red High",
+     "tight_db": -6
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "split_after": 2,
+   "right": [
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703394,
+     "enabled": true,
+     "label": "Red Hot",
+     "tight_db": -6
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+   },
+   "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+   }
+  },
+  "st-TS9-in-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Red High",
+     "in_db": -2
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "split_after": 2,
+   "right": [
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703394,
+     "enabled": true,
+     "label": "Red Hot",
+     "in_db": -2
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+   },
+   "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+   }
+  },
+  "st-TS9-in+2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Red High",
+     "in_db": 2
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "split_after": 2,
+   "right": [
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703394,
+     "enabled": true,
+     "label": "Red Hot",
+     "in_db": 2
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+   },
+   "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+   }
+  },
+  "st-TS9-in-2-tight3": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "TS9"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "Red High",
+     "in_db": -2,
+     "tight_db": -3
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "split_after": 2,
+   "right": [
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703394,
+     "enabled": true,
+     "label": "Red Hot",
+     "in_db": -2,
+     "tight_db": -3
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "Mesa 4x12 Celestion V30, SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4.0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+   },
+   "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+   }
+  }
+ }
+}

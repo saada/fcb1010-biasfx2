@@ -5,7 +5,7 @@
 """Level loop (experiments D29): render with rigsim --exact, trim each preset's tone.csv out_db
 cell toward its D22 target, re-render, until every preset is within TOL.
 
-  uv run experiments/level_loop.py STEM=TARGET_LUFS [...] [--csv OUT.csv]
+  uv run experiments/level_loop.py STEM=TARGET_LUFS [...] [--csv OUT.csv] [--jobs N]
 
 Writes rigs/tone.csv in place (only the out_db cells of the named rows); the last pass's rigsim
 numbers go to OUT.csv.
@@ -22,8 +22,11 @@ TONE = REPO / "rigs/tone.csv"
 TOL, PASSES = 0.3, 4
 
 
+JOBS = []  # ["--jobs", N]: fewer parallel renders while the live rig plays
+
+
 def render(stems, out):
-    subprocess.run(["uv", "run", str(REPO / "rigsim.py"), *stems, "--exact", "--before", "none", "--csv", out],
+    subprocess.run(["uv", "run", str(REPO / "rigsim.py"), *stems, "--exact", "--before", "none", "--csv", out, *JOBS],
                    cwd=REPO, check=True, capture_output=True)
     return list(csv.DictReader(open(out)))
 
@@ -33,6 +36,10 @@ def main(args):
     if "--csv" in args:
         i = args.index("--csv")
         out = args[i + 1]
+        args = args[:i] + args[i + 2:]
+    if "--jobs" in args:
+        i = args.index("--jobs")
+        JOBS[:] = ["--jobs", args[i + 1]]
         args = args[:i] + args[i + 2:]
     targets = dict((a.split("=")[0], float(a.split("=")[1])) for a in args)
     for n in range(PASSES):

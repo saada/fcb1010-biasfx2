@@ -1,0 +1,118 @@
+{
+  "pc": 38,
+  "name": "ToT Rhythm",
+  "reference": "The rhythm tone of Train of Thought (Dream Theater, 2003, prod. Petrucci and Portnoy): This Dying Soul, Honor Thy Father, As I Am, In the Name of God",
+  "rig": "Petrucci recorded Train of Thought (2003) through one Mesa Road King Series I and his Rectifier Traditional 4x12 of Vintage 30s for 'the rhythms, the leads, the cleans, everything', 'mostly dry', effects added in the mix (BOSS Users Group 2004; Music Player 2007: 'a more saturated sound... a ton of gain'). His tech describes the Road King setup as channels one and three with six presets: two clean, two rhythm, two lead (Equipboard, a later tour, not the album). Forum lore: channel 4 Modern for rhythm, a lead mode for solos, and 'occasionally' a Tube Screamer-type pedal in front (Boogie Board, Grailtone); no album settings, mics or delay times are documented. This Dying Soul is a seven-string in standard B; As I Am, Honor Thy Father and In the Name of God are six-strings in C standard (Ernie Ball forum, unofficial)",
+  "sources": [
+    "https://www.boss.info/us/community/boss_users_group/820/",
+    "https://musicplayers.com/2007/06/john-petrucci-too-many-guitars/",
+    "https://equipboard.com/pros/john-petrucci",
+    "https://boogieforum.com/threads/road-king-settings-inside-including-mark-iic-and-petrucci.5396/",
+    "https://forum.grailtone.com/viewtopic.php?f=13&t=38277",
+    "https://forums.ernieball.com/threads/john-petrucci-drop-c-tuning.4539/",
+    "https://en.wikipedia.org/wiki/Train_of_Thought_(Dream_Theater_album)"
+  ],
+  "notes": "Double-tracked, hard left/right: an Ibanez TS9 at drive 0, level 10 always in front (tone.csv boost_on 1; SW8 takes it off), into the Road King Red channel High (left: standard input, right: hot input, 3 dB down to balance), each into a Mesa 4x12 V30 SM57. Cab post-EQ (tone.csv): +4 dB at 3.5 kHz as on As I Am, and -2 dB at 650 Hz and 1.6 kHz against the TS9's mid hump. Low-B tightening tight_db -3. Chosen by measurement (experiments D38): of 36 amp x boost pairs and 32 EQ settings the boosted Red channel stayed closest to the record's riff, and as built each side scores 2.12 / 2.21 dB against As I Am's 2.14 / 2.15 (a tie), with 1.7 dB less fundamental on the owner's palm-muted B1/C#2 against E2-A2 (-23.5 vs -21.8 dB) and 0.9-1.5 dB more 5-10 kHz (still under the record's). SW9 = a 462 ms delay. Short 480L Small Wood Room, verb_db +4.5 to the house wet ratio (the boosted amp compresses the room). Levelled offline with rigsim --exact to -14 LUFS. As I Am (bank 1 SW4) stays for A/B.",
+  "voicing": {
+    "left": "humbucker",
+    "right": "humbucker"
+  },
+  "left": [
+    {
+      "role": "boost",
+      "type": "nam",
+      "tone_id": 86314,
+      "model_id": 733129,
+      "enabled": true,
+      "label": "Ibanez TS9, drive 0, tone 6, level 10 (tight push, always on)"
+    },
+    {
+      "role": "drive",
+      "type": "insert"
+    },
+    {
+      "role": "amp",
+      "type": "nam",
+      "tone_id": 81984,
+      "model_id": 703393,
+      "enabled": true,
+      "label": "Mesa Road King, Red channel High"
+    },
+    {
+      "role": "cab",
+      "type": "ir",
+      "tone_id": 45023,
+      "model_id": 239354,
+      "enabled": true,
+      "label": "Mesa 4x12 Celestion V30, SM57"
+    },
+    {
+      "role": "echo",
+      "type": "echo",
+      "delay_ms": 462,
+      "feedback": 0.25,
+      "cutoff_hz": 4500.0,
+      "mix": 0.15,
+      "enabled": false,
+      "label": "Delay 462 ms (SW9)"
+    },
+    {
+      "role": "ambience",
+      "type": "ir",
+      "tone_id": 88464,
+      "model_id": 745823,
+      "enabled": true,
+      "label": "Lexicon 480L Small Wood Room",
+      "mix": 0.06,
+      "trim_seconds": 1.0
+    }
+  ],
+  "split_after": 2,
+  "right": [
+    {
+      "role": "amp",
+      "type": "nam",
+      "tone_id": 81984,
+      "model_id": 703394,
+      "enabled": true,
+      "label": "Mesa Road King, Red channel High, hot input"
+    },
+    {
+      "role": "cab",
+      "type": "ir",
+      "tone_id": 45023,
+      "model_id": 239354,
+      "enabled": true,
+      "label": "Mesa 4x12 Celestion V30, SM57"
+    },
+    {
+      "role": "echo",
+      "type": "echo",
+      "delay_ms": 462,
+      "feedback": 0.25,
+      "cutoff_hz": 4500.0,
+      "mix": 0.15,
+      "enabled": false,
+      "label": "Delay 462 ms (SW9)"
+    },
+    {
+      "role": "ambience",
+      "type": "ir",
+      "tone_id": 88464,
+      "model_id": 745823,
+      "enabled": true,
+      "label": "Lexicon 480L Small Wood Room",
+      "mix": 0.06,
+      "trim_seconds": 1.0
+    }
+  ],
+  "params": {
+    "chainPanLeft": 0.0,
+    "chainPanRight": 1.0,
+    "chainPanLinked": 1.0,
+    "alignEnabled": 1.0,
+    "alignWobbleEnabled": 1.0,
+    "alignWobble": 0.25,
+    "spreadEnabled": 0.0
+  }
+}
