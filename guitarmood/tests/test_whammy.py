@@ -31,7 +31,7 @@ def statuses(events):
 def test_the_hardtail_gets_the_whammy_and_the_jp70_keeps_its_wah():
     g = qr.guitars
     assert g.exp_a(g.get("jp70")) == "wah"
-    assert g.exp_a(g.get("boden-n27-voice1")) == g.exp_a(g.get("boden-n27-voice2")) == "whammy"
+    assert g.exp_a(g.get("boden-n27")) == g.exp_a(g.get("boden-n27")) == "whammy"
     assert g.exp_a({}) == "wah"
 
 
@@ -205,7 +205,7 @@ def test_layout_json_carries_the_dives_and_the_guitar(monkeypatch):
 # ------------------------------------------------------------------ GuitarMood
 def boden_state():
     rig = RigState(Board())
-    rig.guitar = qr.guitars.get("boden-n27-voice2")
+    rig.guitar = qr.guitars.get("boden-n27")
     return rig
 
 

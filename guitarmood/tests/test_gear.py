@@ -91,7 +91,7 @@ def test_the_tuner_is_the_first_pedal_and_the_guitar_carries_its_look(tmp_path, 
     from guitarmood.board import qr
     board = Board()
     st = RigState(board)
-    st.guitar = qr.guitars.get("boden-n27-voice2")
+    st.guitar = qr.guitars.get("boden-n27")
     chain = st.chain()
     assert [c["role"] for c in chain[:2]] == ["guitar", "tuner"]
     assert chain[1]["sw"] == 10 and chain[1]["gear"]["meter"]

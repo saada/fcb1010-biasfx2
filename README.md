@@ -136,7 +136,8 @@ it again only focuses the window, so there is never a second rig.
   make that guitar hit the amps the way the JP70 does. The DI track still records the raw guitar.
   - **Pick** the guitar that's plugged in. Its match moves live (CC 108–114, no restart), and the
     next rig start builds the session with it. Shipped profiles live in `rigs/guitars/`: the JP70
-    (the reference, flat) and the Strandberg Boden Original N2.7 with Voice 1 and with Voice 2.
+    (the reference, flat) and the Strandberg Boden Original N2.7, one guitar whose **Voice 1 / Voice 2**
+    (its push/pull knob) are chips on its row, each voice with its own calibrated match.
     Calibrated copies and new guitars are saved in `~/.config/guitarmood/guitars/`, so the repo
     never changes. **reset** brings back a shipped profile, and **delete** removes a guitar you
     made.

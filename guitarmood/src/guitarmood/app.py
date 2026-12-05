@@ -278,6 +278,8 @@ class Bridge(QObject):
                          "saved": it.get("origin") == "saved", "shipped": bool(it.get("shipped")),
                          "eq": it["match"]["eq_db"], "gain": it["match"]["gain_db"], "error": it.get("error", ""),
                          "look": it.get("look") or {},
+                         "voices": [{"id": v["id"], "name": v.get("name", v["id"])} for v in it.get("voices") or []],
+                         "voice": it.get("voice", ""),
                          "image": (lambda img: img.as_uri() if img else "")(g.image_for(it) if not it.get("error") else None)})
         cur = next((r for r in rows if r["id"] == active), rows[0] if rows else {})
         if hasattr(self, "rig"):
@@ -296,6 +298,17 @@ class Bridge(QObject):
         except KeyError as e:
             return self._on_status({"warning": str(e)})
         self.engine.set_guitar(calibrate.guitars.active())
+        self._refresh_guitars()
+
+    @Slot(str, str)
+    def selectVoice(self, gid, voice_id):
+        """The guitar's voice knob (one instrument, several sounds): its own match follows live."""
+        try:
+            calibrate.guitars.set_voice(gid, voice_id)
+        except KeyError as e:
+            return self._on_status({"warning": str(e)})
+        if calibrate.guitars.active_id() == gid:
+            self.engine.set_guitar(calibrate.guitars.active())
         self._refresh_guitars()
 
     @Slot(str)

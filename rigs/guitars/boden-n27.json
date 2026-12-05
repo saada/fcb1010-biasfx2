@@ -1,0 +1,64 @@
+{
+  "id": "boden-n27",
+  "name": "Strandberg Boden Original N2.7",
+  "voice": "voice2",
+  "voices": [
+    {
+      "id": "voice1",
+      "name": "Voice 1",
+      "setting": "bridge humbucker \u00b7 Voice 1 (Dynamic)",
+      "match": {
+        "gain_db": 0.0,
+        "eq_db": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "voice2",
+      "name": "Voice 2",
+      "setting": "bridge humbucker \u00b7 Voice 2 (Precision)",
+      "match": {
+        "gain_db": 0.0,
+        "eq_db": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "strings": 7,
+  "tuning": "B E A D G B E",
+  "scale": "25.5\"-26.25\" multiscale",
+  "pickups": ".strandberg* POWR:D by Fishman, neck and bridge: active (9 V), Ceramic VIII bar magnets. 5-way: 1 bridge humbucker, 2 bridge inner + neck inner coil (single-coil voice), 3 bridge humbucker + neck outer coil, 4 neck outer coil (single-coil voice), 5 neck humbucker. Push/pull tone knob selects Voice 1 / Voice 2 on the humbucker positions.",
+  "exp_a": "whammy",
+  "notes": "One guitar, two voices: the push/pull tone knob selects Voice 1 (Dynamic: 'a balanced, all-purpose tone great for clean to crunchy sounds', medium output) or Voice 2 (Precision: 'a tighter low end and more compression, ideal for modern high-gain tones', higher output). They hit the amps differently, so each voice keeps its own calibrated match; pick the voice GuitarMood should match on the guitar's row. Shipped uncalibrated: flat until calibrated with the switch in position 1 and the knob set to that voice.",
+  "sources": [
+    "https://support.strandbergguitars.com/article/333-get-to-know-the-strandberg-powr-d-by-fishman-pickups",
+    "https://www.thomannmusic.com/strandberg_boden_original_n27_sunset.htm",
+    "https://www.peachguitars.com/strandberg-boden-original-n2-7-sunset-coral-burst-satin.htm"
+  ],
+  "look": {
+    "shape": "headless",
+    "colors": [
+      "#ffb48a",
+      "#f06a4c",
+      "#7e2a25"
+    ],
+    "hardware": "#c9c9c9",
+    "finish": "Sunset Coral Burst, satin"
+  },
+  "aliases": {
+    "boden-n27-voice1": "voice1",
+    "boden-n27-voice2": "voice2"
+  }
+}

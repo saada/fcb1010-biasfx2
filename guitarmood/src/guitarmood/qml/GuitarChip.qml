@@ -42,7 +42,8 @@ Rectangle {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: chip.cur ? chip.cur.name.replace(/^(Sterling|Strandberg) /, "") : "—"
+            text: chip.cur ? chip.cur.name.replace(/^(Sterling|Strandberg) /, "")
+                             + (chip.cur.voices && chip.cur.voices.length > 1 ? " · " + (chip.cur.voices.find(v => v.id === chip.cur.voice) || {}).name : "") : "—"
             color: chip.c.bright_foreground
             font { family: chip.fontFamily; pixelSize: 16 * chip.u; bold: true }
         }

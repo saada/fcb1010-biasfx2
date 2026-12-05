@@ -128,7 +128,10 @@ Rectangle {
                         Repeater {
                             model: panel.guitars ? panel.guitars.items : []
                             Rectangle {
+                                id: guitarRow
                                 readonly property bool on: modelData.id === panel.guitars.active
+                                readonly property string gid: modelData.id
+                                readonly property string voiceOf: modelData.voice || ""
                                 width: list.width
                                 height: Math.max(col.implicitHeight + 18 * panel.u, 84 * panel.u)
                                 radius: 10 * panel.u
@@ -162,9 +165,29 @@ Rectangle {
                                         font { family: panel.fontFamily; pixelSize: 17 * panel.u; bold: true }
                                         elide: Text.ElideRight
                                     }
+                                    Row {  // the voice knob: one guitar, its sounds, each with its own match
+                                        visible: modelData.voices && modelData.voices.length > 1
+                                        spacing: 6 * panel.u
+                                        Repeater {
+                                            model: modelData.voices || []
+                                            Rectangle {
+                                                required property var modelData
+                                                readonly property bool cur: modelData.id === guitarRow.voiceOf
+                                                width: vt.implicitWidth + 16 * panel.u; height: vt.implicitHeight + 6 * panel.u
+                                                radius: height / 2
+                                                color: cur ? Qt.rgba(panel.c.accent.r, panel.c.accent.g, panel.c.accent.b, 0.25) : "transparent"
+                                                border.width: Math.max(1, panel.u); border.color: cur ? panel.c.accent : panel.c.selection
+                                                Text { id: vt; anchors.centerIn: parent; text: parent.modelData.name
+                                                       color: parent.cur ? panel.c.bright_foreground : panel.c.foreground
+                                                       font { family: panel.fontFamily; pixelSize: 12 * panel.u; bold: parent.cur } }
+                                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                                            onClicked: rig.selectVoice(guitarRow.gid, parent.modelData.id) }
+                                            }
+                                        }
+                                    }
                                     Text {
                                         width: parent.width
-                                        visible: modelData.setting !== ""
+                                        visible: modelData.setting !== "" && !(modelData.voices && modelData.voices.length > 1)
                                         text: modelData.setting
                                         color: panel.c.dark_foreground
                                         font { family: panel.fontFamily; pixelSize: 13 * panel.u }
