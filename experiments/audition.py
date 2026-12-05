@@ -4,7 +4,7 @@
 # ///
 """Audition WAVs of real presets, as the rig would play them over the owner's JP70 DI (D32).
 
-  uv run experiments/audition.py SELECTOR ... [--prefix NAME]
+  uv run experiments/audition.py SELECTOR ... [--prefix NAME] [--sheet tone.csv] [--jobs N]
 
 SELECTOR is what rigsim.py takes ("@tag", a stem, a name). Each preset renders through rigsim
 (TONE3000, then the DAW tails), then the numpy stand-in of the DAW chorus when the preset has a
@@ -33,14 +33,16 @@ def main():
     ap.add_argument("select", nargs="+")
     ap.add_argument("--prefix", default="aud")
     ap.add_argument("--work", default="/tmp/audition")
+    ap.add_argument("--sheet", help="a what-if tone.csv (e.g. a preset's footswitches on at load)")
+    ap.add_argument("--jobs", type=int, default=6, help="parallel renders (2 while the live rig plays)")
     a = ap.parse_args()
     work = Path(a.work)
     work.mkdir(parents=True, exist_ok=True)
     rigs = rigsim.rigs_from([json.loads(f.read_text()) | {"_file": f.name} for f in sorted(t3k.RIGS.glob("*.json"))],
-                            (t3k.RIGS / "tone.csv").read_text())
+                            Path(a.sheet or t3k.RIGS / "tone.csv").read_text())
     chosen = rigsim.select(a.select, rigs)
     rigsim.set_di(str(Path.home() / "Music/fcb-rig/di-ref.wav"))
-    keys, res, _ = rigsim.simulate(chosen, exact=True, use_cache=False, wav=str(work), jobs=6)
+    keys, res, _ = rigsim.simulate(chosen, exact=True, use_cache=False, wav=str(work), jobs=a.jobs)
     AUDITION.mkdir(parents=True, exist_ok=True)
     for r, k in zip(chosen, keys):
         y = tb.read_float_wav(work / f"{r['name'].replace('/', '_')}-{k[:8]}.wav")  # rigsim's limited render

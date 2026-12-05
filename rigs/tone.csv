@@ -40,3 +40,5 @@ preset,tags,out_db,in_db,tight_db,boost_db,drive_db,amp_db,cab_db,r_amp_db,r_cab
 35-iw-lead,dream-theater lead,3.4,,,,,,,,,,,,,,0,1,,,,,,,,-5.2,,,,,,,,
 36-tot-clean,dream-theater clean,12,-4,,,,,,,,,,,,4,3,,,,,,,,,,,,,,,,,
 37-as-i-am,dream-theater heavy stereo,3.0,,,,,,,,-2.8,,,,,4,,,,,,,,,,2.6,,,,,,,,
+38-tot-rhythm,dream-theater heavy stereo,4.4,,-3,,,,,,-3,,,-2,-2,4,,1,,,,,,,,4.5,,,,,,,,
+39-tot-lead,dream-theater lead,6.6,,,,,,,,,,,,,2,,1,,1,,,,,,,,,,,,,,

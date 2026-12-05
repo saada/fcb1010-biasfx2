@@ -1,0 +1,6 @@
+pc,preset,wet_ratio_db,vs_target_db,rt60_s,tail30_s,echo_k_l_db,echo_k_r_db,target
+32,32-back-in-black,-12.43,0.0,0.71,0.2,,,TARGET
+35,35-iw-lead,-12.22,0.21,2.58,1.3,,,
+37,37-as-i-am,-14.67,-2.24,0.6,0.2,,,
+38,38-tot-rhythm,-17.15,-4.72,0.45,0.15,,,
+39,39-tot-lead,-13.19,-0.76,2.47,1.35,,,

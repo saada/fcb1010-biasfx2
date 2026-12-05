@@ -1,0 +1,4459 @@
+{
+ "base": "As I Am",
+ "target_lufs": -11,
+ "candidates": {
+  "aia-solo": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 86314,
+     "model_id": 733129,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703393,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      4,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_0_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_0_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_0_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_0_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_0_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_0_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_1.5_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_1.5_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_1.5_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_1.5_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_1.5_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq0_1.5_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_0_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_0_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_0_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_0_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_0_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_0_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_1.5_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_1.5_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_1.5_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_1.5_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_1.5_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-TS808hot-eq1.5_1.5_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 30104,
+     "model_id": 493755,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_0_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_0_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_0_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_0_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_0_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_0_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_1.5_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_1.5_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_1.5_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_1.5_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_1.5_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq0_1.5_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_0_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_0_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_0_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_0_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_0_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_0_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_1.5_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_1.5_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_1.5_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_1.5_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_1.5_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "OrModLead-OD808-eq1.5_1.5_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 81984,
+     "model_id": 703375,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_0_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_0_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_0_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_0_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_0_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_0_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_1.5_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_1.5_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_1.5_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_1.5_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_1.5_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq0_1.5_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      0,
+      1.5,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_0_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_0_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_0_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_0_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_0_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_0_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      0,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_1.5_-1.5_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      -1.5,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_1.5_-1.5_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      -1.5,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_1.5_0_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      0,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_1.5_0_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      0,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_1.5_2_0": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      2,
+      0
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  },
+  "IIC-Creamy-OD808-eq1.5_1.5_2_-2": {
+   "left": [
+    {
+     "role": "boost",
+     "type": "nam",
+     "tone_id": 72243,
+     "model_id": 598533,
+     "enabled": true,
+     "label": "boost"
+    },
+    {
+     "role": "drive",
+     "type": "insert"
+    },
+    {
+     "role": "amp",
+     "type": "nam",
+     "tone_id": 2561,
+     "model_id": 419237,
+     "enabled": true,
+     "label": "amp"
+    },
+    {
+     "role": "cab",
+     "type": "ir",
+     "tone_id": 45023,
+     "model_id": 239354,
+     "enabled": true,
+     "label": "V30 SM57",
+     "eq": [
+      0,
+      0,
+      1.5,
+      1.5,
+      2,
+      -2
+     ]
+    },
+    {
+     "role": "echo",
+     "type": "echo",
+     "delay_ms": 462,
+     "feedback": 0.25,
+     "cutoff_hz": 4500.0,
+     "mix": 0.15,
+     "enabled": false,
+     "label": "Delay"
+    },
+    {
+     "role": "ambience",
+     "type": "ir",
+     "tone_id": 88464,
+     "model_id": 745823,
+     "enabled": true,
+     "label": "Lexicon 480L Small Wood Room",
+     "mix": 0.06,
+     "trim_seconds": 1.0
+    }
+   ],
+   "voicing": "humbucker"
+  }
+ }
+}
