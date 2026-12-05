@@ -7,6 +7,9 @@
 Environment, for testing without the rig:
   GUITARMOOD_NO_RIG=1               display only: never start or stop Qtractor
   GUITARMOOD_MIDI_SOURCE="cmd ..."  read aseqdump-format lines from a command (a replayed log)
+  GUITARMOOD_CAPTURE_SOURCE="cmd"   calibrate from a command's raw float32 mono 48 kHz (not pw-record)
+  GUITARMOOD_GUITARS=DIR            saved guitars and the active one here (not ~/.config/guitarmood/guitars)
+  GUITARMOOD_PANEL=guitars          open the guitar panel;  GUITARMOOD_CALIBRATE=1  start calibrating
 """
 
 import os
@@ -20,7 +23,7 @@ from PySide6.QtGui import QFont, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow  # noqa: F401 - root objects come back as QQuickWindow
 
-from . import retune, theme
+from . import calibrate, retune, theme
 from .board import Board
 from .engine import Engine
 from .state import RigState
@@ -37,6 +40,8 @@ class Bridge(QObject):
     _event = Signal(object)
     _status = Signal(object)
     _adopt = Signal(object)
+    guitarsChanged = Signal()
+    _calib = Signal(object)
 
     def __init__(self):
         super().__init__()
@@ -53,6 +58,11 @@ class Bridge(QObject):
         self._event.connect(self._on_event)
         self._status.connect(self._on_status)
         self._adopt.connect(self._on_adopt)
+        self._calib.connect(self._on_calib)
+        self.calibration = None  # the running / last calibrate.Calibration
+        self._calibv = None  # what the panel shows about it
+        self._guitarsv = {}
+        self._refresh_guitars()
         self.engine = Engine(self._status.emit, self._event.emit, self._adopt.emit,
                              no_rig=bool(os.environ.get("GUITARMOOD_NO_RIG")),
                              source=os.environ.get("GUITARMOOD_MIDI_SOURCE"))
@@ -79,6 +89,117 @@ class Bridge(QObject):
     @Property(str, notify=themeChanged)
     def font(self):
         return self._font
+
+    # ---------------------------------------------------------------- guitars
+    @Property("QVariantMap", notify=guitarsChanged)
+    def guitars(self):
+        return self._guitarsv
+
+    def _refresh_guitars(self):
+        g = calibrate.guitars
+        try:
+            items, active, error = g.load_all(), g.active_id(), ""
+        except Exception as e:  # noqa: BLE001 - a broken folder: say so, never fail to open
+            items, active, error = [g.active()], g.REFERENCE, f"{type(e).__name__}: {e}"
+        tone_ref = calibrate.gm.tone_reference() is not None
+        rows = []
+        for it in items:
+            cal = it.get("calibration") or {}
+            rows.append({"id": it["id"], "name": it.get("name", it["id"]), "setting": it.get("setting", ""),
+                         "summary": g.summary(it), "reference": it["id"] == g.REFERENCE,
+                         "calibrated": bool(cal) or it["id"] == g.REFERENCE, "quality": cal.get("quality", ""),
+                         "at": (cal.get("at") or "").replace("T", " ")[:16], "mode": cal.get("mode", ""),
+                         "saved": it.get("origin") == "saved", "shipped": bool(it.get("shipped")),
+                         "eq": it["match"]["eq_db"], "gain": it["match"]["gain_db"], "error": it.get("error", "")})
+        cur = next((r for r in rows if r["id"] == active), rows[0] if rows else {})
+        self._guitarsv = {"active": active, "current": cur, "items": rows, "toneReference": tone_ref,
+                          "calibration": self._calibv, "instructions": calibrate.INSTRUCTIONS, "error": error,
+                          "bands": calibrate.guitars.BAND_LABELS}
+        self.guitarsChanged.emit()
+
+    @Slot(str)
+    def selectGuitar(self, gid):
+        """A guitar in the list: it's the one plugged in now. The match stage follows live."""
+        try:
+            calibrate.guitars.set_active(gid)
+        except KeyError as e:
+            return self._on_status({"warning": str(e)})
+        self.engine.set_guitar(calibrate.guitars.active())
+        self._refresh_guitars()
+
+    @Slot(str)
+    def deleteGuitar(self, gid):
+        try:
+            calibrate.guitars.delete(gid)
+        except KeyError as e:
+            return self._on_status({"warning": str(e)})
+        self.engine.set_guitar(calibrate.guitars.active())
+        self._refresh_guitars()
+
+    @Slot(str)
+    def startCalibration(self, gid):
+        """Listen to the guitar input and measure `gid` (the guitar plugged in) against the JP70."""
+        if self.closing or (self.calibration and self.calibration.thread.is_alive()):
+            return
+        gid = gid or calibrate.guitars.active_id()
+        self._calibv = {"phase": "listening", "guitar": gid, "played": 0, "target": calibrate.PLAY_SECONDS,
+                        "level_db": -120, "peak_db": -120, "note": ""}
+        self.calibration = calibrate.Calibration(gid, self._calib.emit).start()
+        self._refresh_guitars()
+
+    @Slot()
+    def finishCalibration(self):
+        if self.calibration:
+            self.calibration.finish()
+
+    @Slot()
+    def cancelCalibration(self):
+        if self.calibration and self.calibration.thread.is_alive():
+            self.calibration.cancel()
+        else:
+            self._calibv = None
+            self._refresh_guitars()
+
+    @Slot(str, str)
+    def applyCalibration(self, mode, name):
+        """Keep the result: "level" or "tone" into the calibrated guitar, or a new guitar `name`."""
+        cal = self.calibration
+        if not cal or not self._calibv or self._calibv.get("phase") != "done":
+            return
+        guitar = calibrate.guitars.get(cal.guitar_id) or calibrate.guitars.active()
+        try:
+            saved = calibrate.apply(self._calibv["result"], guitar, mode, name.strip() or None)
+            calibrate.guitars.set_active(saved["id"])
+        except Exception as e:  # noqa: BLE001
+            return self._on_status({"warning": f"saving the guitar: {e}"})
+        self.engine.set_guitar(saved)
+        self._calibv = None
+        self._refresh_guitars()
+
+    @Slot()
+    def saveToneReference(self):
+        """The reference guitar's take becomes the phrase other guitars' tone is matched against."""
+        cal = self.calibration
+        if cal and cal.fingerprint and cal.guitar_id == calibrate.guitars.REFERENCE:
+            calibrate.gm.save_tone_reference(cal.fingerprint)
+            self._calibv = {**self._calibv, "toneSaved": True}
+            self._refresh_guitars()
+
+    def _on_calib(self, patch):
+        if self._calibv is None:
+            return
+        if patch.get("phase") == "done":
+            r = patch["result"]
+            g = calibrate.guitars
+            patch = {**patch, "summaryLevel": g.summary({"match": r["matches"]["level"]}),
+                     "summaryTone": g.summary({"match": r["matches"]["tone"]}) if "tone" in r["matches"] else "",
+                     "toneEq": r["matches"]["tone"]["eq_db"] if "tone" in r["matches"] else [],
+                     "isReference": self.calibration.guitar_id == g.REFERENCE}
+        elif patch.get("phase") == "cancelled":
+            self._calibv = None
+            return self._refresh_guitars()
+        self._calibv = {**self._calibv, **patch}
+        self._refresh_guitars()
 
     @Slot(int)
     def pressSwitch(self, sw):
@@ -129,6 +250,8 @@ class Bridge(QObject):
         if self.closing:
             return
         self.closing = True
+        if self.calibration and self.calibration.thread.is_alive():
+            self.calibration.cancel()  # stops its pw-record
 
         def run():
             self.engine.stop()
@@ -193,6 +316,10 @@ def run():
     bridge.finished.connect(lambda: app.exit(0))  # not quit(): it asks the window, which refuses until the rig is down
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, lambda *_: bridge.shutdown())
+    if os.environ.get("GUITARMOOD_PANEL") == "guitars":  # tests / snapshots: open the guitar panel
+        engine.rootObjects()[0].setProperty("guitarsOpen", True)
+    if os.environ.get("GUITARMOOD_CALIBRATE"):  # tests / snapshots: start calibrating the active guitar
+        QTimer.singleShot(0, lambda: bridge.startCalibration(""))
     if shot := os.environ.get("GUITARMOOD_SNAPSHOT"):  # tests: render offscreen at WxH, save a PNG, quit
         path, _, size = shot.partition(",")
         win = engine.rootObjects()[0]
@@ -209,7 +336,11 @@ def run():
 
         QTimer.singleShot(int(os.environ.get("GUITARMOOD_SNAPSHOT_MS", "1500")), grab)
     bridge.engine.start()
-    sys.exit(app.exec())
+    code = app.exec()
+    if bridge.calibration:  # never leave a pw-record behind (a snapshot exits without shutdown())
+        bridge.calibration.cancel()
+        bridge.calibration._stop_proc()
+    sys.exit(code)
 
 
 def main():

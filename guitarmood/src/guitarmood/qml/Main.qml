@@ -24,6 +24,8 @@ Window {
     readonly property string engine: status.engine || "starting"
     readonly property var pitch: status.pitch
     readonly property bool shifted: !!pitch && pitch.st !== 0
+    property bool guitarsOpen: false
+    readonly property bool typing: guitarPanel.typing
     function retune(step) {  // [ and ]: one choice down / up
         if (!pitch) return
         const sts = pitch.choices.map(c => c.st)
@@ -69,14 +71,20 @@ Window {
         Item {
             Shortcut {
                 sequence: String((index + 1) % 10)
+                enabled: !win.typing
                 onActivated: rig.pressSwitch(index + 1)
             }
         }
     }
     Shortcut { sequences: ["Up", "PgUp"]; onActivated: if (win.st.up) rig.loadBank(win.st.up.number) }
     Shortcut { sequences: ["Down", "PgDown"]; onActivated: if (win.st.down) rig.loadBank(win.st.down.number) }
-    Shortcut { sequence: "["; onActivated: win.retune(-1) }
-    Shortcut { sequence: "]"; onActivated: win.retune(1) }
+    Shortcut { sequence: "["; enabled: !win.typing; onActivated: win.retune(-1) }
+    Shortcut { sequence: "]"; enabled: !win.typing; onActivated: win.retune(1) }
+    Shortcut {
+        sequence: "G"; enabled: !win.typing
+        onActivated: if (!win.guitarsOpen || !rig.guitars.calibration || rig.guitars.calibration.phase !== "listening") win.guitarsOpen = !win.guitarsOpen
+    }
+    Shortcut { sequence: "Escape"; enabled: win.guitarsOpen; onActivated: if (!rig.guitars.calibration || rig.guitars.calibration.phase !== "listening") win.guitarsOpen = false }
 
     // ------------------------------------------------------------------ full board
     Item {
@@ -183,6 +191,10 @@ Window {
                         RowLayout {
                         Layout.alignment: Qt.AlignRight
                         spacing: 18 * win.u
+                        GuitarChip {
+                            guitars: rig.guitars; c: win.c; u: win.u; fontFamily: rig.font
+                            onClicked: win.guitarsOpen = true
+                        }
                         TuningPicker {
                             pitch: win.pitch; c: win.c; u: win.u; fontFamily: rig.font
                             onPicked: st => rig.setTuning(st)
@@ -315,7 +327,7 @@ Window {
                         elide: Text.ElideRight
                     }
                     Text {
-                        text: "click a switch or press 1–0 · ↑↓ bank · [ ] tuning · close to stop the rig"
+                        text: "click a switch or press 1–0 · ↑↓ bank · [ ] tuning · G guitars · close to stop the rig"
                         color: win.c.dark_foreground
                         font { family: rig.font; pixelSize: 14 * win.u }
                     }
@@ -435,10 +447,19 @@ Window {
             fontSizeMode: Text.Fit
             minimumPixelSize: 16
         }
-        TuningPicker {
-            pitch: win.pitch; c: win.c; u: win.u; fontFamily: rig.font
-            showLabel: false
-            onPicked: st => rig.setTuning(st)
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8 * win.u
+            TuningPicker {
+                pitch: win.pitch; c: win.c; u: win.u; fontFamily: rig.font
+                showLabel: false
+                onPicked: st => rig.setTuning(st)
+            }
+            GuitarChip {
+                guitars: rig.guitars; c: win.c; u: win.u; fontFamily: rig.font
+                showLabel: false
+                onClicked: win.guitarsOpen = true
+            }
         }
         Flow {
             Layout.fillWidth: true
@@ -463,6 +484,15 @@ Window {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ guitars + calibration
+    GuitarPanel {
+        id: guitarPanel
+        anchors.fill: parent
+        visible: win.guitarsOpen
+        guitars: rig.guitars; c: win.c; u: win.compact ? win.u * 0.8 : win.u * 1.15; fontFamily: rig.font
+        onClose: win.guitarsOpen = false
     }
 
     // ------------------------------------------------------------------ start / stop / error
