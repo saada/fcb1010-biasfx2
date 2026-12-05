@@ -1,0 +1,1 @@
+GuitarMood 1222464: CPU mean 2.29 %  max 3.99 %  RSS 268.5 MB  PSS 185.6 MB  threads 31  Qtractor B/Q 0.47 ERR 0->0  driver ERR 958->958

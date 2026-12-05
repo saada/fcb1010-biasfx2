@@ -1,0 +1,17 @@
+lang,component,op,n,unit,best_ms,median_ms,repeats,note
+python,startup,import tone3000,1,call,40.3026,40.3026,1,
+python,startup,"import guitarmood tuner (board: load_rigs, 10 echo-scale renders)",1,call,5709.4478,5709.4478,1,
+python,tuner,Estimator.feed per hop (all),1358,hop,0.0928,0.7702,1358,"p99 1.993 ms, max 12.370 ms over 1358 hops"
+python,tuner,Estimator.feed per hop (pitched),1084,hop,0.5889,0.7842,1084,p99 2.026 ms
+python,echo,"analog_echo(320.0, 0.35, 8, 3500.0)",1,call,54.5789,60.5136,5,279482 bytes
+python,echo,"analog_echo(375.0, 0.3, 8, 5000.0)",1,call,55.1368,59.3824,5,272978 bytes
+python,echo,"analog_echo(440.0, 0.3, 8, 3200.0)",1,call,62.2308,63.4801,5,319814 bytes
+python,echo,"analog_echo(550.0, 0.5, 8, 2800.0)",1,call,109.5084,128.9368,5,636668 bytes
+python,echo,"analog_echo(300.0, 0.6, 8, 2800.0)",1,call,61.9216,65.2828,5,348698 bytes
+python,build,wav_read 24-bit (pure Python),1,call,39.7602,40.7826,5,212208 samples
+python,build,read_wav 24-bit (numpy),1,call,1.5186,1.6578,5,same file: the numpy reader guitar_match already has
+python,build,"reverb_tail (480L Fat Plate, 2 s)",1,call,85.4665,101.1633,3,
+python,build,load_rigs (in-process lru cache warm),41,rigs,10.5533,10.5533,1,
+python,build,load_rigs (cold: echo scales rendered),41,rigs,5595.1828,5595.1828,1,
+python,build,_build_preset_and_tails (each preset),41,preset,0.5951,113.4178,41,sum 14.62 s for 41 presets
+python,calibrate,guitar_match.fingerprint(di-ref),1,call,209.3076,239.5927,3,15.0 s of DI
