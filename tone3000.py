@@ -14,6 +14,8 @@ Usage:
   uv run tone3000.py search <words> [--gear=...] [--arch=2|1|any]
   uv run tone3000.py models <tone_id> ...
   uv run tone3000.py check [rigs/NN-x.json ...]   validate + build in memory
+  uv run tone3000.py cached [words]   captures already downloaded (usable with no sign-in): tone, model, name
+  uv run tone3000.py auth           is TONE3000 signed in (downloads of new captures need it)
   uv run tone3000.py docs       regenerate rigs/RIGS.md (chains + capture links)
   uv run tone3000.py csv        print every preset's resolved tone.csv settings
   uv run tone3000.py csv --init [--force]   write rigs/tone.csv from the JSONs
@@ -51,6 +53,9 @@ import re
 import struct
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 import zlib
@@ -354,9 +359,137 @@ def model_file(model):
     path = CACHE / name
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(STORAGE + name, timeout=60) as resp:
-            atomic_write(path, resp.read())
+        try:
+            with urllib.request.urlopen(STORAGE + name, timeout=60) as resp:
+                data = resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (400, 401, 403):
+                raise
+            data = api_download(model)  # public storage closed (late 2026): the signed-in API route
+        atomic_write(path, data)
     return path.read_bytes()
+
+
+# --- TONE3000 API v1, signed in (https://www.tone3000.com/api) --------------------------------
+# Public storage refuses downloads since late 2026 (HTTP 403). The official route is the v1 API
+# with the owner's account: an OAuth device-flow sign-in (GuitarMood's VIBE panel, "Connect
+# TONE3000": a publishable key from tone3000.com/settings -> API Keys, then a code entered at
+# tone3000.com/activate) leaves an access + refresh token in AUTH_FILE (0600, on this machine
+# only). Downloads then send it as a Bearer token. Never print the tokens.
+
+API_V1 = "https://www.tone3000.com/api/v1"
+AUTH_FILE = Path(os.environ.get("TONE3000_AUTH") or Path.home() / ".config/guitarmood/tone3000.json")
+DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
+
+
+def _form_post(url, fields):
+    """POST x-www-form-urlencoded -> (HTTP status, JSON body)."""
+    data = urllib.parse.urlencode(fields).encode()
+    req = urllib.request.Request(url, data=data, headers={"content-type": "application/x-www-form-urlencoded",
+                                                          "accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.status, json.load(resp)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.load(e)
+        except ValueError:
+            return e.code, {"error": f"HTTP {e.code}"}
+
+
+def auth_state():
+    try:
+        return json.loads(AUTH_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_auth(state):
+    AUTH_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = AUTH_FILE.with_name(f".{AUTH_FILE.name}.{uuid.uuid4().hex}")
+    tmp.touch(mode=0o600)
+    tmp.write_text(json.dumps(state, indent=1))
+    tmp.replace(AUTH_FILE)
+    os.chmod(AUTH_FILE, 0o600)
+
+
+def _store_tokens(client_id, tokens):
+    save_auth({"client_id": client_id, "access_token": tokens["access_token"],
+               "refresh_token": tokens.get("refresh_token") or auth_state().get("refresh_token"),
+               "expires_at": time.time() + float(tokens.get("expires_in") or 3600), "scope": tokens.get("scope", "read")})
+
+
+def device_start(client_id):
+    """Step 1 of the device flow -> {device_code, user_code, verification_uri, verification_uri_complete,
+    expires_in, interval}. Raises ValueError with the API's error."""
+    status, body = _form_post(API_V1 + "/oauth/device_authorization", {"client_id": client_id})
+    if status != 200 or "device_code" not in body:
+        raise ValueError(body.get("error_description") or body.get("error") or f"HTTP {status}")
+    return body
+
+
+def device_poll(client_id, device_code):
+    """One poll -> "ok" (tokens saved), "pending", "slow_down", or an error code string."""
+    status, body = _form_post(API_V1 + "/oauth/token", {"grant_type": DEVICE_GRANT, "device_code": device_code,
+                                                        "client_id": client_id})
+    if status == 200 and "access_token" in body:
+        _store_tokens(client_id, body)
+        return "ok"
+    err = body.get("error", f"HTTP {status}")
+    return {"authorization_pending": "pending", "slow_down": "slow_down"}.get(err, err)
+
+
+def access_token():
+    """A valid access token (refreshed when it's about to expire), or None if not signed in."""
+    st = auth_state()
+    if not st.get("access_token"):
+        return None
+    if st.get("expires_at", 0) - 60 > time.time():
+        return st["access_token"]
+    if not st.get("refresh_token"):
+        return None
+    status, body = _form_post(API_V1 + "/oauth/token", {"grant_type": "refresh_token",
+                                                        "refresh_token": st["refresh_token"], "client_id": st["client_id"]})
+    if status != 200 or "access_token" not in body:
+        return None  # the refresh token expired: sign in again
+    _store_tokens(st["client_id"], body)
+    return body["access_token"]
+
+
+def api_download(model):
+    """A model's file through the v1 API with the owner's token (the plugin's own model_url form)."""
+    token = access_token()
+    if not token:
+        raise PermissionError("TONE3000 downloads need a sign-in: GuitarMood -> VIBE -> Connect TONE3000")
+    url = model["model_url"] if "/api/v1/" in model["model_url"] else f"{API_V1}/models/{model['id']}"
+    if not url.startswith("https://www.tone3000.com/"):
+        raise PermissionError(f"refusing to send the TONE3000 token to {url.split('/')[2]}")
+    req = urllib.request.Request(url, headers={"authorization": "Bearer " + token})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = resp.read()
+        kind = resp.headers.get_content_type()
+    if kind == "application/json":  # a model record, not the file: follow its model_url
+        rec = json.loads(data)
+        return api_download(dict(model, model_url=rec["model_url"]))
+    return data
+
+
+def cached_captures(words=()):
+    """Captures already in the local cache (no download needed): [(tone, model)] whose title, gear,
+    makes or model name contain every word."""
+    out = []
+    for path in sorted(CACHE.glob("tone-*.json")):
+        try:
+            tone = json.loads(path.read_text())
+        except ValueError:
+            continue
+        for m in tone.get("models", []):
+            if m.get("storage_name") and (CACHE / m["storage_name"]).exists():
+                hay = " ".join(str(x) for x in (tone.get("title"), tone.get("gear"), tone.get("makes"), tone.get("tags"),
+                                                 tone.get("username"), m.get("name"))).lower()
+                if all(w.lower() in hay for w in words):
+                    out.append((tone, m))
+    return out
 
 
 # --- preset construction -----------------------------------------------------------
@@ -2056,12 +2189,33 @@ def cli_docs(args):
     print(f"wrote {RIGS / 'RIGS.md'} ({len(rigs)} presets)")
 
 
+def cli_cached(words):
+    """Captures in the local cache: usable in a preset with no download (tone_id / model_id for the JSON)."""
+    hits = cached_captures(words)
+    for tone, m in hits:
+        gear = tone.get("gear") or ""
+        print(f"{tone['id']:>7} {m['id']:>8}  {gear:<8} {tone.get('title', '')[:44]:<44} | {m.get('name', '')[:40]}")
+    print(f"{len(hits)} cached capture(s)" + (f" matching {' '.join(words)}" if words else ""))
+
+
+def cli_auth():
+    st = auth_state()
+    if access_token():
+        print(f"TONE3000: signed in (token valid until {time.strftime('%Y-%m-%d %H:%M', time.localtime(auth_state()['expires_at']))});"
+              " new captures download through the API")
+    elif st:
+        print("TONE3000: the sign-in expired: GuitarMood -> VIBE -> Connect TONE3000")
+    else:
+        print("TONE3000: not signed in: only cached captures can be used (`tone3000.py cached`). "
+              "GuitarMood -> VIBE -> Connect TONE3000 enables downloads.")
+
+
 if __name__ == "__main__":
     cmd, args = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("map", [])
     commands = {
         "map": lambda: show_map(), "build": lambda: build(), "configure": lambda: configure(),
         "search": lambda: cli_search(args), "models": lambda: cli_models(args),
         "check": lambda: cli_check(args), "docs": lambda: cli_docs(args), "csv": lambda: cli_csv(args),
-        "tune": lambda: cli_tune(args),
+        "tune": lambda: cli_tune(args), "cached": lambda: cli_cached(args), "auth": lambda: cli_auth(),
     }
     commands.get(cmd, lambda: sys.exit(__doc__))()

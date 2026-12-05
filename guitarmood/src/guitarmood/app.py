@@ -17,8 +17,10 @@ Environment, for testing without the rig:
 
 import os
 import signal
+import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, QTimer, QUrl, Signal, Slot
@@ -26,8 +28,8 @@ from PySide6.QtGui import QFont, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow  # noqa: F401 - root objects come back as QQuickWindow
 
-from . import calibrate, covers, retune, theme, tuner
-from .board import Board
+from . import calibrate, covers, retune, theme, tuner, vibe
+from .board import Board, qr
 from .engine import Engine
 from .state import RigState
 
@@ -45,6 +47,9 @@ class Bridge(QObject):
     _adopt = Signal(object)
     guitarsChanged = Signal()
     tunerChanged = Signal()
+    vibeChanged = Signal()
+    _vibePatch = Signal(object)
+    _restartNow = Signal()
     _calib = Signal(object)
     _tuned = Signal(object)
 
@@ -65,6 +70,14 @@ class Bridge(QObject):
         self._adopt.connect(self._on_adopt)
         self._calib.connect(self._on_calib)
         self._tuned.connect(self._on_tuned)
+        self._vibePatch.connect(self._on_vibe_patch)
+        self._restartNow.connect(self.shutdown)
+        self._vibev = {"jobs": [], "selected": "", "log": [], "t3k": {"phase": "unknown"}, "busy": ""}
+        self.restart_to = None  # (bank, switch): set by an install; run() re-executes GuitarMood there
+        self._goto = os.environ.pop("GUITARMOOD_GOTO", "")  # after a restart: press this once live
+        self._vibeTimer = QTimer(self, interval=1000, timeout=self._vibe_poll)
+        self._vibeTimer.start()
+        threading.Thread(target=self._t3k_check, daemon=True, name="t3k-check").start()
         self.tuner = None  # the running tuner.Tuner while SW10 is on
         self._tunerv = {"on": False}
         self.calibration = None  # the running / last calibrate.Calibration
@@ -140,6 +153,107 @@ class Bridge(QObject):
         sw = next((s["sw"] for s in self.rig.snapshot()["switches"] if s["key"] == "tuner"), None)
         if sw:
             self.press(self.rig.bank, sw)
+
+    # ---------------------------------------------------------------- vibe (presets from a prompt)
+    @Property("QVariantMap", notify=vibeChanged)
+    def vibeState(self):
+        return self._vibev
+
+    def _on_vibe_patch(self, patch):
+        if "t3k" in patch:
+            patch = {**patch, "t3k": {**self._vibev.get("t3k", {}), **patch["t3k"]}}
+        self._vibev = {**self._vibev, **patch}
+        self.vibeChanged.emit()
+
+    def _vibe_poll(self):
+        """Once a second: the jobs and the selected job's log (jobs run detached, in their own process)."""
+        try:
+            jobs = vibe.jobs()[:12]
+        except Exception as e:  # noqa: BLE001
+            return self._on_vibe_patch({"error": f"{type(e).__name__}: {e}"})
+        sel = self._vibev.get("selected") or (jobs[0]["id"] if jobs else "")
+        rows = [{"id": j["id"], "prompt": j["prompt"], "kind": j["kind"], "state": j["state"],
+                 "elapsed": round(j.get("elapsed") or 0), "cost": j.get("cost") or 0,
+                 "result": j.get("result") or {}, "error": j.get("error", "")} for j in jobs]
+        self._on_vibe_patch({"jobs": rows, "selected": sel, "log": vibe.log(sel) if sel else []})
+
+    @Slot(str, str)
+    def vibeStart(self, prompt, kind):
+        prompt = prompt.strip()
+        if not prompt:
+            return
+        def run():
+            self._vibePatch.emit({"busy": "starting…", "error": ""})
+            try:
+                job = vibe.start(prompt, kind)
+                self._vibePatch.emit({"selected": job["id"], "busy": ""})
+            except Exception as e:  # noqa: BLE001
+                self._vibePatch.emit({"busy": "", "error": f"{type(e).__name__}: {e}"})
+        threading.Thread(target=run, daemon=True, name="vibe-start").start()
+
+    @Slot(str)
+    def vibeSelect(self, job_id):
+        self._on_vibe_patch({"selected": job_id, "log": vibe.log(job_id)})
+
+    @Slot(str)
+    def vibeCancel(self, job_id):
+        vibe.cancel(job_id)
+
+    @Slot(str)
+    def vibeDiscard(self, job_id):
+        threading.Thread(target=lambda: (vibe.discard(job_id), self._vibePatch.emit({"busy": ""})), daemon=True).start()
+        self._on_vibe_patch({"busy": "discarding…"})
+
+    @Slot(str)
+    def vibeInstall(self, job_id):
+        """Merge the job's PR, then close the rig, update this checkout and come back on the new
+        preset: run() re-executes GuitarMood, whose fresh start rebuilds presets and session."""
+        def run():
+            self._vibePatch.emit({"busy": "merging the PR…", "error": ""})
+            try:
+                bank, sw = vibe.install_steps(job_id)
+            except Exception as e:  # noqa: BLE001
+                return self._vibePatch.emit({"busy": "", "error": f"{type(e).__name__}: {e}"})
+            self.restart_to = (bank, sw)
+            self._vibePatch.emit({"busy": "restarting the rig on the new preset…"})
+            self._restartNow.emit()
+        threading.Thread(target=run, daemon=True, name="vibe-install").start()
+
+    # TONE3000 sign-in (device flow): downloads of new captures need it (tone3000.api_download)
+    def _t3k_check(self):
+        try:
+            ok = qr.t3k.access_token() is not None
+        except Exception:  # noqa: BLE001 - offline
+            ok = False
+        self._vibePatch.emit({"t3k": {"phase": "connected" if ok else "disconnected"}})
+
+    @Slot(str)
+    def t3kConnect(self, client_id):
+        client_id = client_id.strip()
+        if not client_id:
+            return
+        def run():
+            t3k = qr.t3k
+            try:
+                dev = t3k.device_start(client_id)
+            except Exception as e:  # noqa: BLE001
+                return self._vibePatch.emit({"t3k": {"phase": "error", "detail": str(e)}})
+            self._vibePatch.emit({"t3k": {"phase": "code", "code": dev["user_code"], "uri": dev["verification_uri"],
+                                          "uriComplete": dev.get("verification_uri_complete") or dev["verification_uri"]}})
+            subprocess.Popen(["xdg-open", dev.get("verification_uri_complete") or dev["verification_uri"]],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            interval, deadline = float(dev.get("interval", 5)), time.time() + float(dev.get("expires_in", 600))
+            while time.time() < deadline:
+                time.sleep(interval)
+                r = t3k.device_poll(client_id, dev["device_code"])
+                if r == "ok":
+                    return self._vibePatch.emit({"t3k": {"phase": "connected"}})
+                if r == "slow_down":
+                    interval += 5
+                elif r != "pending":
+                    return self._vibePatch.emit({"t3k": {"phase": "error", "detail": r}})
+            self._vibePatch.emit({"t3k": {"phase": "error", "detail": "the code expired: connect again"}})
+        threading.Thread(target=run, daemon=True, name="t3k-connect").start()
 
     # ---------------------------------------------------------------- guitars
     @Property("QVariantMap", notify=guitarsChanged)
@@ -348,6 +462,11 @@ class Bridge(QObject):
     def _on_status(self, patch):
         self._statusv = {**self._statusv, **patch}
         self.statusChanged.emit()
+        if self._goto and patch.get("engine") in ("live", "demo"):  # back from an install: land on the new preset
+            bank, _, sw = self._goto.partition(",")
+            self._goto = ""
+            if bank.isdigit() and sw.isdigit():
+                QTimer.singleShot(1500, lambda: self.press(int(bank), int(sw)))
         if "rigRestarted" in patch:  # a fresh session: fresh board state, then back to where we were
             self.rig = RigState(self.board)
             self._dirty = True
@@ -389,6 +508,8 @@ def run():
         signal.signal(sig, lambda *_: bridge.shutdown())
     if os.environ.get("GUITARMOOD_PANEL") == "guitars":  # tests / snapshots: open the guitar panel
         engine.rootObjects()[0].setProperty("guitarsOpen", True)
+    if os.environ.get("GUITARMOOD_PANEL") == "vibe":  # tests / snapshots
+        engine.rootObjects()[0].setProperty("vibeOpen", True)
     if os.environ.get("GUITARMOOD_SEARCH") is not None:  # tests / snapshots: open search with this query
         def search():
             win = engine.rootObjects()[0]
@@ -423,6 +544,15 @@ def run():
             bridge._dirty = True
         threading.Thread(target=fetch, daemon=True, name="covers").start()
     code = app.exec()
+    if bridge.restart_to is not None:  # an installed vibe: update this checkout and start again on it
+        try:
+            vibe.update_launcher()
+        except Exception as e:  # noqa: BLE001 - start anyway, on what's here
+            print(f"GuitarMood: {e}", file=sys.stderr)
+        bank, sw = bridge.restart_to
+        if bank is not None and sw is not None:
+            os.environ["GUITARMOOD_GOTO"] = f"{bank},{sw}"
+        os.execv(sys.executable, [sys.executable, *sys.argv])
     if bridge.calibration:  # never leave a pw-record behind (a snapshot exits without shutdown())
         bridge.calibration.cancel()
         bridge.calibration._stop_proc()
