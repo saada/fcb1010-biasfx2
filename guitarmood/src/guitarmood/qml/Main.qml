@@ -26,7 +26,8 @@ Window {
     readonly property bool shifted: !!pitch && pitch.st !== 0
     property bool guitarsOpen: false
     property bool searchOpen: false
-    readonly property bool typing: guitarPanel.typing || searchPanel.typing
+    property bool vibeOpen: false
+    readonly property bool typing: guitarPanel.typing || searchPanel.typing || vibePanel.typing
     function openSearch() { searchOpen = true; searchPanel.open() }
     function retune(step) {  // [ and ]: one choice down / up
         if (!pitch) return
@@ -88,6 +89,8 @@ Window {
     }
     Shortcut { sequence: "T"; enabled: !win.typing; onActivated: rig.toggleTuner() }
     Shortcut { sequences: ["/", "Ctrl+K", "Ctrl+F"]; enabled: !win.typing && !win.searchOpen; onActivated: win.openSearch() }
+    Shortcut { sequence: "V"; enabled: !win.typing; onActivated: win.vibeOpen = !win.vibeOpen }
+    Shortcut { sequence: "Escape"; enabled: win.vibeOpen && !win.typing; onActivated: win.vibeOpen = false }
     Shortcut { sequence: "Escape"; enabled: win.guitarsOpen; onActivated: if (!rig.guitars.calibration || rig.guitars.calibration.phase !== "listening") win.guitarsOpen = false }
 
     // ------------------------------------------------------------------ full board
@@ -152,6 +155,33 @@ Window {
                             font { family: rig.font; pixelSize: 16 * win.u }
                             elide: Text.ElideRight
                         }
+                    }
+                    Rectangle {  // VIBE: new presets / albums / banks from a prompt (V)
+                        id: vibeBtn
+                        Layout.preferredWidth: vibeRow.implicitWidth + 22 * win.u
+                        Layout.preferredHeight: vibeRow.implicitHeight + 14 * win.u
+                        radius: 8 * win.u
+                        readonly property bool busy: !!rig.vibeState.jobs && rig.vibeState.jobs.some(j => j.state === "running")
+                        readonly property bool ready: !!rig.vibeState.jobs && rig.vibeState.jobs.some(j => j.state === "done")
+                        color: vibeHit.containsMouse ? win.c.lighter_background : Qt.rgba(win.c.magenta.r, win.c.magenta.g, win.c.magenta.b, 0.12)
+                        border.width: Math.max(1, win.u)
+                        border.color: win.c.magenta
+                        Row {
+                            id: vibeRow
+                            anchors.centerIn: parent
+                            spacing: 6 * win.u
+                            Text {
+                                text: "✦"; color: win.c.magenta; font { family: rig.font; pixelSize: 16 * win.u; bold: true }
+                                RotationAnimation on rotation { running: vibeBtn.busy; from: 0; to: 360; duration: 2400; loops: Animation.Infinite }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: vibeBtn.busy ? "VIBING…" : vibeBtn.ready ? "VIBE · ready" : "VIBE"
+                                color: win.c.foreground
+                                font { family: rig.font; pixelSize: 13 * win.u; bold: true; letterSpacing: 1.5 * win.u }
+                            }
+                        }
+                        MouseArea { id: vibeHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.vibeOpen = true }
                     }
                     Rectangle {  // search every bank (/ or Ctrl+K)
                         Layout.preferredWidth: searchRow.implicitWidth + 22 * win.u
@@ -460,7 +490,7 @@ Window {
                         elide: Text.ElideRight
                     }
                     Text {
-                        text: "click a pedal or press 1–0 · ↑↓ bank · [ ] tuning · T tuner · G guitars · / search · close to stop the rig"
+                        text: "click a pedal or press 1–0 · ↑↓ bank · [ ] tuning · T tuner · G guitars · / search · V vibe · close to stop the rig"
                         color: win.c.dark_foreground
                         font { family: rig.font; pixelSize: 14 * win.u }
                     }
@@ -618,6 +648,15 @@ Window {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ vibe
+    VibePanel {
+        id: vibePanel
+        anchors.fill: parent
+        visible: win.vibeOpen
+        c: win.c; u: win.compact ? win.u * 0.9 : win.u * 1.1; fontFamily: rig.font
+        onClose: win.vibeOpen = false
     }
 
     // ------------------------------------------------------------------ search

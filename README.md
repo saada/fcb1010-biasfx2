@@ -177,6 +177,24 @@ it again only focuses the window, so there is never a second rig.
   - **Bank names:** each bank has a display name and a tagline (`guitarmood/src/guitarmood/bank_names.json`,
     keyed by its rig.py title): Guitar Heroes, Arena Rock, Chorus & Jangle, Alt & Beyond, Modern
     Metal, Legends, Iron Maiden, Dream Theater. They lead the header and the setlist.
+  - **VIBE (V, or ✦ VIBE in the top bar):** describe a **song**, an **album preset** or a **whole
+    bank**. Claude Opus builds it the way every preset here was built (`vibe.py`):
+    - It researches the record's rig with sources, picks captures, writes the preset (with `record`,
+      voicing and album), levels it with rigsim (−14 LUFS, cleans −15, LEAD +2.5–3 dB), places it
+      on a free switch or a new bank, runs the tests, and opens a PR.
+    - Each job runs headless (`claude -p --model opus`) in its own worktree on a `vibe/…` branch. It's
+      detached, so it keeps going if GuitarMood closes, and the panel shows its live log.
+    - The agent works from a tool allowlist. It can never build, touch the live rig, send MIDI or
+      merge.
+    - **Install & play it** merges the PR, closes the rig, updates this checkout and restarts
+      GuitarMood on the new preset (the restart rebuilds presets and session). **Discard** closes the
+      PR and removes the branch. One job runs at a time, and a song takes Opus roughly 10–25 minutes.
+    - **TONE3000 sign-in:** the catalog's public storage refuses downloads since late 2026 (HTTP 403).
+      Without a sign-in, vibes use the captures already downloaded (`uv run tone3000.py cached`). To
+      unlock the whole catalog, paste a publishable key (tone3000.com/settings → API Keys) into
+      the panel's **Connect** and enter the code it shows at tone3000.com/activate (OAuth device
+      flow). The tokens stay in `~/.config/guitarmood/tone3000.json` (0600), and `tone3000.py` sends
+      them only to tone3000.com when a capture isn't cached. `uv run tone3000.py auth` shows the state.
   - **Search (/ or Ctrl+K, or SEARCH in the top bar):** finds any scene or song across the banks by
     song, artist, album, year, bank or preset (every word must match). ↑↓ choose, **Enter** loads
     that bank and presses that switch, exactly as the pedal would. Esc closes.
