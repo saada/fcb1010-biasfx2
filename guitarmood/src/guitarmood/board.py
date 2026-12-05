@@ -100,6 +100,7 @@ class Board:
     def __init__(self):
         self.rigs = {r["pc"]: r for r in t3k.load_rigs()}
         self.settings = qr.song_settings()  # heavy PC -> (solo echo ms, harmony scale)
+        self.chorus, self.vibe = qr.chorus_settings(), qr.vibe_settings()  # per-song DAW settings (the pedalboard's knobs)
         self.banks = {}
         self.song_pc = {}  # song PC -> (bank, sw)
         self.heavy_pc = {}  # scene bank heavy PC -> bank
