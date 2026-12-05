@@ -147,3 +147,22 @@ def test_a_failed_restart_is_an_error_not_a_dead_thread(sheet, monkeypatch):
         eng._retune(1)
     assert "up" not in steps
     assert statuses[-1] == {"engine": "error", "detail": "Qtractor still running (a dialog may be open)"}
+
+
+def test_a_fresh_start_installs_the_presets_first(monkeypatch):
+    """A merged rigs/ change goes live on the next launch: build the presets, then the session."""
+    steps = []
+    monkeypatch.delenv("GUITARMOOD_NO_BUILD", raising=False)
+    monkeypatch.setattr(qr, "pid", lambda: None)
+    monkeypatch.setattr(t3k, "build", lambda: steps.append("presets"))
+    monkeypatch.setattr(qr, "up", lambda helper=True: steps.append("up"))
+    monkeypatch.setattr(qr, "qtractor_port", lambda: None)
+    monkeypatch.setattr(engine_mod.time, "sleep", lambda s: None)
+    statuses = []
+    eng = engine_mod.Engine(statuses.append, lambda ev: None, lambda daw: None, no_rig=True)
+    eng._bring_up()
+    assert steps == ["presets", "up"]
+    monkeypatch.setattr(t3k, "build", lambda: (_ for _ in ()).throw(SystemExit("TONE3000 is running — quit it first.")))
+    steps.clear()
+    eng._bring_up()
+    assert steps == ["up"] and any("presets not rebuilt" in s.get("warning", "") for s in statuses)

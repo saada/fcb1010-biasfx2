@@ -171,6 +171,10 @@ it again only focuses the window, so there is never a second rig.
   every preset load puts them back to the preset's state. A scene is read from the CC 81 that
   ends each scene switch's burst. The FCB's UP/DOWN send no MIDI, so the bank shown is the one
   your last press came from.
+- **Self-installing:** a fresh start (not a joined rig) first rebuilds the TONE3000 presets from
+  `rigs/` and `tone.csv` (`tone3000.build`, cached, about 2 s), then the session. A merged preset
+  change is live on the next launch. If the build fails, the rig starts on the installed presets
+  and the footer says why. `GUITARMOOD_NO_BUILD=1` skips it.
 - **Clean shutdown:** closing the window, logging out (SIGTERM) or Ctrl-C all close the
   tuner, save the session (SIGUSR1) and quit Qtractor.
 
