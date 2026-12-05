@@ -1,9 +1,9 @@
 {
   "_doc": "GuitarMood's display names for the banks: keyed by the bank's title in rig.py BANK_NAMES (so renumbering banks never loses a name). name = what the header and setlist lead with; tagline = the line under it.",
-  "Dream Theater": {"name": "Dream Theater", "tagline": "Petrucci · Images and Words to Train of Thought"},
+  "Dream Theater": {"name": "Dream Theater", "tagline": "Images and Words · Train of Thought · LEAD and DELAY pedals"},
   "Images and Words": {"name": "Images and Words", "tagline": "Dream Theater, 1992 · Petrucci's Mesa and the 2290"},
   "Train of Thought": {"name": "Train of Thought", "tagline": "Dream Theater, 2003 · one Road King, one 4x12"},
-  "Maiden": {"name": "Iron Maiden", "tagline": "Brave New World era · three guitars, twin leads, cleans"},
+  "Maiden": {"name": "Iron Maiden", "tagline": "Brave New World era · LEAD and DELAY pedals, twin-lead harmony"},
   "80s": {"name": "Arena Rock", "tagline": "Van Halen · Def Leppard · U2"},
   "80s Clean": {"name": "Chorus & Jangle", "tagline": "Whitesnake · Tears for Fears · The Police · The Smiths"},
   "Variety": {"name": "Alt & Beyond", "tagline": "Pink Floyd · Radiohead · Nirvana · Periphery · Prince"},

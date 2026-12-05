@@ -262,5 +262,5 @@ def test_banks_have_display_names_and_search_finds_presets_across_banks():
     idx = board.index()
     hit = [e for e in idx if all(w in e["text"] for w in ("ozzy", "1980"))]
     assert [e["label"] for e in hit] == ["Crazy Train"] and hit[0]["bankName"] == "Guitar Heroes"
-    assert {e["kind"] for e in idx} == {"song", "scene"}
+    assert {e["kind"] for e in idx} <= {"song", "scene"} and len(idx) >= 30  # Maiden plays songs since D41
     assert all(1 <= e["sw"] <= 5 for e in idx)
