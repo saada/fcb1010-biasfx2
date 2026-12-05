@@ -25,7 +25,7 @@ def saved(tmp_path, monkeypatch):
 def test_shipped_guitars_reference_first_and_no_measurements():
     ids = [g["id"] for g in guitars.load_all()]
     assert ids[0] == guitars.REFERENCE == "jp70"
-    assert {"boden-n27-voice1", "boden-n27-voice2"} <= set(ids)
+    assert {"boden-n27", "boden-n27"} <= set(ids)
     assert not any("." in i for i in ids), "fingerprints/takes are not guitars"
     assert guitars.active_id() == "jp70"  # nothing picked yet: the reference
     assert guitars.get("jp70")["match"] == guitars.flat_match()
@@ -37,16 +37,16 @@ def test_bands_are_tone3000s():
 
 
 def test_saving_a_shipped_guitar_overrides_it_and_delete_resets_it(saved):
-    g = guitars.get("boden-n27-voice2")
+    g = guitars.get("boden-n27")
     out = guitars.save(g | {"match": {"gain_db": 3.04, "eq_db": [0, 0, 0, 0, -9, 1]}})
     assert out["origin"] == "saved" and out["shipped"]
     assert out["match"] == {"gain_db": 3.0, "eq_db": [0, 0, 0, 0, -6.0, 1.0]}  # clamped to the voicing cap
-    assert not (guitars.SHIPPED / "boden-n27-voice2.json").read_text().count("3.0"), "the repo file is untouched"
-    guitars.set_active("boden-n27-voice2")
+    assert not (guitars.SHIPPED / "boden-n27.json").read_text().count("3.0"), "the repo file is untouched"
+    guitars.set_active("boden-n27")
     assert guitars.active()["match"]["gain_db"] == 3.0
-    guitars.delete("boden-n27-voice2")
-    assert guitars.get("boden-n27-voice2")["match"] == guitars.flat_match()
-    assert guitars.active_id() == "boden-n27-voice2"  # still there, back to its shipped profile
+    guitars.delete("boden-n27")
+    assert guitars.get("boden-n27")["match"] == guitars.flat_match()
+    assert guitars.active_id() == "boden-n27"  # still there, back to its shipped profile
 
 
 def test_new_guitars_get_fresh_ids_and_deleting_the_active_one_falls_back(saved):
@@ -90,8 +90,8 @@ def test_match_ccs_are_free():
 
 # ------------------------------------------------------------------ the session
 def test_the_session_starts_with_the_active_guitar_first_on_the_heavy_track(saved):
-    guitars.save(guitars.get("boden-n27-voice2") | {"match": {"gain_db": -2.5, "eq_db": [0, 0, 0, 0, -3, 0]}})
-    guitars.set_active("boden-n27-voice2")
+    guitars.save(guitars.get("boden-n27") | {"match": {"gain_db": -2.5, "eq_db": [0, 0, 0, 0, -3, 0]}})
+    guitars.set_active("boden-n27")
     root = ET.fromstring(qr.session_xml(tails={}).split("\n", 2)[2])
     heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
     labels = [p.findtext("label") for p in heavy.find("plugins").findall("plugin")]
@@ -187,15 +187,15 @@ def test_a_calibration_listens_measures_and_saves(saved, tmp_path, monkeypatch):
         if p["phase"] in ("done", "error", "cancelled"):
             done.set()
 
-    cal = calibrate.Calibration("boden-n27-voice2", progress, play_seconds=999).start()
+    cal = calibrate.Calibration("boden-n27", progress, play_seconds=999).start()
     assert done.wait(30)
     assert [e["phase"] for e in events][-2:] == ["analysing", "done"], events[-1]
     assert any(e["phase"] == "listening" and e["note"] for e in events), "the panel shows the note being played"
     r = events[-1]["result"]
     assert r["level_db"] == pytest.approx(-6.0, abs=1.0) and r["quality"] == "good"
-    saved_g = calibrate.apply(r, guitars.get("boden-n27-voice2"))
+    saved_g = calibrate.apply(r, guitars.get("boden-n27"))
     assert saved_g["match"]["gain_db"] == pytest.approx(6.0, abs=1.0) and saved_g["calibration"]["mode"] == "level"
-    new = calibrate.apply(r, guitars.get("boden-n27-voice2"), name="Boden neck, Voice 1")
+    new = calibrate.apply(r, guitars.get("boden-n27"), name="Boden neck, Voice 1")
     assert new["id"] == "boden-neck-voice-1" and new["strings"] == 7 and new["name"] == "Boden neck, Voice 1"
     assert cal.proc.poll() is not None, "no capture left running"
 
@@ -230,3 +230,27 @@ def test_profiles_are_valid_json_with_sources():
         data = json.loads(path.read_text())
         if "." not in path.stem:
             assert data["id"] == path.stem and data["name"] and data["sources"]
+
+
+def test_one_guitar_with_two_voices_each_with_its_own_match(saved):
+    g = guitars.get("boden-n27")
+    assert [v["id"] for v in g["voices"]] == ["voice1", "voice2"] and g["voice"] == "voice2"
+    guitars.save(g | {"match": {"gain_db": 4.0, "eq_db": [0] * 6}})  # calibrated on Voice 2
+    guitars.set_voice("boden-n27", "voice1")
+    assert guitars.get("boden-n27")["match"]["gain_db"] == 0.0  # Voice 1: still its own (flat)
+    guitars.save(guitars.get("boden-n27") | {"match": {"gain_db": 7.5, "eq_db": [0] * 6}})
+    guitars.set_voice("boden-n27", "voice2")
+    assert guitars.get("boden-n27")["match"]["gain_db"] == 4.0
+    guitars.set_voice("boden-n27", "voice1")
+    assert guitars.get("boden-n27")["match"]["gain_db"] == 7.5
+    with pytest.raises(KeyError):
+        guitars.set_voice("boden-n27", "voice9")
+
+
+def test_the_old_two_profiles_carry_over(saved):
+    """A rig that had 'boden-n27-voice1' picked comes back on the one Boden, on Voice 1, with its photo."""
+    saved.mkdir(parents=True, exist_ok=True)
+    (saved / "active").write_text("boden-n27-voice1\n")
+    (saved / "boden-n27-voice1.png").write_bytes(b"png")
+    assert guitars.active_id() == "boden-n27" and guitars.active()["voice"] == "voice1"
+    assert guitars.image_for(guitars.active()).name == "boden-n27-voice1.png"

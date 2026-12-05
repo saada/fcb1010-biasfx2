@@ -66,12 +66,45 @@ def clean_match(match):
     return {"gain_db": clamp(match.get("gain_db", 0.0), GAIN_LIMIT), "eq_db": [clamp(g, EQ_LIMIT) for g in eq]}
 
 
+def resolve(data):
+    """A guitar with `voices` (one instrument, several sounds: a push/pull voice knob, a coil
+    split) plays the selected voice: its match, setting and calibration become the guitar's."""
+    voices = data.get("voices") or []
+    if voices:
+        v = next((x for x in voices if x.get("id") == data.get("voice")), voices[0])
+        data["voice"] = v["id"]
+        data["match"] = v.get("match") or flat_match()
+        data["setting"] = v.get("setting", v.get("name", ""))
+        if v.get("calibration"):
+            data["calibration"] = v["calibration"]
+        else:
+            data.pop("calibration", None)
+    data["match"] = clean_match(data.get("match"))
+    return data
+
+
 def _read(path, origin):
     data = json.loads(path.read_text())
     data["id"] = data.get("id") or path.stem
-    data["match"] = clean_match(data.get("match"))
     data["origin"] = origin
-    return data
+    return resolve(data)
+
+
+def _raw(gid):
+    """A guitar's file as stored (saved copy over shipped), voices unresolved; None if unknown."""
+    for folder in (user_dir(), SHIPPED):
+        path = folder / f"{gid}.json"
+        if path.is_file():
+            return json.loads(path.read_text())
+    return None
+
+
+def alias(gid):
+    """(guitar id, voice id) for an old id a guitar replaced (e.g. boden-n27-voice2), else None."""
+    for g in load_all():
+        if gid in (g.get("aliases") or {}):
+            return g["id"], g["aliases"][gid]
+    return None
 
 
 def load_all():
@@ -104,7 +137,11 @@ def image_for(guitar):
         path = Path(img).expanduser()
         path = path if path.is_absolute() else folder / path
         return path if path.is_file() else None
-    return next((folder / f"{guitar['id']}{ext}" for ext in IMAGE_TYPES if (folder / f"{guitar['id']}{ext}").is_file()), None)
+    for gid in (guitar["id"], *(guitar.get("aliases") or {})):  # a merged profile keeps its old photo
+        hit = next((folder / f"{gid}{ext}" for ext in IMAGE_TYPES if (folder / f"{gid}{ext}").is_file()), None)
+        if hit:
+            return hit
+    return None
 
 
 def get(gid):
@@ -114,7 +151,20 @@ def get(gid):
 def active_id():
     path = user_dir() / "active"
     gid = path.read_text().strip() if path.exists() else ""
+    if gid and not get(gid) and (hit := alias(gid)):  # a merged profile: carry the pick (and its voice) over
+        set_voice(*hit)
+        set_active(hit[0])
+        gid = hit[0]
     return gid if gid and get(gid) else REFERENCE
+
+
+def set_voice(gid, voice_id):
+    """Pick the voice a guitar with `voices` plays (stored in its saved copy)."""
+    raw = _raw(gid)
+    if not raw or not any(v.get("id") == voice_id for v in raw.get("voices") or []):
+        raise KeyError(f"'{gid}' has no voice '{voice_id}'")
+    raw["voice"] = voice_id
+    _write(user_dir() / f"{gid}.json", json.dumps(raw, indent=2) + "\n")
 
 
 def active():
@@ -135,10 +185,21 @@ def set_active(gid):
 
 
 def save(guitar):
-    """Write a guitar to the saved folder (never the repo) and return it as load_all() will."""
+    """Write a guitar to the saved folder (never the repo) and return it as load_all() will. A guitar
+    with voices stores its match and calibration in the selected voice."""
     g = {k: v for k, v in guitar.items() if k not in ("origin", "shipped", "error")}
     g["id"] = g.get("id") or slug(g.get("name", "guitar"))
     g["match"] = clean_match(g.get("match"))
+    if g.get("voices"):
+        raw = _raw(g["id"]) or g
+        voices = [dict(v) for v in raw.get("voices") or g["voices"]]
+        for v in voices:
+            if v.get("id") == g.get("voice"):
+                v["match"] = g["match"]
+                if g.get("calibration"):
+                    v["calibration"] = g["calibration"]
+        g = {k: v for k, v in g.items() if k not in ("match", "calibration", "setting")}
+        g["voices"] = voices
     g["saved_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     _write(user_dir() / f"{g['id']}.json", json.dumps(g, indent=2) + "\n")
     return get(g["id"])
