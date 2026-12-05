@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Rust vs Bun vs Python · GuitarMood control plane (D43)</title>
+<style>
+.viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#3a3a3a}
+body{margin:0;background:var(--surface-1);color:var(--text-primary);font:14px/1.45 ui-sans-serif,system-ui,sans-serif}
+.wrap{max-width:1220px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 4px} .lede{color:var(--text-secondary);margin:0 0 18px}
+.verdict{background:var(--surface-2);border-radius:12px;padding:14px 18px;margin:0 0 22px;font-size:15px}
+.legend{margin:6px 0 18px} .key{margin-right:18px;color:var(--text-secondary)} .key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.chart,.diagram{margin:0;background:var(--surface-2);border-radius:12px;padding:14px 16px}
+figcaption{margin-bottom:6px} .unit{color:var(--text-secondary);font-size:12px;margin-left:6px}
+.note{color:var(--text-secondary);font-size:12.5px;margin:6px 0 0}
+svg text{fill:var(--text-primary);font:13px ui-sans-serif,system-ui,sans-serif}
+.lab{font-weight:600} .sub{fill:var(--text-secondary);font-size:11px} .val{font-variant-numeric:tabular-nums}
+.axis{stroke:var(--grid);stroke-width:1} .hit{fill:transparent} .bar:hover .hit{fill:#ffffff0d}
+.lane{fill:none;stroke-width:1.5} .lane.audio{stroke:#338ced66} .lane.ctrl{stroke:#00a88866}
+.lanelab{fill:var(--text-secondary);font-size:11.5px;letter-spacing:1.5px}
+.box rect{fill:#2a2a2a;stroke:#4a4a4a} .box.py rect{stroke:#00a888} .box text{text-anchor:middle;font-weight:600} .box text.s{font-weight:400;fill:var(--text-secondary);font-size:11.5px}
+.flow{stroke:#9c9c9c;stroke-width:2;fill:none} .ctl{stroke:#00a888;stroke-width:2;fill:none;stroke-dasharray:5 4}
+table{border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums} td,th{padding:6px 14px;border-bottom:1px solid var(--grid);text-align:right} td:first-child,th:first-child{text-align:left;color:var(--text-secondary)}
+details{margin-top:22px} summary{cursor:pointer;color:var(--text-secondary)}
+</style></head><body class="viz-root"><div class="wrap">
+<h1>Rust vs Bun vs Python</h1>
+<p class="lede">GuitarMood's control plane on the rig's own laptop (i7-1365U, 92–100 °C), experiments D43. Every port produced byte-identical output.</p>
+<div class="verdict"><b>Verdict:</b> nothing Python does here is audible. A press reaches Qtractor in 0.17 ms (Rust/Bun 0.03 ms), and audio moves in 10.67 ms blocks. Python's real costs were a library bug and an endless UI animation, both fixed today. What's left is offline: slow pure-Python build loops (numpy fixes most of it) and 2.8 s of imports at launch.</div>
+<figure class="diagram"><figcaption><b>Where each language actually runs</b> <span class="unit">audio never touches Python</span></figcaption>
+<svg viewBox="0 0 1180 300" width="1180" height="300" role="img" aria-label="signal and control paths">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9c9c9c"/></marker></defs>
+<rect x="10" y="24" width="1160" height="110" rx="14" class="lane audio"/><text x="1154" y="48" class="lanelab" text-anchor="end">AUDIO PATH · C++ only · one 10.67 ms block at a time</text>
+<rect x="10" y="160" width="1160" height="128" rx="14" class="lane ctrl"/><text x="1154" y="184" class="lanelab" text-anchor="end">CONTROL PLANE · Python today (Rust / Bun ports measured)</text>
+<g class="box"><rect x="36" y="64" width="150" height="56" rx="10"/><text x="111" y="88">Guitar</text><text x="111" y="106" class="s">Scarlett in</text></g>
+<g class="box"><rect x="246" y="64" width="210" height="56" rx="10"/><text x="351" y="88">Qtractor</text><text x="351" y="106" class="s">match · whammy · wah · tails</text></g>
+<g class="box"><rect x="516" y="64" width="230" height="56" rx="10"/><text x="631" y="88">TONE3000</text><text x="631" y="106" class="s">NAM amps + IRs (CLAP)</text></g>
+<g class="box"><rect x="806" y="64" width="170" height="56" rx="10"/><text x="891" y="88">Limiter → out</text><text x="891" y="106" class="s">Scarlett out</text></g>
+<path d="M186,92 H240" class="flow" marker-end="url(#a)"/><path d="M456,92 H510" class="flow" marker-end="url(#a)"/><path d="M746,92 H800" class="flow" marker-end="url(#a)"/>
+<g class="box py"><rect x="36" y="200" width="150" height="70" rx="10"/><text x="111" y="228">FCB1010</text><text x="111" y="248" class="s">your feet</text></g>
+<g class="box py"><rect x="246" y="200" width="210" height="70" rx="10"/><text x="351" y="224">Router</text><text x="351" y="244" class="s">address → layout → MIDI</text><text x="351" y="260" class="s">0.17 ms (Rust 0.03)</text></g>
+<g class="box py"><rect x="516" y="200" width="230" height="70" rx="10"/><text x="631" y="224">GuitarMood UI</text><text x="631" y="244" class="s">Qt QML · pedalboard · tuner</text><text x="631" y="260" class="s">2.7 % of a core idle</text></g>
+<g class="box py"><rect x="806" y="200" width="170" height="70" rx="10"/><text x="891" y="224">Offline tools</text><text x="891" y="244" class="s">preset build · rigsim</text><text x="891" y="260" class="s">vibe · calibration</text></g>
+<path d="M186,235 H240" class="flow" marker-end="url(#a)"/><path d="M351,200 V126" class="ctl" marker-end="url(#a)"/>
+<text x="362" y="160" class="s" text-anchor="start">MIDI into the next block</text>
+<path d="M456,235 H510" class="flow" marker-end="url(#a)"/>
+<g class="box"><rect x="1010" y="64" width="150" height="56" rx="10"/><text x="1085" y="88">Speakers</text><text x="1085" y="106" class="s">what you hear</text></g>
+<path d="M976,92 H1004" class="flow" marker-end="url(#a)"/>
+</svg></figure>
+<div class="legend"><span class="key"><i style="background:#338ced"></i>Rust</span><span class="key"><i style="background:#e76624"></i>Bun (compiled)</span><span class="key"><i style="background:#00a888"></i>Python</span><span class="key"><i style="background:#6b6b6b"></i>before a fix</span><span class="key"><i style="background:#8a8a8a"></i>other toolkit</span></div>
+<div class="grid">
+<figure class="chart"><figcaption><b>Stomp → Qtractor, typical press (p50)</b> <span class="unit">µs · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="Stomp → Qtractor, typical press (p50)">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 29.2 µs</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h43.4245939675174 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-43.4245939675174 z" fill="#338ced"/><text x="225.4245939675174" y="31" class="val">29.2</text></g>
+<g class="bar"><title>Bun (AOT): 32.1 µs</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><path d="M170,52 h48.13457076566125 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-48.13457076566125 z" fill="#e76624"/><text x="230.13457076566124" y="65" class="val">32.1</text></g>
+<g class="bar"><title>Python: 172.4 µs</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><path d="M170,86 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#00a888"/><text x="458.0" y="99" class="val">172.4</text></g>
+</svg>
+<p class="note">Audio is applied once per <b>10,670 µs</b> block. Even Python's 172 µs is 1.6 % of one block; a raw cable with no router: 3 µs.</p>
+</figure><figure class="chart"><figcaption><b>Stomp → Qtractor, slow presses (p99)</b> <span class="unit">µs · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="Stomp → Qtractor, slow presses (p99)">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 253 µs</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h55.13188647746244 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-55.13188647746244 z" fill="#338ced"/><text x="237.13188647746244" y="31" class="val">253</text></g>
+<g class="bar"><title>Bun (AOT): 252 µs</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><path d="M170,52 h54.898163606010016 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-54.898163606010016 z" fill="#e76624"/><text x="236.89816360601003" y="65" class="val">252</text></g>
+<g class="bar"><title>Python: 1198 µs</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><path d="M170,86 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#00a888"/><text x="458.0" y="99" class="val">1198</text></g>
+</svg>
+<p class="note">1 press in 100 is slower than this. Python's p99 ran with a Plex transcode in the background (Rust's ran before it), so its tail is inflated.</p>
+</figure><figure class="chart"><figcaption><b>CPU spent per press</b> <span class="unit">µs · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="CPU spent per press">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 22.1 µs</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h24.333333333333332 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-24.333333333333332 z" fill="#338ced"/><text x="206.33333333333334" y="31" class="val">22.1</text></g>
+<g class="bar"><title>Bun (AOT): 29.2 µs</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><path d="M170,52 h33.43589743589744 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-33.43589743589744 z" fill="#e76624"/><text x="215.43589743589743" y="65" class="val">29.2</text></g>
+<g class="bar"><title>Python: 218.4 µs</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><path d="M170,86 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#00a888"/><text x="458.0" y="99" class="val">218.4</text></g>
+</svg>
+</figure><figure class="chart"><figcaption><b>Router idle CPU</b> <span class="unit">% of a core · lower is better</span></figcaption>
+<svg viewBox="0 0 560 162" width="560" height="162" role="img" aria-label="Router idle CPU">
+<line x1="170" y1="10" x2="170" y2="156" class="axis"/>
+<g class="bar"><title>Rust: 0.011 % of a core</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h-2.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h--2.0 z" fill="#338ced"/><text x="180.0" y="31" class="val">0.011</text></g>
+<g class="bar"><title>Bun (AOT): 0.02 % of a core</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><path d="M170,52 h-0.9680563075257171 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h--0.9680563075257171 z" fill="#e76624"/><text x="181.03194369247427" y="65" class="val">0.02</text></g>
+<g class="bar"><title>Python: 0.08 % of a core — poll fixed (live now)</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><text x="160" y="109" text-anchor="end" class="sub">poll fixed (live now)</text><path d="M170,86 h8.127774769897131 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-8.127774769897131 z" fill="#00a888"/><text x="190.12777476989714" y="99" class="val">0.08</text></g>
+<g class="bar"><title>Python, before: 1.847 % of a core — alsa-midi poll bug</title><rect x="164" y="112" width="396" height="34" class="hit"/><text x="160" y="131" text-anchor="end" class="lab">Python, before</text><text x="160" y="143" text-anchor="end" class="sub">alsa-midi poll bug</text><path d="M170,120 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#6b6b6b"/><text x="458.0" y="133" class="val">1.847</text></g>
+</svg>
+<p class="note">The 1.85 % was a library bug (seconds passed as milliseconds), not Python. Fixed today (PR #45).</p>
+</figure><figure class="chart"><figcaption><b>Router startup</b> <span class="unit">ms · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="Router startup">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 1.8 ms</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h0.003177124702144596 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-0.003177124702144596 z" fill="#338ced"/><text x="182.00317712470215" y="31" class="val">1.8</text></g>
+<g class="bar"><title>Bun (AOT): 5.1 ms</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><path d="M170,52 h7.342335186656076 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-7.342335186656076 z" fill="#e76624"/><text x="189.34233518665607" y="65" class="val">5.1</text></g>
+<g class="bar"><title>Python: 125.9 ms</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><path d="M170,86 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#00a888"/><text x="458.0" y="99" class="val">125.9</text></g>
+</svg>
+<p class="note">Python with the real rig layout: 479 ms. Once at launch; GuitarMood's whole start is ~6 s (Qtractor + amp models).</p>
+</figure><figure class="chart"><figcaption><b>Router memory (PSS)</b> <span class="unit">MB · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="Router memory (PSS)">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 0.8 MB</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h4.888888888888889 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-4.888888888888889 z" fill="#338ced"/><text x="186.88888888888889" y="31" class="val">0.8</text></g>
+<g class="bar"><title>Bun (AOT): 25.2 MB</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><path d="M170,52 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#e76624"/><text x="458.0" y="65" class="val">25.2</text></g>
+<g class="bar"><title>Python: 13.7 MB</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><path d="M170,86 h148.22222222222223 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-148.22222222222223 z" fill="#00a888"/><text x="330.22222222222223" y="99" class="val">13.7</text></g>
+</svg>
+</figure><figure class="chart"><figcaption><b>Tuner pitch math, per 21 ms of audio</b> <span class="unit">ms · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="Tuner pitch math, per 21 ms of audio">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 0.11 ms</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h35.48717948717949 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-35.48717948717949 z" fill="#338ced"/><text x="217.4871794871795" y="31" class="val">0.11</text></g>
+<g class="bar"><title>Bun (AOT): 0.62 ms — plain TS FFT</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><text x="160" y="75" text-anchor="end" class="sub">plain TS FFT</text><path d="M170,52 h218.56410256410254 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-218.56410256410254 z" fill="#e76624"/><text x="400.56410256410254" y="65" class="val">0.62</text></g>
+<g class="bar"><title>Python: 0.78 ms — numpy</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><text x="160" y="109" text-anchor="end" class="sub">numpy</text><path d="M170,86 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#00a888"/><text x="458.0" y="99" class="val">0.78</text></g>
+</svg>
+<p class="note">Run back to back under the same load. Budget per hop: 21.3 ms. All three match to 7·10⁻¹² cents.</p>
+</figure><figure class="chart"><figcaption><b>Building the 5 echo IRs</b> <span class="unit">ms · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="Building the 5 echo IRs">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 6.4 ms</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><path d="M170,18 h1.224489795918367 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-1.224489795918367 z" fill="#338ced"/><text x="183.22448979591837" y="31" class="val">6.4</text></g>
+<g class="bar"><title>Bun (AOT): 8.8 ms</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><path d="M170,52 h3.183673469387755 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-3.183673469387755 z" fill="#e76624"/><text x="185.18367346938774" y="65" class="val">8.8</text></g>
+<g class="bar"><title>Python: 343 ms — pure-Python loop</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><text x="160" y="109" text-anchor="end" class="sub">pure-Python loop</text><path d="M170,86 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#00a888"/><text x="458.0" y="99" class="val">343</text></g>
+</svg>
+<p class="note">Offline (preset build), never while playing. All five outputs byte-identical. numpy would close most of this gap.</p>
+</figure><figure class="chart"><figcaption><b>On-disk size of the router</b> <span class="unit">MB · lower is better</span></figcaption>
+<svg viewBox="0 0 560 128" width="560" height="128" role="img" aria-label="On-disk size of the router">
+<line x1="170" y1="10" x2="170" y2="122" class="axis"/>
+<g class="bar"><title>Rust: 0.37 MB — one binary</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Rust</text><text x="160" y="41" text-anchor="end" class="sub">one binary</text><path d="M170,18 h-2.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h--2.0 z" fill="#338ced"/><text x="180.0" y="31" class="val">0.37</text></g>
+<g class="bar"><title>Bun (AOT): 72 MB — bundled runtime</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Bun (AOT)</text><text x="160" y="75" text-anchor="end" class="sub">bundled runtime</text><path d="M170,52 h44.69565217391305 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-44.69565217391305 z" fill="#e76624"/><text x="226.69565217391306" y="65" class="val">72</text></g>
+<g class="bar"><title>Python: 414 MB — CPython + venv (PySide6 232)</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Python</text><text x="160" y="109" text-anchor="end" class="sub">CPython + venv (PySide6 232)</text><path d="M170,86 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#00a888"/><text x="458.0" y="99" class="val">414</text></g>
+</svg>
+</figure>
+<figure class="chart"><figcaption><b>A minimal window, CPU while a pedal streams at 100 Hz</b> <span class="unit">% of a core · lower is better</span></figcaption>
+<svg viewBox="0 0 560 196" width="560" height="196" role="img" aria-label="A minimal window, CPU while a pedal streams at 100 Hz">
+<line x1="170" y1="10" x2="170" y2="190" class="axis"/>
+<g class="bar"><title>Slint (Rust): 1.1 % of a core</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Slint (Rust)</text><path d="M170,18 h12.382978723404253 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-12.382978723404253 z" fill="#338ced"/><text x="194.38297872340425" y="31" class="val">1.1</text></g>
+<g class="bar"><title>Qt QML from C++: 4 % of a core — cxx-qt stand-in</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">Qt QML from C++</text><text x="160" y="75" text-anchor="end" class="sub">cxx-qt stand-in</text><path d="M170,52 h55.57446808510638 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-55.57446808510638 z" fill="#8a8a8a"/><text x="237.5744680851064" y="65" class="val">4</text></g>
+<g class="bar"><title>Qt QML from Python: 4.1 % of a core — PySide6, today</title><rect x="164" y="78" width="396" height="34" class="hit"/><text x="160" y="97" text-anchor="end" class="lab">Qt QML from Python</text><text x="160" y="109" text-anchor="end" class="sub">PySide6, today</text><path d="M170,86 h57.06382978723404 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-57.06382978723404 z" fill="#00a888"/><text x="239.06382978723406" y="99" class="val">4.1</text></g>
+<g class="bar"><title>WebKitGTK: 11.5 % of a core — webview stand-in</title><rect x="164" y="112" width="396" height="34" class="hit"/><text x="160" y="131" text-anchor="end" class="lab">WebKitGTK</text><text x="160" y="143" text-anchor="end" class="sub">webview stand-in</text><path d="M170,120 h167.27659574468083 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-167.27659574468083 z" fill="#8a8a8a"/><text x="349.27659574468083" y="133" class="val">11.5</text></g>
+<g class="bar"><title>Bun.WebView: 18.8 % of a core — headless Chrome</title><rect x="164" y="146" width="396" height="34" class="hit"/><text x="160" y="165" text-anchor="end" class="lab">Bun.WebView</text><text x="160" y="177" text-anchor="end" class="sub">headless Chrome</text><path d="M170,154 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#e76624"/><text x="458.0" y="167" class="val">18.8</text></g>
+</svg>
+<p class="note">QML costs the same from Python or C++: the UI's cost is the toolkit, not the language. Slint is the lean option.</p>
+</figure>
+<figure class="chart"><figcaption><b>Live GuitarMood on your rig, before → after today&#x27;s two fixes</b> <span class="unit">wakeups per second · lower is better</span></figcaption>
+<svg viewBox="0 0 560 94" width="560" height="94" role="img" aria-label="Live GuitarMood on your rig, before → after today&#x27;s two fixes">
+<line x1="170" y1="10" x2="170" y2="88" class="axis"/>
+<g class="bar"><title>Before: 1733 wakeups per second — poll bug + breathing dot</title><rect x="164" y="10" width="396" height="34" class="hit"/><text x="160" y="29" text-anchor="end" class="lab">Before</text><text x="160" y="41" text-anchor="end" class="sub">poll bug + breathing dot</text><path d="M170,18 h276.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-276.0 z" fill="#6b6b6b"/><text x="458.0" y="31" class="val">1733</text></g>
+<g class="bar"><title>After: 164 wakeups per second — PRs #45 + #46</title><rect x="164" y="44" width="396" height="34" class="hit"/><text x="160" y="63" text-anchor="end" class="lab">After</text><text x="160" y="75" text-anchor="end" class="sub">PRs #45 + #46</text><path d="M170,52 h22.497403346797462 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-22.497403346797462 z" fill="#00a888"/><text x="204.49740334679746" y="65" class="val">164</text></g>
+</svg>
+<p class="note">CPU went from ~14 % to 2.7 % of a core; Qtractor logged 0 new xruns over 15 s afterwards.</p>
+</figure>
+</div>
+<details open><summary>The same numbers as a table</summary><table><thead><tr><th></th><th>Rust</th><th>Bun (AOT)</th><th>Python</th></tr></thead><tbody><tr><td>Typical press (µs)</td><td>29.2</td><td>32.1</td><td>172.4</td></tr><tr><td>p99 press (µs)</td><td>253</td><td>252</td><td>1198</td></tr><tr><td>CPU per press (µs)</td><td>22.1</td><td>29.2</td><td>218.4</td></tr><tr><td>Idle CPU (%)</td><td>0.011</td><td>0.02</td><td>0.08</td></tr><tr><td>Startup (ms)</td><td>1.8</td><td>5.1</td><td>125.9</td></tr><tr><td>Memory PSS (MB)</td><td>0.8</td><td>25.2</td><td>13.7</td></tr><tr><td>Tuner per hop (ms)</td><td>0.11</td><td>0.62</td><td>0.78</td></tr><tr><td>5 echo IRs (ms)</td><td>6.4</td><td>8.8</td><td>343</td></tr><tr><td>Size on disk (MB)</td><td>0.37</td><td>72</td><td>414</td></tr></tbody></table></details>
+</div></body></html>
