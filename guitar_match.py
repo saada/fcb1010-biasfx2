@@ -419,20 +419,34 @@ def binned(f, d, w):
     return out
 
 
+LEVEL_NEIGHBOURS = ((0, 1.0), (1, 0.5), (2, 0.25))  # semitones away, weight
+
+
 def note_level(new, ref):
     """How much harder the new guitar hits (dB), from the attacks of notes both guitars picked:
-    the weighted median of the per-note differences. (None, 0) if fewer than 2 notes pair up."""
-    diffs, weights = [], []
-    for name, v in new["notes"].items():
-        r = ref["notes"].get(name)
-        if r and v.get("attack_db") is not None and r.get("attack_db") is not None and min(v["attacks"], r["attacks"]) >= 2:
-            diffs.append(v["attack_db"] - r["attack_db"])
-            weights.append(min(v["attacks"], r["attacks"]))
-    if len(diffs) < 2:
-        return None, len(diffs)
+    the weighted median of the per-note differences. (None, n) if fewer than 2 notes pair up.
+    A note pairs with the same note on the reference, else with its neighbours a semitone away
+    (half weight), else two (quarter weight): a guitar in another tuning (C standard against the
+    JP70's B standard) shares few exact notes, and a note's attack barely changes a semitone or
+    two along the same string."""
+    by_midi = {r["midi"]: r for r in ref["notes"].values() if r.get("attack_db") is not None and r["attacks"] >= 2}
+    diffs, weights, paired = [], [], 0
+    for v in new["notes"].values():
+        if v.get("attack_db") is None or v["attacks"] < 2:
+            continue
+        for dist, wt in LEVEL_NEIGHBOURS:
+            hits = [by_midi[m] for m in {v["midi"] - dist, v["midi"] + dist} if m in by_midi]
+            if hits:
+                for r in hits:
+                    diffs.append(v["attack_db"] - r["attack_db"])
+                    weights.append(wt * min(v["attacks"], r["attacks"]))
+                paired += 1
+                break
+    if paired < 2:
+        return None, paired
     order = np.argsort(diffs)
     cum = np.cumsum(np.array(weights)[order])
-    return float(np.array(diffs)[order][np.searchsorted(cum, cum[-1] / 2)]), len(diffs)
+    return float(np.array(diffs)[order][np.searchsorted(cum, cum[-1] / 2)]), paired
 
 
 def compare(new, ref):
@@ -523,6 +537,46 @@ def calibrate(new, ref, tone_ref=None):
         else:
             out["warnings"].append("the tone reference shares too few notes with this take: play the same phrase on both")
     out["level_db"] = None if level["level_db"] is None else round(lv, 2)
+    return out
+
+
+# ------------------------------------------------------------------ noise (the Guitar Gate, D45)
+NOISE_WINDOW = 0.05     # s: the input meter's 50 ms RMS
+NOISE_RANG_DB = 12.0    # a window this far over the capture's quiet end = a string rang
+NOISE_MIN_SECONDS = 1.5
+
+
+def noise_windows(x, sr=SR):
+    w = int(NOISE_WINDOW * sr)
+    n = len(x) // w
+    return 20 * np.log10(np.sqrt((np.asarray(x[: n * w], np.float64).reshape(n, w) ** 2).mean(1)) + 1e-12)
+
+
+def idle_floor(db):
+    """The idle noise's loud end (dBFS): p90 of the windows within 10 dB of the quietest 5 %.
+    Strings muted, that is the noise's top; in played audio, the gaps' (plus some decays)."""
+    quiet = db[db < np.percentile(db, 5) + 10]
+    return float(np.percentile(quiet, 90))
+
+
+def noise_gate(x, sr=SR):
+    """The Guitar Gate threshold from a capture of the guitar with its strings muted (D45):
+    {floor_db, threshold_db, quiet_db, max_db, seconds, ok, warning}. Not ok = a string rang or
+    the capture is too short: measure again rather than gate notes."""
+    db = noise_windows(x, sr)
+    seconds = len(x) / sr
+    if len(db) == 0:
+        return {"ok": False, "warning": "no audio came in", "seconds": round(seconds, 1)}
+    floor = idle_floor(db)
+    out = {"floor_db": round(floor, 1), "threshold_db": guitars.gate_for(floor),
+           "quiet_db": round(float(np.percentile(db, 5)), 1), "max_db": round(float(db.max()), 1),
+           "seconds": round(seconds, 1), "ok": True, "warning": ""}
+    rang = float((db > floor + NOISE_RANG_DB).mean())
+    if seconds < NOISE_MIN_SECONDS:
+        out |= {"ok": False, "warning": f"only {seconds:.1f} s: hold the strings quiet a little longer"}
+    elif rang > 0.1:
+        out |= {"ok": False, "warning": f"a string rang ({rang:.0%} of the time, up to {db.max():.0f} dBFS): "
+                                        "rest your hand on the strings and measure again"}
     return out
 
 

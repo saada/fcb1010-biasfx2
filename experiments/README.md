@@ -1870,3 +1870,60 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   - The streaming cost halved, idle redraws stopped, and builds are 4× faster, all without a new language.
   - What remains while streaming (about 6 %) is mostly QML redrawing on the main thread at the pedal's rate. Rust/Slint measured about 1 % for a minimal window in D43. Revisit only if the live number on the real GPU path stays high.
 - **Not measured:** the live rig. The offscreen QPA renders in software, while the real screen uses the GPU (scene-graph thread), so the live figures will differ.
+
+## D45 — A noise gate for the Boden: in front of the amps, set from each guitar's own noise
+
+- **Question:** the Strandberg Boden (Fishman POWR:D, Voice 2) plays "a lot of noise by default" through the gain presets. TONE3000's own gate is on at −60 dB in every preset. Why doesn't it catch the noise, and what gate does?
+- **Hypothesis:** the gate is set for the JP70's level. Voice 2's calibrated match adds +8.7 dB (D37), so the Boden's idle noise reaches TONE3000 at the gate's threshold and holds it open. A gate on the raw guitar, before Guitar Match, with its threshold measured from each guitar's idle noise, would close on the noise and leave the notes alone.
+- **Method:**
+  - **Captures:** the dry input (`pw-record` of the Scarlett's guitar source) while the owner played, 12 s. The idle noise is the quiet windows of that take, 3.5 s (`~/Music/fcb-rig/audition/d45-boden-voice2-*.wav`).
+  - **Levels:** 50 ms RMS windows, the units of GuitarMood's input meter.
+  - **Plugins:** each candidate run offline through the installed `.so` with `experiments/lv2host.py`, using the session's own port values (`qtractor_rig.gate_params`).
+  - **Bench:** `experiments/gate_bench.py`.
+  - **Controller mapping:** read from Qtractor 1.6.4's source (`qtractorMidiControlObserver::valueFromScale`).
+- **Result, the noise:**
+  - **Floor:** the idle input sits at −70 to −64 dBFS (loud end −64.3; −61.5 when measured from gaps between notes, decays included). Playing sits around −30 and peaks at −10.
+  - **Spectrum:** mostly hum and buzz. 20–200 Hz holds half the power, with lines at 180, 60 and 120 Hz. 4–20 kHz is −20 dB.
+  - **TONE3000's gate:** +8.7 dB puts the noise at about −59 dBFS at TONE3000's input, at the −60 dB threshold.
+- **Result, the plugin:**
+  - **guitarix `gx_expander`** has a dB threshold, but it took 0.4–0.6 s to close after a note, even at its fastest release. On the played take it never closed in a gap. Rejected.
+  - **LSP Gate Stereo** (RMS sidechain at 10 ms reactivity, 1 ms attack, 40 ms hold, 100 ms release, −80 dB reduction, no lookahead) closes within about 300 ms of a phrase ending. It reports 0 latency and costs 5.8 µs a block (p99 8.8 µs).
+  - **Threshold port:** linear gain, so a linear CC is useless near −60 dB. With `logarithmic=1`, Qtractor maps a CC to (cc/127)³ of the range, 2–3 dB a step around −60 dB.
+  - **Hysteresis:** its threshold and zone sizes are relative to the open threshold. An absolute value (−64 dB) read as about −120 dB and kept the gate open after the first note.
+- **Result, threshold vs reduction** (played take, [d45_gate_sweep.csv](d45_gate_sweep.csv)): the noise windows start to drop at −57 dB, are down 26 dB at −54 and 72 dB at −51. Decays (−54 to −45 dBFS) are untouched down to −48, and lose 9 dB at −45. Playing changes by less than 0.3 dB.
+- **Result, margin over the idle noise's loud end** (a phrase, then idle; [d45_gate_margin.csv](d45_gate_margin.csv)):
+
+  | margin | threshold | idle median | worst window |
+  |---|---|---|---|
+  | +4 dB | −59.3 | −55.7 dB | −0.3 dB (open) |
+  | +6 dB | −57.4 | −72 dB | −6.2 dB (reopens) |
+  | +8 dB | −55.6 | −72 dB | −25.4 dB |
+  | **+10 dB** | **−53.9** | **−72 dB** | **−54.2 dB** |
+  | +12 dB | −52.3 | −72 dB | −71.1 dB |
+
+  A sidechain high-pass (100 or 200 Hz) didn't help: it lowered the low notes' decays along with the hum, and cut decays sooner.
+- **Conclusion:**
+  - **The stage:** a **Guitar Gate** is first on the Heavy track, before Guitar Match, so every rig hears the gated guitar and its threshold is in input-meter units.
+  - **The threshold:** each guitar, each voice, keeps a `gate` with the threshold set **10 dB over its idle noise's loud end** (p90 of 50 ms windows, strings muted). GuitarMood's **Measure noise** listens 3 s, refuses a take where a string rang, saves the gate and sends CC 119 live.
+  - **Defaults:** an unmeasured guitar plays at −66 dB. The Boden's Voice 2 from this take: −54.3 dB.
+  - **TONE3000's gate** stays as it was.
+- **Not measured yet:**
+  - The gate in the live rig. Qtractor's controller mapping is read from source, not seen moving the port.
+  - The Boden's Voice 1, and the JP70's own idle noise (its DI files have no long silences).
+  - How the gate's close sounds on long sustained leads through a high-gain preset. The decay numbers are on the dry input.
+
+## D46 — Calibrating a guitar that isn't in B standard
+
+- **Question:** the owner has six of the Boden's seven strings in C standard. Can GuitarMood's calibration (D37) still match the level?
+- **Hypothesis:** the level comes from attacks of the *same note* on both guitars. Tuned off B standard, the open strings share almost no exact notes with the JP70's take, so the level falls back to "all attacks". That fallback depends on what was played: it gave the Boden's first calibration its "no note was picked on both guitars" warning and its "low" rating.
+- **Method:** synthetic plucked strings (the test suite's `plucks`). The "JP70" plays B standard 6 dB harder; the new guitar plays B standard, C standard on six strings, or those six plus a low B. Each runs through `guitar_match.compare` / `calibrate` before and after the change.
+- **Result:**
+
+  | new guitar's tuning | before: level (want −6.0) / notes paired | after: level / notes paired |
+  |---|---|---|
+  | B standard | −6.25 / 7 | −6.25 / 7 |
+  | C standard, six strings | −5.92 / **1** (fallback, warning) | −6.69 / 6, good |
+  | C standard + low B | −6.88 / 2 | −5.64 / 7, good |
+
+- **Change:** `note_level` pairs each note with the same note on the reference first. Failing that, it pairs with the reference notes a semitone away (half weight), then two (quarter weight). The tone pairing (`pairs`) already allowed a semitone. The calibration instructions no longer say "low B to high E".
+- **Not measured:** a real take in C standard against the JP70 reference.

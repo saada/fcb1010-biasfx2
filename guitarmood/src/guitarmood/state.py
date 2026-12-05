@@ -286,6 +286,9 @@ class RigState:
         if "tuner" in toggles:  # first on the board, like a real one: SW10 mutes the rig and tunes
             add({"role": "tuner", "name": "Tuner", "label": "mutes the rig", "detail": "", "on": self.tuning, "daw": True},
                 sw=sw_of["tuner"])
+        thr = qr.guitars.gate_threshold(g)  # the Guitar Gate: before every amp, always on (D45)
+        add({"role": "gate", "name": "Gate", "label": "measured" if g.get("gate") else "default",
+             "detail": f"{thr:g} dB", "on": True, "daw": True}, daw={"threshold_db": thr, "measured": bool(g.get("gate"))})
         if "wah" in toggles and self.whammy_mode:  # SW6 + EXP A are the whammy with this guitar (D39)
             add({"role": "whammy", "name": "Whammy", "label": "EXP A", "detail": "",  # its live pitch: pedals()
                  "on": self.whammy["armed"], "daw": True}, sw=sw_of["wah"])

@@ -23,6 +23,7 @@ pitch range), and picking level. Set GUITARMOOD_GUITARS to use another folder (t
 """
 
 import json
+import math
 import os
 import re
 import time
@@ -42,6 +43,18 @@ GAIN_LIMIT = 18.0  # dB, fil4's input gain range
 CC_GAIN = 108
 CC_BANDS = [109, 110, 111, 112, 113, 114]
 PORT_RANGE = (-18.0, 18.0)
+
+# The Guitar Gate (qtractor_rig.GUITAR_GATE, experiments D45): a noise gate on the raw guitar,
+# before Guitar Match, so its threshold is in the units the input meter reads (dBFS, 50 ms RMS)
+# and a guitar's own hum and hiss never reach the amps' gain. Each guitar (each voice) keeps its
+# `gate`: {"threshold_db", "floor_db", "at"}, measured from its idle noise (gate_for). Qtractor
+# moves the threshold through CC 119 with its "logarithmic" mapping, which is cubic over the
+# port's linear gain (value = (cc/127)^3, 2-3 dB a step around -60 dB). CC 0 = -96 dB = never closes.
+CC_GATE = 119
+GATE_PORT_RANGE = (0.000016, 1.0)  # LSP Gate's threshold port: linear gain, -96..0 dB
+GATE_DEFAULT_DB = -66.0  # a guitar nobody measured: under any picked note, over a quiet humbucker's floor
+GATE_MARGIN_DB = 10.0    # threshold = the idle noise's loud end + this (D45)
+GATE_LIMITS = (-90.0, -36.0)
 
 
 def user_dir():
@@ -66,19 +79,23 @@ def clean_match(match):
     return {"gain_db": clamp(match.get("gain_db", 0.0), GAIN_LIMIT), "eq_db": [clamp(g, EQ_LIMIT) for g in eq]}
 
 
+VOICE_KEYS = ("calibration", "gate")  # measured per voice: each voice hits the rig differently
+
+
 def resolve(data):
     """A guitar with `voices` (one instrument, several sounds: a push/pull voice knob, a coil
-    split) plays the selected voice: its match, setting and calibration become the guitar's."""
+    split) plays the selected voice: its match, setting, calibration and gate become the guitar's."""
     voices = data.get("voices") or []
     if voices:
         v = next((x for x in voices if x.get("id") == data.get("voice")), voices[0])
         data["voice"] = v["id"]
         data["match"] = v.get("match") or flat_match()
         data["setting"] = v.get("setting", v.get("name", ""))
-        if v.get("calibration"):
-            data["calibration"] = v["calibration"]
-        else:
-            data.pop("calibration", None)
+        for key in VOICE_KEYS:
+            if v.get(key):
+                data[key] = v[key]
+            else:
+                data.pop(key, None)
     data["match"] = clean_match(data.get("match"))
     return data
 
@@ -196,9 +213,10 @@ def save(guitar):
         for v in voices:
             if v.get("id") == g.get("voice"):
                 v["match"] = g["match"]
-                if g.get("calibration"):
-                    v["calibration"] = g["calibration"]
-        g = {k: v for k, v in g.items() if k not in ("match", "calibration", "setting")}
+                for key in VOICE_KEYS:
+                    if g.get(key):
+                        v[key] = g[key]
+        g = {k: v for k, v in g.items() if k not in ("match", "setting", *VOICE_KEYS)}
         g["voices"] = voices
     g["saved_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     _write(user_dir() / f"{g['id']}.json", json.dumps(g, indent=2) + "\n")
@@ -238,6 +256,38 @@ def match_ccs(guitar):
     """[(cc, value)] on MIDI ch 1 that set the Guitar Match stage to this guitar, live."""
     m = clean_match(guitar.get("match"))
     return [(CC_GAIN, to_cc(m["gain_db"]))] + [(cc, to_cc(g)) for cc, g in zip(CC_BANDS, m["eq_db"])]
+
+
+def gate_threshold(guitar):
+    """The Guitar Gate threshold (dBFS) this guitar plays with: its measured one, else the default."""
+    t = ((guitar or {}).get("gate") or {}).get("threshold_db")
+    return round(max(GATE_LIMITS[0], min(GATE_LIMITS[1], float(t))), 1) if t is not None else GATE_DEFAULT_DB
+
+
+def gate_for(floor_db):
+    """The threshold for a guitar whose idle noise reads `floor_db` at its loud end (p90 of 50 ms
+    RMS windows, strings muted): far enough over it that the noise never opens the gate (D45)."""
+    return round(max(GATE_LIMITS[0], min(GATE_LIMITS[1], floor_db + GATE_MARGIN_DB)), 1)
+
+
+def gate_cc(db):
+    """CC value that puts the gate's threshold nearest `db` under Qtractor's cubic mapping."""
+    return min(range(128), key=lambda c: abs(gate_from_cc(c) - db))
+
+
+def gate_from_cc(value):
+    lo, hi = GATE_PORT_RANGE
+    return 20 * math.log10(lo + (value / 127) ** 3 * (hi - lo))
+
+
+def gate_ccs(guitar):
+    """[(cc, value)] on MIDI ch 1 that set the Guitar Gate to this guitar's threshold, live."""
+    return [(CC_GATE, gate_cc(gate_threshold(guitar)))]
+
+
+def input_ccs(guitar):
+    """Everything GuitarMood sends when the guitar (or its voice, match or gate) changes."""
+    return match_ccs(guitar) + gate_ccs(guitar)
 
 
 def quantized(match):
