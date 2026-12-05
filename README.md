@@ -146,12 +146,21 @@ it again only focuses the window, so there is never a second rig.
     guitar keeps its own tone and only its level is matched.
   - Calibrating the JP70 itself measures today's input gain against the takes the presets were
     levelled on.
-- **Now playing:** under the top bar, the sound that's on (scene or song), the record it's after,
-  and its signal path as a strip: the plugged-in guitar's match, the DAW stages this bank switches
-  (wah, vibe, octaver, chorus, harmony) and the preset's blocks (boost, drive, amp, cab, delay,
-  room, the second rig of a dual preset). Lit means it's in the sound now. A block a footswitch
-  toggles follows your presses, and "?" means a joined rig can't know until the next press. Every
-  press flashes the switch it landed on, from the pedal or the screen.
+- **Now playing:** under the top bar is the sound that's on (scene or song), the record it's after,
+  and its signal path drawn as a **pedalboard**. Real-looking gear, cabled left to right: the
+  plugged-in guitar, the wah, stompboxes, the amp head, the cab, the delay and reverb, the second
+  rig of a dual preset, and the DAW chorus, vibe, octaver and harmony (`gear.py`).
+  - Knobs show the settings the preset records. They're parsed from the capture labels ("D0 T6
+    L10", "V4 T6 M7 B5", "3 o'clock", "dimed"), from the echo's time, feedback and mix, from the
+    room's mix and decay, and from each song's chorus or vibe settings. An amp capture without
+    recorded settings shows TONE3000's tone stack. A knob nobody recorded isn't drawn.
+  - Colours follow the real gear: a TS9 is green, a DS-1 orange, a Marshall head black with a gold
+    panel.
+  - A lit LED means it's in the sound. Bypassed gear dims. "?" means a joined rig can't know until
+    the next press.
+  - Below it, **THE RECORD** lists the gear the artist actually used (each preset's `record`
+    field). A solid chip is documented, "?" means reported, "~" means inferred.
+  - Every press flashes the switch it landed on, from the pedal or the screen.
 - **Tuner (SW10, or T):** the rig mutes as before (Qtractor's Tuner Mute) and the window turns into
   a tuner reading the dry input, before the Guitar Match stage. It shows the note and octave, a
   needle over ±50 cents with a green ±2-cent zone, and a strobe that drifts right when sharp, left
