@@ -170,7 +170,10 @@ Window {
                             spacing: 6 * win.u
                             Text {
                                 text: "✦"; color: win.c.magenta; font { family: rig.font; pixelSize: 16 * win.u; bold: true }
-                                RotationAnimation on rotation { running: vibeBtn.busy; from: 0; to: 360; duration: 2400; loops: Animation.Infinite }
+                                // while a vibe runs: one step a second (a smooth spin would redraw every frame for minutes)
+                                property int tick: 0
+                                rotation: tick * 45
+                                Timer { interval: 1000; repeat: true; running: vibeBtn.busy; onTriggered: parent.tick = (parent.tick + 1) % 8 }
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -225,11 +228,6 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 10 * win.u; height: width; radius: width / 2
                                 color: win.engineHue()
-                                SequentialAnimation on opacity {  // a live rig breathes
-                                    loops: Animation.Infinite; running: win.engine === "live"
-                                    NumberAnimation { to: 0.35; duration: 1400; easing.type: Easing.InOutSine }
-                                    NumberAnimation { to: 1; duration: 1400; easing.type: Easing.InOutSine }
-                                }
                             }
                             Text {
                                 text: win.engineText()
