@@ -143,9 +143,7 @@ Window {
                             Layout.fillWidth: true
                             text: win.st.name || win.st.title
                             color: win.c.bright_foreground
-                            font { family: rig.font; pixelSize: 40 * win.u; bold: true; letterSpacing: 0.5 * win.u }
-                            fontSizeMode: Text.HorizontalFit  // a long bank name shrinks before it elides
-                            minimumPixelSize: 18
+                            font { family: rig.font; pixelSize: 34 * win.u; bold: true }  // one size in every bank
                             elide: Text.ElideRight
                         }
                         Text {
@@ -176,7 +174,7 @@ Window {
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: vibeBtn.busy ? "VIBING…" : vibeBtn.ready ? "VIBE · ready" : "VIBE"
+                                text: vibeBtn.busy ? "VIBING" : vibeBtn.ready ? "READY" : "VIBE"
                                 color: win.c.foreground
                                 font { family: rig.font; pixelSize: 13 * win.u; bold: true; letterSpacing: 1.5 * win.u }
                             }
@@ -197,7 +195,7 @@ Window {
                             Text { text: "⌕"; color: win.c.accent; font { family: rig.font; pixelSize: 18 * win.u; bold: true } }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "SEARCH  /"
+                                text: "/"
                                 color: win.c.foreground
                                 font { family: rig.font; pixelSize: 13 * win.u; bold: true; letterSpacing: 1.5 * win.u }
                             }
@@ -320,8 +318,8 @@ Window {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 16 * win.u
-                            Rectangle {  // the record's cover
-                                visible: !!win.st.cover
+                            Rectangle {  // the record's cover (its slot stays when there's none: nothing jumps)
+                                opacity: win.st.cover ? 1 : 0
                                 Layout.preferredWidth: 84 * win.u; Layout.preferredHeight: 84 * win.u
                                 color: "#000"; radius: 5 * win.u
                                 border.width: Math.max(1, win.u); border.color: Qt.rgba(0, 0, 0, 0.6)
@@ -359,10 +357,15 @@ Window {
                             chain: win.st.chain; c: win.c; u: win.u; fontFamily: rig.font
                             pulse: win.st.presses; lastSw: win.st.lastSw; tuning: win.st.tuning
                         }
-                        // the record's own rig, which the pedalboard above stands in for
-                        Flow {
+                        // the record's own rig, which the pedalboard above stands in for: one line, so the
+                        // card is the same height in every bank (the rest of the line is clipped)
+                        Item {
                             Layout.fillWidth: true
-                            visible: !!win.st.record
+                            Layout.preferredHeight: 24 * win.u
+                            clip: true
+                            opacity: win.st.record ? 1 : 0
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
                             spacing: 6 * win.u
                             Text {
                                 text: "THE RECORD"
@@ -405,6 +408,7 @@ Window {
                                 font { family: rig.font; pixelSize: 12 * win.u }
                                 topPadding: 3 * win.u
                             }
+                        }
                         }
                     }
                 }

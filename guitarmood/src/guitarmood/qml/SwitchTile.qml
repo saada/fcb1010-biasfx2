@@ -122,10 +122,10 @@ Rectangle {
             color: tile.on ? tile.c.bright_foreground : (tile.known ? tile.c.foreground : tile.c.dark_foreground)
             height: tile.s.cover ? Math.max(tile.height - sleeve.side - 104 * tile.u, 24 * tile.u) : tile.height * 0.34
             verticalAlignment: Text.AlignBottom
-            font { family: rig.font; pixelSize: (tile.isScene ? 38 : 34) * tile.u; bold: true }
+            font { family: rig.font; pixelSize: 26 * tile.u; bold: true }  // one size on every tile, every bank
             wrapMode: Text.WordWrap
-            fontSizeMode: Text.Fit  // a long song name shrinks onto two lines instead of eliding
-            minimumPixelSize: 12
+            maximumLineCount: 2
+            elide: Text.ElideRight
             lineHeight: 0.95
         }
         Text {
