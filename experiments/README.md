@@ -1787,3 +1787,57 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   or by ear (auditions: `~/Music/fcb-rig/audition/oct-rhythm-*.wav`); the delay time (480 ms is a
   quarter at the estimated 125 BPM); DELAY's level with LEAD on; the Lone Star, Road King
   6L6/Pentode/Bold and Mark IV lead-channel captures, which aren't in the cache.
+
+## D43 — Python, Bun or Rust for the control plane: what each costs the player
+
+*Code and raw data:* `lang_bench/` (python/, bun/, rust/, ui/, data/). Summaries: `data/summary-router.csv`, `data/replay-timing.csv`, `data/offline-*.csv`, `data/summary-tuner-match.csv`, `data/echo-match.csv`, `data/ui-summary.jsonl`, `data/live-guitarmood*.csv`; background load: `data/err-log.csv`, `data/load-log.csv`.
+
+- **Question:** the owner suspects Python is the wrong language and asked for data on switching to Bun (latest, AOT) or Rust. Where does Python's cost reach the player?
+- **Hypothesis:** nowhere audible. Python never runs in the audio thread; the deadline is 10.67 ms per 512-frame block, and a control message costs tens to hundreds of µs whatever the language. Python's real costs are offline (pure-Python sample loops) and memory.
+- **Assumptions:** "blaze" matches no Rust UI toolkit as of Dec 2026 (closest names: GlazeUI 0.1, an early iced-like toy; Halcyon, announced Nov 2026). Benchmarked instead: **Slint 1.19** (native Rust, declarative like QML) and Qt's C++ `qml` runner as the stand-in for **cxx-qt / Qt Bridge for Rust** (those keep the QML; their UI cost is Qt's). Bun: **1.4.5** `--compile` (bundles JavaScriptCore with its JIT), `--compile --bytecode`, and **1.4.6-canary.1 `--compile --aot`** (experimental real AOT: machine code, no JIT; bun:ffi works). Rust 1.100.1. Python 3.13.16, alsa-midi 1.0.4, numpy 2.5.5, PySide6 6.11.2.
+- **Method:**
+  - *Ports, verified:* `fcb_router.Translator` + `whammy.Whammy` ported line for line (Python's round-half-even kept), driven by one deterministic 20 807-action trace (every address, stray ch 16, EXP B taper, EXP A wah and whammy glides, fades, holds, arming, dive changes): **Rust and all three Bun builds print byte-identical MIDI to Python.** The router loop: Rust `alsa` crate; Bun via bun:ffi to libasound + libc `poll`. Tuner (YIN + phase refinement, own FFT in TS, realfft in Rust) on di-ref.wav + 7 synthetic stiff strings, 1358 hops: **0 gate/pitch-decision mismatches, max 7×10⁻¹² cents** vs Python. `analog_echo` + `wav_write`: **5/5 IRs byte-identical** in every port.
+  - *Router latency:* one Rust probe with its own two ALSA clients (never the FCB/Qtractor ports): 10 000 presses round robin over the 87 mapped switches (1 ms apart; each whole burst checked), 10 000 EXP B CCs at 100 Hz (each value checked), 6 000 EXP A CCs at 100 Hz in whammy mode. Router CPU from `/proc/PID/task/*/schedstat`. Routers and probe at normal priority (brief latency runs); everything CPU-heavy at nice 19. Python = the real `fcb_router.Router`, unchanged, on the probe's ports.
+  - *Live GuitarMood:* 90 s passive `/proc` + `pw-top` sampling of the owner's running instance. *UI:* a second GuitarMood (display only, offscreen QPA, EXP A replayed at 100 Hz) and the same minimal window (title, EXP meter, value; 800×480) in PySide6+QML, Qt C++ `qml`, Slint (software renderer), WebKitGTK 4.1 (GTK broadway, the engine webview-bun/Electrobun use) and Bun.WebView (headless Chrome over CDP: Bun's only built-in webview on Linux). 15 s idle, 15 s at 100 Hz, process tree summed.
+- **Result — router (µs; startup = exec → its port exists, layout loaded from JSON):**
+
+  | | startup | PSS | press p50 / p99 / max | EXP B p50 / p99 / max | idle CPU, wakeups/s | CPU per press / per EXP B CC |
+  |---|---|---|---|---|---|---|
+  | direct link (no router) | — | — | 3 / 30 / 108 | — | — | — |
+  | Rust | 1.8 ms | 0.8 MB | 29 / 253 / 620 | 95 / 293 / 2 122 | 0.011 %, 19 | 22 / 19 |
+  | Bun AOT (canary) | 5.1 ms | 25 MB | 32 / 252 / 952 | 91 / 379 / 8 833 | 0.020 %, 19 | 29 / 46 |
+  | Bun bytecode | 8.9 ms | 45 MB | 32 / 254 / 5 416 | 82 / 363 / 5 888 | 0.041 %, 22 | 31 / 42 |
+  | Bun JIT | 11.8 ms | 46 MB | 25 / 199 / 7 034 | 84 / 390 / 3 645 | 0.029 %, 21 | 27 / 46 |
+  | Python (as shipped) | 126 ms (479 ms with `rig.py layout`) | 14 MB (RSS 24) | 172 / 1 198 / 9 006 | 187 / 1 325 / 19 453 | **1.85 %, 971** | 218 / 363 |
+  | Python, poll fixed | 154 ms | 14 MB | 242 / 1 728 / 16 334 | 231 / 1 160 / 13 491 | 0.08 %, 35 | 279 / 212 |
+
+  Whammy (EXP A at 100 Hz): pedal → first pitch bend p50 4.1–4.5 ms and pitch-bend spacing p99 6.0–6.3 ms in **every** language: that is the design's 4 ms glide tick, not the language. Pure translation (no ALSA, `replay-timing.csv`): Python 1.0–1.8 µs/action, Bun 73–163 ns, Rust 21–40 ns.
+- **Result — a bug, not the language:** alsa-midi 1.0.4 (the latest) passes `event_input`'s timeout in *seconds* to `select.poll`, which takes *milliseconds*: the router's 0.25 s wait is a 1 ms busy poll. The live GuitarMood's router thread woke **958×/s** and used 1.65 % of a core of its 2.29 % total. Patched (`py_router.py --fix-poll`): 35 wakeups/s, 0.08 %.
+- **Result — DSP and build kernels (best/median ms; the second pass ran all languages under the same load):**
+  - Tuner, per 1024-sample hop (21.3 ms of audio): Python 0.78 median, p99 2.0 (0.35 on the quieter first pass); Bun 0.62–0.65, p99 1.2–1.3 (my TS radix-2 FFT is slower than numpy's pocketfft); Rust 0.11, p99 0.21. Even Python's p99 is under 10 % of the hop.
+  - `analog_echo`, five rig echoes: Python 55–110 ms each (343 ms total); Bun JIT 33 ms total; Bun AOT 8.8 ms; Rust 6.4 ms.
+  - Python only: `wav_read` (24-bit, pure Python) 40 ms vs guitar_match's numpy `read_wav` 1.5 ms on the same file (26×); `reverb_tail` 85 ms; a cold build 113 ms median per preset, 14.6 s for all 41 (the D34 cache makes warm builds 0.11 s); `load_rigs` cold 5.6 s (10 echo-scale renders); `fingerprint` 209 ms for 15 s of DI.
+- **Result — UI (CPU % of one core, process tree; first frame = spawn → first frame swapped/loaded):**
+
+  | | idle CPU | 100 Hz stream CPU | PSS (RSS) | first frame | size on disk |
+  |---|---|---|---|---|---|
+  | Live GuitarMood (on screen, router inside) | 2.29 % (0.6 % without the poll bug) | — | 186 MB (269), 31 threads | — | CPython 115 MB + venv 299 MB (PySide6 232) |
+  | GuitarMood, display only, offscreen | 0.35 % | 22.9 % | 131 MB (172) | 0.43–0.64 s | same |
+  | Minimal QML, PySide6 | 0.0 % | 4.1 % | 62 MB (94) | 0.18–0.37 s | same |
+  | Minimal QML, Qt C++ runner (≈ cxx-qt) | 0.0 % | 4.0 % | 30 MB (74) | not captured | Qt libs (system) |
+  | Minimal Slint (Rust) | 0.0 % | 1.1 % | 6.6 MB (11) | 0.03 s | 6.6 MB binary |
+  | Minimal WebKitGTK (≈ webview-bun) | 0.0 % | 11.5 % | 161 MB (348), 6 procs | 0.6–0.9 s | + Bun 72–109 MB |
+  | Minimal Bun.WebView (headless Chrome) | 0.4 % | 18.8 % | 231 MB (1160), 13 procs | 0.3–0.4 s | + Chromium 389 MB |
+
+  The router alone: Rust binary 0.37 MB, Bun 72 MB (AOT) / 109 MB (JIT).
+- **What it means for the player:**
+  - *Stomp to sound:* a press reaches Qtractor 0.17 ms after the FCB's message with Python, 0.03 ms with Rust or Bun. Qtractor applies MIDI once per 10.67 ms block, so the press lands in the same block or the next one either way: the 0.14 ms difference moves 1.3 % of presses by one block. Python's p99 (1.2–1.7 ms) and max (9–19 ms, under the background load below) still fit inside one block; the worst case costs one block, as Bun's 5–9 ms maxima would. The FCB's own 31.25 kbaud DIN and USB-MIDI path is ~1–3 ms per message, larger than any router difference.
+  - *Whammy:* identical in all three (4 ms glide tick, applied per 10.67 ms block).
+  - *CPU and heat:* the shipped Python router costs ~1.6 % of a core in busy-polling and ~1 000 wakeups/s (which keep a core out of deep idle on a laptop that throttles at ~100 °C). That is a one-line fix in the library call, not a rewrite. The UI's own cost while an EXP pedal streams (23 % of a core for the full board, offscreen software rendering) is the biggest control-plane number; a minimal QML window costs 4 % from Python and from C++ alike, so it is the board's QML work, not Python. Slint did the minimal window for 1 %.
+  - *Startup:* the router's own start is 0.13 s (Python) vs 2–12 ms; the 0.5 s Python spends on `rig.py layout` and the D34 build are the startup, and they run before Qtractor, not while playing.
+- **Conclusion:** *hypothesis confirmed for the live path.* No measured Python cost adds audible latency: every router difference is a fraction of one 10.67 ms block, below the pedal's own MIDI wire time. Python measurably costs (1) ~1.6 % CPU and 1 000 wakeups/s from an alsa-midi timeout bug, fixable in one line; (2) memory: 186 MB PSS for the live app vs ~7 MB for a Slint window; (3) offline time: pure-Python sample loops are 10–50× slower than numpy or Rust (echo 343 ms vs 6 ms; cold build 14.6 s), already hidden by the D34 cache and fixable with numpy where it matters. A rewrite buys: router 0.14 ms faster at p50 (not audible), ~1.8 % of a core and ~160 MB of RAM back, a 14 s cold build down to well under a second, and a smaller install. Bun AOT is close to Rust on the router and the echo kernel but pays 25–46 MB per process, and its Linux UI options (WebKitGTK, headless Chrome) cost 3–4× more CPU and 2–4× more memory than QML. Rust + Slint is the lean option; Rust + cxx-qt keeps the QML for the same UI cost as now. Recommended first: fix the alsa-midi poll timeout (or a 10-line ctypes/cffi loop), vectorise `wav_read`/`analog_echo`/`reverb_tail` with numpy, and keep Python.
+- **Confounds and xruns, honestly:**
+  - The machine was not quiet. From ~17:15 a Plex transcode ran at 100–157 % CPU on this laptop, another agent ran two nice-19 screen jobs at 100 % each, and the package sat at 92–100 °C. Qtractor's ERR climbed from 26 to ~8 800 (driver 1 163 → 3 235) by 17:41, and Qtractor was restarted twice by other sessions (17:10 and before 17:45). Only the Rust router run (17:12–17:16) predates the transcode, so **the router tails (p99/max) and the per-run ERR deltas are not a language effect**. The p50s and CPU-per-event are the comparable numbers; the tuner and echo kernels were re-run back to back under the same load.
+  - My own: the first full `cargo build` (all cores, nice 19) coincided with ERR 0 → 9, and the Slint build's fat-LTO link (nice 19, -j2) with a 115-xrun burst at 17:08:34–17:09:05 (B/Q 0.45 → ~1.0, package 96–97 °C). Plex Media Server restarted a minute later, so I can't separate the causes, but builds at nice 19 do not protect the rig: they heat the package and Qtractor's DSP slows. I stopped building after that.
+  - The ERR log stopped updating at 17:41:15 (the UI runs after that aren't covered); `errcheck` at 17:45 read Qtractor ERR 1 070 on a restarted Qtractor.
+- **Not measured:** an interleaved rerun under identical load (`bench_interleaved.py` is written, not run), and closed-loop throughput (the open-loop flood overran every router's input FIFO: ENOSPC — the Python router would raise and restart there too; the fixed probe isn't rebuilt). On-screen (GPU, Wayland) UI CPU: all UI numbers are offscreen software rendering, and Bun.WebView is headless only. cxx-qt itself (the Qt runner stands in). The Qt runner's first frame. Rig impact per language: confounded, above. Nothing was sent to the live FCB/Qtractor ports; `~/.config/TONE3000` and `rig.qtr` were not touched.
