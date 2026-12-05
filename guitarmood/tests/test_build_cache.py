@@ -77,3 +77,19 @@ def test_echo_scale_reads_back_exactly(tmp_path, monkeypatch):
     assert t3k._echo_scale(*args) == rendered
     t3k._echo_scales.cache_clear()
     t3k._echo_scale.cache_clear()
+
+
+def test_numpy_wav_paths_match_the_reference_loops():
+    """D44: wav_read / wav_write / juce_b64decode were vectorised; they must give the same bytes and values."""
+    import os, struct
+    from guitarmood.board import t3k
+    vals = [0.0, 0.5, -0.5, 1.0, -1.0, 0.123456789, -0.999999, 1e-9, 0.5 / 8388607, 1.5 / 8388607]
+    wav = t3k.wav_write(vals)
+    pcm = b"".join(max(-8388608, min(8388607, int(round(v * 8388607)))).to_bytes(3, "little", signed=True)
+                   for v in vals)
+    assert wav.endswith(pcm)  # round-half-even and clipping exactly as the old per-sample loop
+    (ch,), rate = t3k.wav_read(wav)
+    assert rate == 48000 and ch == [int.from_bytes(pcm[i:i + 3], "little", signed=True) / 8388608 for i in range(0, len(pcm), 3)]
+    for n in range(0, 40):
+        data = os.urandom(n)
+        assert t3k.juce_b64decode(t3k.juce_b64encode(data)) == data == t3k._juce_b64decode_loop(t3k.juce_b64encode(data))
