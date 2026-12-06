@@ -2077,3 +2077,30 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
 - **Not measured yet:**
   - The new gate live.
   - The room reverb on ToT and Octavarium (verb_db 4.5, I&W 0.5): after the gate shuts it rings about 13 dB under the playing. It is unchanged here.
+
+## D53 — Reverb, gate placement, input level, presence and hum: what the owner heard
+
+*Scripts:* `d53/` (as run; they read the live takes in /tmp and the owner's captures, which aren't in the repo). The auditions are in `~/Music/fcb-rig/audition/d53-*.wav`.
+
+- **Question:** after D52 the owner said ToT was "way better… but i think i still hate this reverb", then: "there's still this electric hot sound during silences… it feels like everything is super abrupt from extreme silence to extreme loudness."
+- **Method:** the owner's 60 s live take (D52, after the fix: 44.5 s of playing on ToT with pauses), gated as the rig does. It was rendered through ToT with rigsim, with offline changes after it, and the auditions loudness-matched and played on the rig's interface.
+- **Reverbs** (four versions: the current Lexicon 480L Small Wood Room IR; dry; Zita-Rev1, a small room 1.2 / 1.0 s with 300 Hz −8 dB and 4 kHz −4 dB in the tail; Zita dark hall 2.2 / 1.8 s): "they all sound similar… zita is fine." The reverb isn't the problem. **Not changed.**
+- **Gate after the amp, keyed by the dry guitar** (Decimator G-String style, simulated with a 120 ms fade): the tail fell 20 dB in 320 ms, against 130 ms with the gate before the amp. The owner: "first has original hot sound… second has a new extra robotic sound in addition." **Rejected.** Qtractor could not host it anyway: its LV2 host connects only as many inputs as the track has channels (`qtractorLv2Plugin.cpp`), so a sidechain stays unconnected. LSP's stand-alone JACK apps are not installed.
+- **The Boden's input level:** the stored Voice 2 calibration (+8.7 dB) came from 11 s with 1 paired note, rated low. With D46's pairing:
+
+  | take | played | paired notes | quality | match gain |
+  |---|---|---|---|---|
+  | live, after D52 | 50 s, 219 attacks | 15 | good | +3.1 dB |
+  | live, earlier | 28 s, 70 attacks | 10 | good | +6.1 dB |
+  | D45 take | 9 s, 7 attacks | 0 | low | +3.7 dB |
+
+  - **Measured:** through ToT, +8.7 → +3.1 dB moved the output 0.3 dB, with the same fizz (−26.1 / −26.2 dB) and the same dynamics. The amps are saturated either way, while the noise reaching them falls with the input.
+  - **The owner** (on +3.1): "made the problem less bad, but also killed the guitar tone a bit."
+  - **Proposed: +5 dB**, between the two good takes. **Not applied:** the profile is the owner's.
+- **ToT's presence:** ToT is the only album preset with +4 dB at 3.5 kHz (D38's match to the record). It has the most 2–5 kHz (−5.8 dB against −7.4 for I&W and Octavarium) and the most fizz (−25.2 against −28.5 / −26.8 dB). With it removed, ToT measures like the other two (2–5 kHz −7.8 dB, centroid 881 Hz). The owner: "second was actually worse." **Kept.** eq_8k −2 / −4 changed nothing beyond the render noise.
+- **Hum:** mains harmonics carry 28–58 % of the Boden's idle noise power (two live takes, about −71 dBFS idle), mostly 180 Hz (−3.5 to −7.3 dB of it), then 60 Hz.
+  - **Notches** (Q 25) at 60–360 Hz before the amp cost the notes 0.6 dB and did not lower the mains-harmonic energy in ToT's output (−13.3 → −10.8 dB). Notes in C standard sit near those harmonics, so the measure can't separate hum from music.
+  - **Not shipped.** A hum source on the interface's ground (the laptop charger, a ground loop) is untested.
+- **Conclusion:** nothing here changes the rig.
+  - **Kept:** the reverb, the gate's place before the amp, and ToT's presence.
+  - **Open:** the Boden's input level (+5 dB proposed), whether the charger is the hum, and which sound "hot electric" means (fizz on the notes, buzz under them, or hiss between them).
