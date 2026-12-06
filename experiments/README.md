@@ -2018,3 +2018,25 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   - **The owner's ear.**
   - **Live:** the stage in Qtractor and the round trip while shifting.
   - **Pick attacks after a deep dive:** how the tap's re-sync sounds.
+
+## D50 — Small movements: a gentle wiggle, not autotune
+
+- **Question:** the owner, on D49 live: "way better… doing smaller movements near the original note feels too much like autotune and less like a gentle whammy… it needs to be logarithmic or something."
+- **Hypothesis:** two causes.
+  - **Too deep near the note:** D49's curve follows the bar's physics from the first millimetre, so 10 % of the treadle was already −0.83 st. A bar wiggle is a sliver of a bar's travel, and a foot can't move that finely.
+  - **Steps:** the router ramped each 7-bit pedal value over the gap since the last one, then held. A slow foot made a ramp–hold staircase, and stepped pitch is what pitch correction sounds like.
+- **Method:** `experiments/whammy_feel.py` runs the router's state machine with no audio, sampled once per 10.7 ms block as Qtractor applies it. The gesture is a vibrato near the toe at 5 / 10 / 20 % of the travel, at 2 and 5 Hz, with the FCB sending a value whenever it changes (at most every 10 ms). Measured: vibrato depth, blocks where the pitch stood still while the foot moved, the largest jump between blocks, and pitch moves per second. Data: [d50-whammy-feel.csv](d50-whammy-feel.csv).
+- **Result, before (D49):**
+  - **Depth:** 40 / 83 / 180 cents at 5 / 10 / 20 % of the travel.
+  - **Staircase:** pitch stood still in 11–22 % of the moving blocks at 5–10 %.
+  - **Jumps:** the largest were 5.6–17.6 cents (35 at 20 %, 5 Hz).
+- **Change:**
+  - **The curve:** the treadle's travel is raised to `FEEL` = 1.7 before the bar's curve (`pedal_st`). 5 % is now about 5 cents, 10 % 16, 20 % 54, half −3 st, and the heel is still −24 (slack).
+  - **Inertia:** the pitch follows the gliding goal through a one-pole lag, `TAU` = 20 ms, like a bar on its springs. So it keeps moving while the foot moves.
+- **Result, after:**
+  - **Depth:** 4.8 / 15.7 / 53 cents.
+  - **Jumps:** the largest are 0.7 / 2.0 / 4.9 cents at 2 Hz, and 9.4 at 20 % / 5 Hz.
+  - **Holds:** 0.4–7 % of the moving blocks from 10 % of the travel up. At 5 %, the 20 % of "holds" are moves under 0.05 cents inside a 5-cent wiggle.
+  - **Heel slam:** −12 st after 48 ms (was 32), full depth after 116 ms (was 60).
+  - A longer glide ceiling (120 ms) changed nothing: the pedal's messages already come within 60 ms.
+- **Not measured yet:** the owner's ear on the live rig.
