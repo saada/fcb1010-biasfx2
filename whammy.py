@@ -6,7 +6,10 @@ JP70 has a tremolo) or "whammy" (the hardtail Strandberg). In whammy mode, in ev
   all the way down, strings slack (-24 st). One range on every preset, no more and no less: the
   pedal's travel follows a bar's tension, so pitch = sqrt(tension) falls slowly near rest (a small
   rock is a wiggle) and races to slack at the heel (floyd_st). A Floyd also pulls up 1-3 st, but a
-  treadle's rest has to be one of its two hard stops for the foot to find it: the toe.
+  treadle's rest has to be one of its two hard stops for the foot to find it: the toe. The treadle
+  spends more of its travel near the note than a bar does (pedal_st: travel**FEEL), and the pitch
+  follows it with a bar's inertia (TAU), so a small rock is a gentle wiggle that slides, not the
+  stepped pitch of autotune (D50).
 - SW6 arms and disarms it (armed whenever the mode comes on), so a bumped pedal can't detune.
 
 The stage is TONE3000's splice shifter (mod-splice-shifter, LV2, MIT; qtractor_rig.WHAMMY) first
@@ -32,6 +35,9 @@ PB_MAX = 0x3FFF
 REST_RAW = 123  # EXP A at or past this (toward the toe) = rest: a pedal's toe rarely reads 127
 GLIDE_MIN, GLIDE_MAX = 0.005, 0.06  # s
 RELEASE = 0.03  # s: disarming glides home this fast (the bar let go), never a jump
+FEEL = 1.7  # the treadle's travel is raised to this before the bar's curve: more of it near the note (D50)
+TAU = 0.02  # s: the pitch follows the pedal like a bar on springs, never ramp-and-hold (D50)
+SETTLED = (PORT_RANGE[1] - PORT_RANGE[0]) / PB_MAX / 2  # st: closer than half a pitch-bend step = arrived
 TICK = 0.004  # s between glide steps (the audio applies one value per 10.7 ms block anyway)
 
 # MIDI ch 1 CCs (free on every map: guitarmood test_whammy_ccs_are_free)
@@ -78,11 +84,19 @@ def floyd_st(travel, dive=DIVE_ST):
     return 6.0 * math.log2(1.0 - k * travel) if travel else 0.0
 
 
+def pedal_st(travel, dive=DIVE_ST):
+    """The treadle's travel (0 = toe, 1 = heel) -> semitones: the bar's curve on travel**FEEL (D50).
+    A bar's wiggle is a sliver of its travel; a foot can't move that finely, so the pedal spends
+    more of its travel near the note: 5 % is about 5 cents, 10 % 16, 20 % 54, half -3 st, and the
+    heel still lands on `dive`."""
+    return floyd_st(max(0.0, min(1.0, travel)) ** FEEL, dive)
+
+
 def shift_for(raw, dive=DIVE_ST):
-    """EXP A's raw 0-127 -> semitones: 0 from REST_RAW to the toe, the bar's curve to `dive` at the heel."""
+    """EXP A's raw 0-127 -> semitones: 0 from REST_RAW to the toe, the pedal curve to `dive` at the heel."""
     if raw >= REST_RAW:
         return 0.0
-    return floyd_st((REST_RAW - raw) / REST_RAW, dive)
+    return pedal_st((REST_RAW - raw) / REST_RAW, dive)
 
 
 class Whammy:
@@ -92,13 +106,15 @@ class Whammy:
     def __init__(self, mode=False, dive=DIVE_ST):
         self.mode, self.armed, self.dive = mode, True, dive
         self.raw, self.cur, self.pb = 127, 0.0, pitchbend(0.0)
-        self.ramp = None  # (t0, t1, s0, s1)
+        self.ramp = None  # (t0, t1, s0, s1): the goal, gliding between the pedal's 7-bit values
+        self.goal = 0.0  # where the ramp says the bar is now; the pitch (cur) follows it with TAU
+        self.last_tick = None
         self.last_pedal = None
 
     # ---- what the router sends to put the stage at rest
     def rest(self):
         """At rest, now: no shift, the stage on in whammy mode and bypassed otherwise."""
-        self.cur, self.ramp = 0.0, None
+        self.cur, self.goal, self.ramp, self.last_tick = 0.0, 0.0, None, None
         self.pb = pitchbend(0.0)
         return [("pb", 0, self.pb), ("cc", 0, CC_ACTIVE, 127 if self.mode else 0),
                 ("cc", 0, CC_ARMED, 127 if self.mode and self.armed else 0)]
@@ -126,7 +142,7 @@ class Whammy:
     @property
     def gliding(self):
         """The pitch is still moving: keep ticking."""
-        return self.ramp is not None
+        return self.ramp is not None or abs(self.cur - self.goal) > SETTLED
 
     def pedal(self, raw, now):
         """EXP A moved to `raw`. -> events to send now (the rest come from tick())."""
@@ -140,20 +156,29 @@ class Whammy:
     def _retarget(self, now, glide=GLIDE_MIN):
         now = 0.0 if now is None else now
         target = self.target
-        if self.ramp is None and target == self.cur:
+        if not self.gliding and target == self.cur:
             return []  # already there (a rest message at the toe): nothing to glide
-        self.ramp = (now, now + glide, self.cur, target)
+        self.ramp = (now, now + glide, self.goal, target)
         return self.tick(now)
 
     def tick(self, now):
-        """Advance the glide to `now`. -> the pitch bends to send."""
-        if self.ramp is None:
+        """Advance the glide to `now`. -> the pitch bends to send. The goal glides between the
+        pedal's values; the pitch follows the goal through a one-pole lag (TAU), so it slides
+        continuously, as a bar with springs does, instead of ramping and holding (D50)."""
+        if not self.gliding:
+            self.last_tick = now
             return []
-        t0, t1, s0, s1 = self.ramp
-        frac = 1.0 if now >= t1 else max(0.0, (now - t0) / (t1 - t0))
-        self.cur = s0 + (s1 - s0) * frac
-        if frac >= 1.0:
-            self.ramp = None
+        if self.ramp is not None:
+            t0, t1, s0, s1 = self.ramp
+            frac = 1.0 if now >= t1 else max(0.0, (now - t0) / (t1 - t0))
+            self.goal = s0 + (s1 - s0) * frac
+            if frac >= 1.0:
+                self.ramp = None
+        dt = TICK if self.last_tick is None else max(0.0, now - self.last_tick)
+        self.last_tick = now
+        self.cur += (self.goal - self.cur) * (1.0 - math.exp(-dt / TAU))
+        if self.ramp is None and abs(self.cur - self.goal) <= SETTLED:
+            self.cur = self.goal
         pb = pitchbend(self.cur)
         if pb != self.pb:
             self.pb = pb

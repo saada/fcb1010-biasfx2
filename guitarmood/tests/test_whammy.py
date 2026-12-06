@@ -51,6 +51,25 @@ def test_the_pedal_follows_a_bars_tension():
     assert -1.0 < whammy.floyd_st(0.1, -24) < -0.5, "the first tenth is a wiggle"
 
 
+def test_small_movements_near_the_note_are_a_gentle_wiggle():
+    """D50: the treadle spends more of its travel near the note (travel**FEEL before the bar's curve):
+    a few cents for a small rock, still slack at the heel."""
+    assert -0.08 < whammy.pedal_st(0.05) < -0.02 and -0.25 < whammy.pedal_st(0.1) < -0.1
+    assert whammy.pedal_st(1.0) == pytest.approx(whammy.DIVE_ST) and whammy.pedal_st(0.5) > -4.0
+
+
+def test_a_slow_wiggle_slides_instead_of_stepping():
+    """D50: the pitch follows the pedal through a lag, like a bar on springs: no block jumps more
+    than a few cents during a slow vibrato (it was 5-17 cents, a staircase, before)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("whammy_feel", qr.Path(whammy.__file__).parent / "experiments/whammy_feel.py")
+    feel = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(feel)
+    for depth in (0.05, 0.1, 0.2):
+        r = feel.run(depth, 2.0)
+        assert r["max_step"] < 5.0 + 1, (depth, r)
+
+
 def test_pitch_bend_resolution_and_toe_rest():
     assert whammy.pitchbend(-24) == 0 and whammy.pitchbend(24) == whammy.PB_MAX
     assert abs(whammy.st_from_pitchbend(whammy.pitchbend(0.0))) < 0.002
@@ -79,7 +98,7 @@ def test_a_dive_glides_down_and_comes_home_with_nothing_else_sent():
     pbs = [e[2] for e in ev]
     assert all(e[0] == "pb" for e in ev), "pitch bends only"
     assert pbs[-1] == whammy.pitchbend(whammy.DIVE_ST) and pbs == sorted(pbs, reverse=True), "a glide, down only"
-    ev = w.pedal(127, 1.0) + run(w, 1.0, 1.2)  # back to the toe
+    ev = w.pedal(127, 1.0) + run(w, 1.0, 1.4)  # back to the toe
     assert ev[-1] == ("pb", 0, whammy.pitchbend(0.0)) and not w.gliding
 
 
@@ -87,7 +106,7 @@ def test_disarmed_the_pedal_does_nothing():
     w = whammy.Whammy(mode=True)
     w.pedal(40, 0.0)
     run(w, 0.0, 0.2)
-    ev = w.toggle_arm(0.3) + run(w, 0.3, 0.3 + whammy.RELEASE + 0.01)
+    ev = w.toggle_arm(0.3) + run(w, 0.3, 0.3 + whammy.RELEASE + 10 * whammy.TAU)
     assert not w.armed and ("cc", 0, whammy.CC_ARMED, 0) in ev
     pbs = [e[2] for e in ev if e[0] == "pb"]
     assert len(pbs) > 2 and pbs[-1] == whammy.pitchbend(0.0), "the bar let go: a quick glide home, not a jump"
