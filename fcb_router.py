@@ -296,7 +296,7 @@ class Router:
         self._links = {}
         self._stamp = layout_stamp() if watch else None
         self._inject = []  # ("arm",) / ("exp_a", job): handled in the router thread (thread-safe list ops)
-        self._startup_at = None  # when to put the Whammy in realtime + rest after Qtractor appears
+        self._startup_at = None  # when to put the Whammy at rest (on or bypassed) after Qtractor appears
 
     # ---- lifecycle
     def stop(self):
@@ -354,7 +354,7 @@ class Router:
         if self._startup_at is not None and now >= self._startup_at:
             self._startup_at = None
             w = self.translator.whammy
-            out += Whammy.startup() + w.rest() + [w.status()]
+            out += w.rest() + [w.status()]  # the stage on (whammy mode) or bypassed, at rest
         out += self.translator.tick(now)
         if out:
             self._send(None, out)

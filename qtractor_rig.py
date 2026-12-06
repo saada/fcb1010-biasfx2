@@ -243,20 +243,24 @@ def guitar_gate(guitar=None):
             {guitars.CC_GATE: (GATE_THRESHOLD_PORT, "hook", "log")})
 
 
-# WHAMMY = EXP A as a pitch pedal when the guitar has no tremolo (whammy.py, experiments D39):
-# guitarix's gx_detune in its realtime mode (10-12 ms while shifting, 2-3 cents), right after
-# Guitar Match, so the heavy, clean and harmony rigs all hear the dive and the amp distorts it.
-# At rest it plays its dry path (DRY 100, WET 0: bit-exact, no latency); the router switches to
-# the shifted path when the pedal leaves the toe. DETUNE (-12..+12 st) follows the 14-bit pitch
-# bend on ch 1. gx_detune only re-plans when LATENCY changes while it runs (a value set at load
-# never applies), so the router moves CC 118 0 -> 127 once Qtractor is up (whammy.startup).
-# Mono, so Qtractor runs one per channel of the Heavy track, like the Octaver (27 us a block each).
-WHAMMY = ("Whammy", "http://guitarix.sourceforge.net/plugins/gx_detune_#_detune_", True,
-          {2: ("DETUNE", 0.0), 3: ("OCTAVE", 0), 4: ("COMPENSATE", 0), 5: ("LATENCY", 2), 6: ("WET", 0.0),
-           7: ("DRY", 100.0), 8: ("LOW", 1.0), 9: ("MIDDLELOW", 1.0), 10: ("MIDDLETREBLE", 1.0), 11: ("TREBLE", 1.0),
-           13: ("BYPASS", 1.0)},
-          {("PITCHBEND", 0): (2, "hook"), whammy.CC_WET: (6, "hook"), whammy.CC_DRY: (7, "hook"),
-           whammy.CC_LATENCY: (5, "hook")})
+# WHAMMY = EXP A as a Floyd Rose bar when the guitar has no tremolo (whammy.py, experiments D49):
+# TONE3000's splice shifter (mod-splice-shifter, LV2, MIT, installed in ~/.lv2) right after Guitar
+# Match, so the heavy, clean and harmony rigs all hear the dive and the amp distorts it. Continuous
+# (Step 0), the 20 ms buffer (about 11 ms while shifting; pick attacks re-sync early), Mix 100: at
+# 0 st it is the input 2 ms late, bit for bit, so it stays in the path and never crossfades. Pitch
+# (-24..+24 st) follows the 14-bit pitch bend on ch 1. CC 118 switches it: on in whammy mode,
+# bypassed in wah mode (the router sends it with every rest). Mono: Qtractor runs one per channel.
+# It replaced gx_detune (D39), which dropped everything above 6 kHz and smeared chords.
+WHAMMY_URI = "http://moddevices.com/plugins/mod-devel/SpliceShifter"
+
+
+def whammy_stage(guitar=None):
+    """The Whammy's plugin spec: on at load when `guitar` (default: the active one) plays EXP A as a whammy."""
+    on = guitars.exp_a(guitar or guitars.active()) == "whammy"
+    return ("Whammy", WHAMMY_URI, on,
+            {2: ("Pitch", 0.0), 3: ("Step", 0), 4: ("Buffer", 0), 5: ("Tonality", 20000.0), 6: ("Mix", 100.0),
+             8: ("Splice search", 1)},
+            {("PITCHBEND", 0): (2, "hook"), whammy.CC_ACTIVE: ("Activate", "latch")})
 
 
 # TONE3000: (label, "tone3000", scene its startup preset comes from, MIDI map)
@@ -685,7 +689,7 @@ def session_xml(tails=None):
         insert(ps, "Guitar", [GUITAR, GUITAR]),
         plugin(ps, *guitar_gate()),  # the guitar's own noise, gated before any gain (guitars.py, D45)
         plugin(ps, *guitar_match()),  # the plugged-in guitar, matched to the JP70 (guitars.py, D37)
-        plugin(ps, *WHAMMY),  # EXP A's dive when the guitar has no tremolo (whammy.py, D39); dry at rest
+        plugin(ps, *whammy_stage()),  # EXP A's Floyd bar when the guitar has no tremolo (whammy.py, D49)
         # SW10 tuner: active = silence (dry 0, wet 0). It sits before the Selector and the harmony
         # tap, so it mutes all three rigs, and their reverb tails ring out. On a bus, a bypassed
         # Insert stayed silent (experiments D13).
