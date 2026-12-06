@@ -44,7 +44,7 @@ humbuckers, a 3-way switch with no coil split, tuned B E A D G B E. The DI WAVs 
   the JP70 DI. The saved, calibrated profiles are in `~/.config/guitarmood/guitars/`.
 - A profile's `exp_a` gives EXP A + SW6 a job: `wah` (default, the JP70) or `whammy` (the hardtail
   Boden: `whammy.py`, gx_detune realtime after Guitar Match, a 14-bit pitch bend glided by the router,
-  experiments D39). A preset's dive is its JSON `whammy_st`, else −12 st on gain/lead, −2 on cleans.
+  experiments D39). EXP A is a Floyd Rose bar on every preset: toe = rest, heel = slack (D49).
 
 ## Fixed slots
 TONE3000 maps CCs to block positions, so slot order is fixed (rigs/README.md). A Program

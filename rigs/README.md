@@ -247,10 +247,9 @@ measured it on 24 gain presets with `experiments/palm_boom.py` and `palm_lowb.py
 
 Measure before you set it.
 
-**`whammy_st`** (preset JSON, optional, semitones, −12…0): how far EXP A's heel dives when the
-plugged-in guitar has no tremolo (its profile's `"exp_a": "whammy"`, `whammy.py`, experiments
-D39). Without it: −12 on gain and lead presets, −2 on cleans (a clean scene, a clean-instance
-song, or the tags `clean`, `80s-clean`, `acoustic`), so a small rock on a clean is a bar wiggle.
+**The whammy's range** (no column): with a hardtail guitar (its profile's `"exp_a": "whammy"`,
+`whammy.py`), EXP A is a Floyd Rose bar on every preset: toe = rest, heel = strings slack, along a
+bar's tension curve (experiments D49). There is no per-preset depth.
 
 **`pitch_st`** (tone.csv, set, semitones; empty or 0 = off): TONE3000's input pitch shifter
 (`pitchEnabled` + `pitchSemitones`). It adds 11–31 ms of latency, so it is opt-in and off by

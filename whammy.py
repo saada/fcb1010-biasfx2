@@ -2,9 +2,11 @@
 
 The guitar profile decides what EXP A and SW6 do (guitars.py `"exp_a"`): "wah" (the default, the
 JP70 has a tremolo) or "whammy" (the hardtail Strandberg). In whammy mode, in every bank:
-- EXP A: toe = no shift (where the pedal rests), heel = the full dive. Each preset sets how far:
-  `"whammy_st"` in its JSON, else -12 semitones for distorted and lead presets and -2 for cleans
-  (a clean, its scene or its clean-instance song), so a small rock on a clean is a bar wiggle.
+- EXP A is a Floyd Rose bar (experiments D49): toe = rest (no shift, where the pedal rests),
+  heel = the bar all the way down, strings slack. One range on every preset, no more and no less:
+  the pedal's travel follows a bar's tension, so pitch = sqrt(tension) falls slowly near rest (a
+  small rock is a wiggle) and races to slack at the heel (floyd_st). A Floyd also pulls up 1-3 st,
+  but a treadle's rest has to be one of its two hard stops for the foot to find it: the toe.
 - SW6 arms and disarms it (armed whenever the mode comes on), so a bumped pedal can't detune.
 
 The stage is gx_detune in its realtime mode, first on the Heavy track after Guitar Match, so the
@@ -23,10 +25,10 @@ between them: each new value ramps over the time since the previous one (5-60 ms
 dive is a ramp, not a staircase.
 """
 
-DIVE_ST = -12.0   # distorted / lead presets
-CLEAN_DIVE_ST = -2.0  # cleans: wiggles
-CLEAN_TAGS = {"clean", "80s-clean", "acoustic"}
+import math
+
 PORT_RANGE = (-12.0, 12.0)  # gx_detune's DETUNE port, which the pitch bend spans
+DIVE_ST = PORT_RANGE[0]  # the heel: the bar on the body, strings slack (as deep as the stage goes)
 PB_MAX = 0x3FFF
 REST_RAW = 123  # EXP A at or past this (toward the toe) = rest: a pedal's toe rarely reads 127
 GLIDE_MIN, GLIDE_MAX = 0.005, 0.06  # s
@@ -47,12 +49,9 @@ CC_LATENCY = 118  # Whammy LATENCY mode: 0 then 127 after start puts gx_detune i
 WAH_TOGGLE_CC = 20  # SW6 in every bank's layout
 
 
-def dive_st(rig, tags=()):
-    """How far the heel dives on this preset (semitones, negative)."""
-    if rig.get("whammy_st") is not None:
-        return max(PORT_RANGE[0], min(PORT_RANGE[1], float(rig["whammy_st"])))
-    clean = rig.get("scene") in ("clean", "acoustic") or rig.get("instance") == "clean" or CLEAN_TAGS & set(tags)
-    return CLEAN_DIVE_ST if clean else DIVE_ST
+def dive_st(rig=None, tags=()):
+    """How far the heel dives (semitones): the bar's whole range, the same on every preset (D49)."""
+    return DIVE_ST
 
 
 def ranges(rigs=None, sheet=None):
@@ -92,11 +91,22 @@ def wet_level(st):
     return 10 ** (min(0.0, WET_TARGET_DB - wet_gain_db(st)) / 20)
 
 
-def shift_for(raw, dive):
-    """EXP A's raw 0-127 -> semitones: 0 from REST_RAW to the toe, `dive` at the heel."""
+def floyd_st(travel, dive=DIVE_ST):
+    """A tremolo bar `travel` of the way down (0 = rest, 1 = on the body) -> semitones (D49).
+    The bridge's travel takes tension off the strings in proportion, and a string's pitch goes as
+    the square root of its tension: 12*log2(sqrt(1 - k*travel)) = 6*log2(1 - k*travel), with k
+    so the bottom lands on `dive`. Slow near rest, racing to slack at the bottom: with -24 at the
+    heel, a quarter of the travel is -2.3 st, half -5.5, three quarters -10.5."""
+    travel = max(0.0, min(1.0, travel))
+    k = 1.0 - 2.0 ** (dive / 6.0)
+    return 6.0 * math.log2(1.0 - k * travel) if travel else 0.0
+
+
+def shift_for(raw, dive=DIVE_ST):
+    """EXP A's raw 0-127 -> semitones: 0 from REST_RAW to the toe, the bar's curve to `dive` at the heel."""
     if raw >= REST_RAW:
         return 0.0
-    return dive * (REST_RAW - raw) / REST_RAW
+    return floyd_st((REST_RAW - raw) / REST_RAW, dive)
 
 
 class Whammy:

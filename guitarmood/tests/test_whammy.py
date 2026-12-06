@@ -35,14 +35,20 @@ def test_the_hardtail_gets_the_whammy_and_the_jp70_keeps_its_wah():
     assert g.exp_a({}) == "wah"
 
 
-def test_dive_depth_by_preset():
-    ranges = whammy.ranges()
-    rigs = {r["name"]: r for r in t3k.load_rigs()}
-    pc = lambda name: rigs[name]["pc"]
-    assert ranges[pc("Train of Thought")] == ranges[pc("Satan 50 Modern")] == ranges[pc("Maiden Heavy")] == -12.0
-    assert ranges[pc("Maiden Clean")] == ranges[pc("Rule the World")] == ranges[pc("I&W Clean")] == -2.0
-    assert whammy.dive_st({"whammy_st": -24}) == -12.0  # the port's range
-    assert whammy.dive_st({"whammy_st": -5}) == -5.0
+def test_one_floyd_range_on_every_preset():
+    """The whole treadle is the whole bar, on leads and cleans alike: no more and no less (D49)."""
+    assert set(whammy.ranges().values()) == {whammy.DIVE_ST} and whammy.DIVE_ST == whammy.PORT_RANGE[0]
+
+
+def test_the_pedal_follows_a_bars_tension():
+    """pitch = sqrt(tension), tension falls with travel: slow near rest, racing to slack (D49)."""
+    import math
+    assert whammy.floyd_st(0.0, -24) == 0.0 and whammy.floyd_st(1.0, -24) == pytest.approx(-24.0)
+    assert whammy.floyd_st(0.5, -24) == pytest.approx(6 * math.log2(1 - 0.9375 / 2))
+    pts = [whammy.floyd_st(x / 10, -24) for x in range(11)]
+    steps = [a - b for a, b in zip(pts, pts[1:])]
+    assert all(s > 0 for s in steps) and steps == sorted(steps), "each tenth of travel dives further than the last"
+    assert -1.0 < whammy.floyd_st(0.1, -24) < -0.5, "the first tenth is a wiggle"
 
 
 def test_pitch_bend_resolution_and_toe_rest():
@@ -50,9 +56,9 @@ def test_pitch_bend_resolution_and_toe_rest():
     assert abs(whammy.st_from_pitchbend(whammy.pitchbend(0.0))) < 0.002
     step = (whammy.PORT_RANGE[1] - whammy.PORT_RANGE[0]) / whammy.PB_MAX * 100
     assert step < 0.2  # cents per pitch-bend step (a 7-bit CC would be 9.4 over -12)
-    assert whammy.shift_for(127, -12) == whammy.shift_for(whammy.REST_RAW, -12) == 0.0
-    assert whammy.shift_for(0, -12) == -12.0 and whammy.shift_for(0, -2) == -2.0
-    assert -0.15 < whammy.shift_for(whammy.REST_RAW - 1, -12) < 0
+    assert whammy.shift_for(127) == whammy.shift_for(whammy.REST_RAW) == 0.0
+    assert whammy.shift_for(0) == pytest.approx(whammy.DIVE_ST)
+    assert -0.15 < whammy.shift_for(whammy.REST_RAW - 1) < 0
 
 
 # ------------------------------------------------------------------ the state machine
@@ -105,8 +111,8 @@ def test_disarmed_the_pedal_does_nothing():
 
 
 def test_slow_dive_has_no_staircase():
-    """The FCB's 7-bit steps over -12 st are 9.4 cents; the glide spreads each over the gap
-    between messages, so no 10.7 ms block jumps more than a few cents (D39)."""
+    """The FCB's 7-bit steps are coarse (on the bar's curve, biggest near slack); the glide spreads
+    each over the gap between messages, so no 10.7 ms block takes a whole step at once (D39, D49)."""
     w = whammy.Whammy(mode=True)
     block = 512 / 48000  # what Qtractor applies: one value per block
     t, raw, nxt, next_block, per_block = 0.0, 127, 0.0, 0.0, []
@@ -120,8 +126,10 @@ def test_slow_dive_has_no_staircase():
             per_block.append(w.pb)
             next_block += block
         t += whammy.TICK
-    cents = [abs(a - b) * 2400 / whammy.PB_MAX for a, b in zip(per_block, per_block[1:])]
-    assert max(cents) < 6.0, max(cents)  # vs 9.4 cents in one block for the raw CC
+    span = (whammy.PORT_RANGE[1] - whammy.PORT_RANGE[0]) * 100
+    cents = [abs(a - b) * span / whammy.PB_MAX for a, b in zip(per_block, per_block[1:])]
+    biggest = max(abs(whammy.shift_for(r) - whammy.shift_for(r - 1)) * 100 for r in range(1, 128))
+    assert max(cents) < 0.5 * biggest, (max(cents), biggest)  # a block is a third of the 31 ms gap
 
 
 # ------------------------------------------------------------------ the router
@@ -144,19 +152,15 @@ def test_whammy_mode_takes_exp_a_and_sw6_in_every_bank():
         assert statuses(ev) and any(e[2] == whammy.CC_ARMED for e in sent(ev) if e[0] == "cc")
 
 
-def test_the_dive_follows_the_preset_and_the_clean_scene():
+def test_the_dive_is_the_same_bar_on_leads_and_cleans():
     t = router.Translator(LAYOUT, ranges=whammy.ranges(), exp_a="whammy")
     rigs = {r["name"]: r for r in t3k.load_rigs()}
-    song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["Train of Thought"]["pc"]) in m)
-    t.translate(router.address(*song), now=0.0)
-    assert t.whammy.dive == -12.0
-    clean_song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs["Rule the World"]["pc"]) in m)
-    t.translate(router.address(*clean_song), now=1.0)
-    assert t.whammy.dive == -2.0
-    t.translate(router.address(1, 1), now=2.0)  # Maiden Heavy
-    assert t.whammy.dive == -12.0
+    for i, name in enumerate(("Train of Thought", "Rule the World")):
+        song = next((b, s) for (b, s), m in LAYOUT.items() if ("pc", 0, rigs[name]["pc"]) in m)
+        t.translate(router.address(*song), now=float(i))
+        assert t.whammy.dive == whammy.DIVE_ST
     t.translate(router.address(1, 2), now=3.0)  # Maiden Clean: the clean instance plays
-    assert t.whammy.dive == -2.0
+    assert t.whammy.dive == whammy.DIVE_ST
 
 
 def test_switching_guitars_puts_the_stage_at_rest():

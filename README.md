@@ -123,8 +123,8 @@ it again only focuses the window, so there is never a second rig.
   - **Toe:** no shift. At rest the stage is dry: bit-exact, no latency.
   - **Rocking back:** the shifted path fades in over 100 ms and the pitch glides down (a 14-bit
     pitch bend that the FCB router smooths between the pedal's 7-bit steps).
-  - **Heel:** −12 semitones on distorted and lead presets (dive bombs), −2 on cleans (bar
-    wiggles); a preset can set its own `whammy_st`.
+  - **Heel:** the bar all the way down, strings slack, on every preset. The travel follows a
+    Floyd Rose's tension curve: a small rock is a wiggle, the last third is the dive bomb (D49).
   - **Back at the toe:** the pitch glides home, and after 250 ms the stage fades back to dry.
   - **While it shifts:** it plays about 10 ms late and drops everything above 6 kHz. Near 0 st it
     runs about 2 dB quieter, and the dive's level is trimmed (experiments D39).
