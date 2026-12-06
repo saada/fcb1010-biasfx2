@@ -182,7 +182,7 @@ VOLUME = ("Volume", "http://lsp-plug.in/plugins/lv2/slap_delay_stereo", True,
           {15: ("Dry amount", round(fcb_router.VOLUME_STAGE_MAX * fcb_router.VOLUME_NOMINAL_CC / 127, 6)),
            16: ("Dry mute", 0), 17: ("Wet amount", 0.0), 18: ("Wet mute", 1),
            19: ("Dry/Wet balance", 100.0), 20: ("Mono output", 0), 21: ("Output gain", fcb_router.VOLUME_STAGE_TRIM)},
-          {fcb_router.VOLUME_CC: (15, "hook")})
+          {("CONTROL14", fcb_router.VOLUME_CC): (15, "hook")})  # 14-bit (CC 7 + 39), glided by the router (D51)
 LIMITER = ("Limiter", "http://gareus.org/oss/lv2/dpl#stereo", True,
            {3: ("Input Gain", 0.0), 4: ("Threshold", -1.0), 5: ("Release Time", 0.01), 6: ("True Peak", 1.0)}, {})
 # GUITAR MATCH = the guitar that's plugged in, made to reach the rig like the JP70 every preset

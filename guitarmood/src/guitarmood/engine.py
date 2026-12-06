@@ -21,16 +21,17 @@ from .board import qr
 from .state import parse
 
 # The router's continuous values: EXP A (wah sweep / whammy pedal), EXP B (volume), and the whammy's
-# own stream (pitch bend, its status tuple). Only the newest of each matters to the board.
+# own stream (pitch bend, its status tuple), and the volume's (its 14-bit gain and status, D51).
+# Only the newest of each matters to the board.
 PEDAL_CCS = {qr.CC_WAH_SWEEP, qr.fcb_router.VOLUME_CC}
 
 
 def pedal_event(ev):
-    return ev[0] in ("pb", "whammy") or (ev[0] == "cc" and ev[2] in PEDAL_CCS)
+    return ev[0] in ("pb", "whammy", "volume", "c14") or (ev[0] == "cc" and ev[2] in PEDAL_CCS)
 
 
 def pedal_key(ev):
-    return ev[:2] if ev[0] == "pb" else ("whammy",) if ev[0] == "whammy" else ev[:3]
+    return ev[:2] if ev[0] == "pb" else ev[:1] if ev[0] in ("whammy", "volume") else ev[:3]
 
 router_mod = qr.fcb_router
 

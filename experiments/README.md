@@ -2040,3 +2040,18 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   - **Heel slam:** −12 st after 48 ms (was 32), full depth after 116 ms (was 60).
   - A longer glide ceiling (120 ms) changed nothing: the pedal's messages already come within 60 ms.
 - **Not measured yet:** the owner's ear on the live rig.
+
+## D51 — The volume pedal: 14 bits and the same glide
+
+- **Question:** after D50 the owner asked for "the same for the volume one too". EXP B is a volume stage on the Rig bus (D22), set through a 7-bit CC.
+- **Finding:**
+  - **The curve was right:** an audio taper, dB-linear from −40 dB just off the heel to 0 dB at the toe.
+  - **Coarse steps:** Qtractor maps CC 7 *linearly* over the stage's gain, so the quiet end has only a handful of values. 5 % and 10 % of the travel both landed on CC 2 (−36.1 dB), and each step near the heel was 2.5–3.5 dB (`uv run fcb_router.py volume` prints both columns).
+  - **Instant changes:** each value changed the gain at once, so a slow swell was a staircase, like the whammy before D50.
+- **Change:**
+  - **14 bits:** the router sends the volume as a 14-bit controller (CC 7 + 39, ALSA's CONTROL14, which Qtractor 1.6.4 captures as one 0–16383 value, `qtractorMidiEngine.cpp`). A step is 0.05 dB at −40 dB.
+  - **Glide:** `fcb_router.Volume` glides between the pedal's 7-bit values over the gap since the last (5–60 ms), and the gain follows through a 15 ms one-pole lag in dB, so swells stay even. Silence is −90 dB inside the glide, which reaches 14-bit 0.
+  - **The board** reads a `("volume", raw, dB)` status, coalesced with the other pedals (D47).
+  - **No collisions:** CC 7 and CC 39 are on no TONE3000 MIDI map.
+- **Result** (`test_a_volume_swell_slides_in_fine_steps`): a 4 s swell from the heel, one pedal step every 31 ms, sampled once per 10.7 ms block. From the −40 dB floor up, no block rises more than 0.6 dB and none falls, against 2.5–3.5 dB jumps for the 7-bit CC. It ends at 0.00 dB.
+- **Not measured yet:** the owner's ear, and the stage's gain on the live rig.

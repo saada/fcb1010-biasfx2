@@ -36,9 +36,8 @@ def short_label(text):
     return short(text, 26)
 
 
-def volume_readout(cc):
-    """EXP B's readout: the Volume stage's gain for this CC 7 value, e.g. "+3.0 dB"."""
-    db = qr.fcb_router.volume_db(cc)
+def volume_readout(db):
+    """EXP B's readout: the Volume stage's gain, e.g. "-6.0 dB" (None = mute)."""
     return "mute" if db is None else f"{db:+.1f} dB"
 
 
@@ -61,7 +60,7 @@ class RigState:
         self.t3k_known = True
         self.tuning = False
         self.exp = {qr.CC_WAH_SWEEP: None, fcb.VOLUME_CC: None}  # EXP A, EXP B: unknown until moved
-        self.volume_cc = qr.fcb_router.VOLUME_NOMINAL_CC  # the Rig bus's Volume stage, as the session starts
+        self.volume_db = qr.fcb_router.volume_db(qr.fcb_router.VOLUME_NOMINAL_CC)  # the Volume stage, as the session starts
         self.last = "Session start: " + start.title
         self.last_sw = None
         self.synced = True
@@ -82,6 +81,12 @@ class RigState:
                 self.bank = bank
             else:
                 self.last, self.last_sw = f"Bank {bank} SW{sw}: nothing on it in the layout", None
+            return None
+        if event[0] == "volume":  # the router's volume status: (raw pedal, the stage's dB or None) (D51)
+            _, raw, db = event
+            self.exp[fcb.VOLUME_CC], self.volume_db = raw / 127, db
+            return None
+        if event[0] == "c14":  # the 14-bit gain itself: the status that comes with it is what's shown
             return None
         if event[0] == "whammy":  # the router's whammy status: (mode, armed, st, dive, raw)
             _, mode, armed, st, dive, raw = event
@@ -109,8 +114,8 @@ class RigState:
         cc, value = rest
         if ch != 0:
             return None
-        if cc == fcb.VOLUME_CC:  # the router's tapered CC: show the pedal's travel and the stage's dB
-            self.volume_cc = value
+        if cc == fcb.VOLUME_CC:  # a tapered 7-bit CC (display-only logs): the pedal's travel and the dB
+            self.volume_db = qr.fcb_router.volume_db(value)
             self.exp[cc] = qr.fcb_router.volume_travel(value)
             return None
         if cc in self.exp:
@@ -346,7 +351,7 @@ class RigState:
                      {"cc": qr.CC_WAH_SWEEP, "label": "Wah sweep", "value": self.exp[qr.CC_WAH_SWEEP],
                       "live": self.daw["wah"]}),
             "expB": {"cc": fcb.VOLUME_CC, "label": "Volume", "value": self.exp[fcb.VOLUME_CC], "live": True,
-                     "readout": volume_readout(self.volume_cc)},
+                     "readout": volume_readout(self.volume_db)},
         }
 
     def snapshot(self):

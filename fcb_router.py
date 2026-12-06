@@ -141,6 +141,84 @@ VOLUME_TABLE = [volume_cc(raw) for raw in range(128)]  # the hot path's lookup
 VOLUME_NOMINAL_CC = 127  # the stage's startup value (qtractor_rig): 0 dB, as if the pedal is at the toe
 
 
+# The stage's port moves by a 14-bit controller (CC 7 + CC 39, Qtractor's CONTROL14) instead of the
+# 7-bit CC 7: Qtractor maps it linearly over the port's gain, and at 7 bits the quiet end had few
+# values (CC 2, 3, 4: 2.5-3.5 dB steps from -36 dB). At 14 bits a step is 0.05 dB at -40 dB. The
+# pedal still sends 7-bit values, so the router glides between them and the gain follows through
+# a short lag, like the whammy (experiments D50, D51): a swell is a slide, never a staircase.
+VOLUME14_MAX = 0x3FFF
+VOLUME_SILENCE_DB = -90.0  # the heel, inside the glide: below the 14-bit stage's first step, so 0 = silence
+VOLUME_GLIDE_MIN, VOLUME_GLIDE_MAX = 0.005, 0.06  # s: each pedal value ramps over the gap since the last
+VOLUME_TAU = 0.015  # s: the gain follows that ramp through a one-pole lag (in dB, so swells stay even)
+VOLUME_TICK = 0.004
+
+
+def volume14_for_db(db):
+    """The 14-bit value whose gain is nearest `db` (0 = silence; never past the toe's 0 dB)."""
+    v = round(10 ** (db / 20) / (VOLUME_STAGE_TRIM * VOLUME_STAGE_MAX) * VOLUME14_MAX)
+    return max(0, min(VOLUME14_MAX, v))
+
+
+def volume14_db(value):
+    """14-bit value -> the stage's gain in dB (None = silence)."""
+    gain = VOLUME_STAGE_TRIM * VOLUME_STAGE_MAX * value / VOLUME14_MAX
+    return 20 * math.log10(gain) if gain > 0 else None
+
+
+class Volume:
+    """EXP B as a volume pedal, pure: callers pass the time and send what comes back. Each 7-bit
+    value from the pedal goes through the audio taper (volume_taper_db); the dB glides to it over
+    the gap since the last value and the gain follows with VOLUME_TAU, sent as a 14-bit value
+    (("c14", 0, VOLUME_CC, 0..16383)). status() = ("volume", raw, dB or None) is for displays."""
+
+    def __init__(self):
+        self.raw = 127
+        self.cur = self.goal = 0.0  # dB, as the session starts: the toe
+        self.value = VOLUME14_MAX
+        self.ramp = None
+        self.last_pedal = self.last_tick = None
+
+    @staticmethod
+    def target_db(raw):
+        db = volume_taper_db(raw / 127)
+        return VOLUME_SILENCE_DB if db is None else db
+
+    @property
+    def gliding(self):
+        return self.ramp is not None or abs(self.cur - self.goal) > 0.01
+
+    def pedal(self, raw, now):
+        self.raw = raw
+        gap = VOLUME_GLIDE_MAX if self.last_pedal is None else now - self.last_pedal
+        self.last_pedal = now
+        self.ramp = (now, now + max(VOLUME_GLIDE_MIN, min(VOLUME_GLIDE_MAX, gap)), self.goal, self.target_db(raw))
+        return self.tick(now)
+
+    def tick(self, now):
+        if not self.gliding:
+            self.last_tick = now
+            return []
+        if self.ramp is not None:
+            t0, t1, a, b = self.ramp
+            frac = 1.0 if now >= t1 else max(0.0, (now - t0) / (t1 - t0))
+            self.goal = a + (b - a) * frac
+            if frac >= 1.0:
+                self.ramp = None
+        dt = VOLUME_TICK if self.last_tick is None else max(0.0, now - self.last_tick)
+        self.last_tick = now
+        self.cur += (self.goal - self.cur) * (1.0 - math.exp(-dt / VOLUME_TAU))
+        if self.ramp is None and abs(self.cur - self.goal) <= 0.01:
+            self.cur = self.goal
+        value = 0 if self.cur <= VOLUME_SILENCE_DB + 0.01 else volume14_for_db(self.cur)
+        if value != self.value:
+            self.value = value
+            return [("c14", 0, VOLUME_CC, value)]
+        return []
+
+    def status(self):
+        return ("volume", self.raw, volume14_db(self.value))
+
+
 def volume_travel(cc):
     """CC 7 as sent -> the pedal travel (0-1) that produced it: the board shows the pedal, not the CC."""
     raws = [raw for raw, v in enumerate(VOLUME_TABLE) if v == cc]
@@ -222,6 +300,7 @@ class Translator:
         self.table = table
         self.ranges = ranges or {}
         self.whammy = Whammy(mode=exp_a == "whammy")
+        self.volume = Volume()
         self.heavy_pc = self.clean_pc = None
         self.clean_selected = False
 
@@ -246,7 +325,13 @@ class Translator:
 
     def tick(self, now):
         events = self.whammy.tick(now)
-        return events + [self.whammy.status()] if events else []
+        out = events + [self.whammy.status()] if events else []
+        vol = self.volume.tick(now)
+        return out + (vol + [self.volume.status()] if vol else [])
+
+    @property
+    def gliding(self):
+        return self.whammy.gliding or self.volume.gliding
 
     def translate(self, ev, now=None):
         """-> ((bank, sw) | None, events to send). Non-address messages pass through unchanged,
@@ -255,8 +340,8 @@ class Translator:
         addr = decode(ev)
         w = self.whammy
         if addr is None:  # stray channel-16 messages are dropped, everything else passes
-            if ev[0] == "cc" and ev[1] == 0 and ev[2] == VOLUME_CC:
-                return None, [("cc", 0, VOLUME_CC, VOLUME_TABLE[ev[3]])]
+            if ev[0] == "cc" and ev[1] == 0 and ev[2] == VOLUME_CC:  # EXP B: tapered, 14-bit, glided (D51)
+                return None, self.volume.pedal(ev[3], now) + [self.volume.status()]
             if w.mode and ev[0] == "cc" and ev[1] == 0 and ev[2] == EXP_A_CC:
                 return None, w.pedal(ev[3], now) + [w.status()]
             if ev[1] == ADDRESS_CHANNEL:
@@ -325,8 +410,7 @@ class Router:
             self.ready.set()
             next_check = time.monotonic() + 1
             while not self.stopping.is_set():
-                w = self.translator.whammy
-                ev = self.client.event_input(timeout=whammy_mod.TICK if w.gliding else 0.25)
+                ev = self.client.event_input(timeout=whammy_mod.TICK if self.translator.gliding else 0.25)
                 if ev is not None:
                     self._handle(ev)
                 now = time.monotonic()
@@ -361,7 +445,7 @@ class Router:
 
     def _send(self, addr, events):
         for e in events:
-            if e[0] in ("pc", "cc", "pb"):  # ("whammy", ...) status tuples are for on_events only
+            if e[0] in ("pc", "cc", "pb", "c14"):  # ("whammy"/"volume", ...) status tuples are for on_events only
                 self.client.event_output(self._alsa_event(e), port=self.out)
         self.client.drain_output()
         self.on_events(addr, events)
@@ -371,8 +455,10 @@ class Router:
         """("pc"|"cc"|"pb", ...) -> an alsa-midi event, built once per distinct message."""
         out = self._events.get(e)
         if out is None:
-            from alsa_midi import ControlChangeEvent, PitchBendEvent, ProgramChangeEvent
-            if e[0] == "pc":
+            from alsa_midi import Control14BitChangeEvent, ControlChangeEvent, PitchBendEvent, ProgramChangeEvent
+            if e[0] == "c14":  # Qtractor's CONTROL14: CC e[2] (MSB) + e[2] + 32 (LSB), 0..16383
+                out = Control14BitChangeEvent(channel=e[1], param=e[2], value=e[3])
+            elif e[0] == "pc":
                 out = ProgramChangeEvent(channel=e[1], value=e[2])
             elif e[0] == "pb":  # ALSA's pitch bend is signed: 0 = centre (Qtractor adds 0x2000 back)
                 out = PitchBendEvent(channel=e[1], value=e[2] - 0x2000)
@@ -557,13 +643,17 @@ def bench(n=1000):
 
 
 def volume():
-    """The EXP B taper: pedal % -> CC 7 sent -> dB on the Rig bus."""
+    """The EXP B taper: pedal % -> the 14-bit value sent -> dB on the Rig bus (and the old 7-bit CC)."""
     print(f"EXP B volume: heel silent, floor {VOLUME_FLOOR_DB:+.0f} dB just off the heel, "
-          f"toe 0 dB (the presets' YouTube-matched level); startup CC {VOLUME_NOMINAL_CC}")
+          f"toe 0 dB (the presets' YouTube-matched level). Sent as a 14-bit value, glided (D51); "
+          f"the old 7-bit CC alongside")
+    fmt = lambda db: "silent" if db is None else f"{db:+7.2f} dB"
     for pct in range(0, 101, 5):
-        cc = volume_cc(round(pct / 100 * 127))
-        db = volume_db(cc)
-        print(f"  {pct:3d} %  CC {cc:3d}  " + ("silent" if db is None else f"{db:+6.1f} dB"))
+        raw = round(pct / 100 * 127)
+        target = volume_taper_db(raw / 127)
+        v14 = 0 if target is None else volume14_for_db(target)
+        cc = volume_cc(raw)
+        print(f"  {pct:3d} %  14-bit {v14:5d} {fmt(volume14_db(v14)):>11}   (7-bit CC {cc:3d} {fmt(volume_db(cc)):>11})")
 
 
 def main():

@@ -118,7 +118,8 @@ def test_bank_7_legends_translates_with_its_vibe():
 def test_non_addresses_pass_through_and_stray_ch16_drops():
     t = router.Translator(LAYOUT)
     assert t.translate(("cc", 0, 27, 90)) == (None, [("cc", 0, 27, 90)])  # EXP A
-    assert t.translate(("cc", 0, 7, 10)) == (None, [("cc", 0, 7, router.volume_cc(10))])  # EXP B: tapered
+    assert t.translate(("cc", 0, 7, 10), now=0.0) == (None, [("volume", 10, 0.0)])  # EXP B: the volume's glide (D51)
+    assert t.tick(0.03)[0][0] == "c14" and t.volume.gliding
     assert t.translate(("cc", 1, 7, 10)) == (None, [("cc", 1, 7, 10)])  # CC 7 on another channel isn't EXP B
     assert t.translate(("pc", 0, 3)) == (None, [("pc", 0, 3)])  # the old flash, before the one-time flash
     assert t.translate(("cc", 15, 50, 1)) == (None, [])
@@ -200,6 +201,37 @@ def test_volume_taper():
         assert abs(router.volume_travel(router.volume_cc(raw)) - raw / 127) < 0.1
 
 
+def test_a_volume_swell_slides_in_fine_steps():
+    """D51: EXP B's 7-bit values go out as a 14-bit gain that glides: a slow swell from the heel
+    to the toe never jumps more than a fraction of a dB between two 10.7 ms blocks, where the
+    7-bit CC jumped 2.5-3.5 dB near the heel."""
+    v = router.Volume()
+    v.pedal(0, 0.0)
+    t = 0.0
+    while t < 0.3:
+        v.tick(t)
+        t += router.VOLUME_TICK
+    assert v.value == 0, "the heel is silence"
+    blocks, raw, nxt, next_block, t = [], 0, 0.3, 0.3, 0.3
+    while t < 4.6:
+        if t >= nxt and raw < 127:  # one pedal step every 31 ms: a 4 s swell
+            raw += 1
+            v.pedal(raw, t)
+            nxt = t + 4.0 / 127
+        v.tick(t)
+        if t >= next_block:
+            blocks.append(router.volume14_db(v.value))
+            next_block += 512 / 48000
+        t += router.VOLUME_TICK
+    db = [b for b in blocks if b is not None]
+    steps = [b - a for a, b in zip(db, db[1:])]
+    loud = [s for a, s in zip(db, steps) if a > -40]  # from the floor up (the first steps leave silence)
+    assert abs(db[-1]) < 0.01, "back to 0 dB at the toe"
+    assert max(loud) < 0.6 and min(steps) > -0.01, (max(loud), min(steps))
+    old = [router.volume_db(router.volume_cc(r)) for r in range(1, 128)]
+    assert max(b - a for a, b in zip(old, old[1:])) > 2.0, "the 7-bit CC's steps it replaces"
+
+
 def test_volume_is_a_daw_stage_no_preset_touches():
     """CC 7 reaches no TONE3000 (its MIDI maps), only the Rig bus's Volume stage, which sits
     before the limiter and starts at the nominal level."""
@@ -208,11 +240,11 @@ def test_volume_is_a_daw_stage_no_preset_touches():
     labels = [spec[0] for spec in qr.BUS_CHAIN]
     assert labels.index("Volume") == labels.index("Limiter") - 1
     label, uri, active, params, ccs = qr.VOLUME
-    assert active and ccs == {7: (15, "hook")}
+    assert active and ccs == {("CONTROL14", 7): (15, "hook")}  # 14-bit, glided (D51)
     gain = params[15][1] * params[21][1]
     assert abs(20 * math.log10(gain)) < 0.01  # starts at 0 dB
     bound = [spec for spec in qr.HEAVY_CHAIN + qr.CLEAN_CHAIN + qr.HARMONY_CHAIN + qr.BUS_CHAIN
-             if spec[1] != "tone3000" and 7 in spec[4]]
+             if spec[1] != "tone3000" and (7 in spec[4] or ("CONTROL14", 7) in spec[4])]
     assert bound == [qr.VOLUME]  # Qtractor allows one observer per CC
 
 
