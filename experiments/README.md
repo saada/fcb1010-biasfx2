@@ -2055,3 +2055,25 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   - **No collisions:** CC 7 and CC 39 are on no TONE3000 MIDI map.
 - **Result** (`test_a_volume_swell_slides_in_fine_steps`): a 4 s swell from the heel, one pedal step every 31 ms, sampled once per 10.7 ms block. From the −40 dB floor up, no block rises more than 0.6 dB and none falls, against 2.5–3.5 dB jumps for the 7-bit CC. It ends at 0.00 dB.
 - **Not measured yet:** the owner's ear, and the stage's gain on the live rig.
+
+## D52 — Silences that weren't: the gate's slow close, and ToT's boom
+
+- **Question:** the owner: "TOT electric still sucks… I can't hear notes well at all… a weird low end eating all the sound… across the board", then, on the auditions: "a lot of noise… turning silences into just a wall of sound".
+- **Method:**
+  - **Live recording:** 60 s on Octavarium, the owner playing phrases and stopping. Recorded read-only through `pw-record` links: the dry input and the Rig bus out.
+  - **Gate:** that dry input run through `qtractor_rig.gate_params` offline (`gate_bench.run`).
+  - **ToT:** rigsim renders of the three album presets on the Boden's take (+8.7 dB, its Guitar Match) and the JP70 DI. 1/3-octave shares are compared with I&W and Octavarium, which the owner says sound right. A coordinate search over ToT's tone.csv row ran on what-if sheets, and three loudness-matched auditions (`~/Music/fcb-rig/audition/d52-*`).
+- **Result, the "wall":**
+  - **The gate stays open after the strings stop:** in the pauses, the dry input fell to −71 dBFS, but the rig's output held at playing level (−20 dBFS) for 250–300 ms. Then it dropped 11 dB at once and the room reverb decayed at about 60 dB/s. About 12 s of the 60 had a loud output over silent strings.
+  - **The cause:** with D45's 6 dB zones and 100 ms release, a string's ring-down sat half-open in the gate's zone, and the high-gain amps turned it into full-level sound. The simulation reproduced it: shut after 255 ms median.
+  - **Release is what matters** (`d52/gate_release.py`): 100 / 60 / 30 / 15 ms shut in 225 / 120 / 50 / 30 ms. The zones and hold barely matter, and playing is unchanged (0.00 dB) in every case.
+  - **The fix:** 1 dB zones, 20 ms hold, 30 ms release (15 ms risks clicks on B1, whose period is 16 ms).
+  - **Re-test on D45's bench:** at −54 dB the idle noise is now fully cut (−72 dB, was −26 with the 6 dB zones). No reopening at margins of 6 dB and up. Decays and playing are untouched.
+- **Result, ToT** (Boden take, ToT minus the mean of I&W and Octavarium): +6.6 / +8.0 / +4.3 dB at 63 / 80 / 100 Hz, and −4.5 / −10.1 / −8.5 dB at 250 / 315 / 400 Hz.
+  - **Why it went unchecked:** two Road Kings, no Mark on either side. D38 scored against the record only from 250 Hz up (the stem was muddy below), so the boom was never constrained.
+  - **The search:** eq_100 −6 (a low shelf on both cabs) and eq_250 +4 were the only moves beyond the render noise (±0.15 dB RMS over three repeats). They took the RMS distance from 4.2 to 3.2.
+  - **Shipped:** **eq_100 −6 only.** −0.1 LUFS, the low share −0.7 dB, centroid +72 Hz. The 250 Hz fill is in the classic mud region and made the preset darker (centroid −300 Hz); that is the owner's call by ear.
+- **Result, the guitar:** through all three presets the Boden is +1.5 to +5.8 dB at 100–500 Hz and −1 to −2.5 dB above 1 kHz against the JP70. This is confounded by the take (C standard, other notes). Its calibration matched level only. A tone match needs the same phrase on both guitars (D37).
+- **Not measured yet:**
+  - The new gate live.
+  - The room reverb on ToT and Octavarium (verb_db 4.5, I&W 0.5): after the gate shuts it rings about 13 dB under the playing. It is unchanged here.
