@@ -213,9 +213,11 @@ def guitar_match(guitar=None):
 # GUITAR GATE = a noise gate on the raw guitar (guitars.py "Guitar Gate", experiments D45): LSP
 # Gate Stereo, first on the Heavy track, before Guitar Match, so its threshold reads the input
 # in the units the input meter shows and the guitar's own hum and hiss never reach the amps'
-# gain. RMS sidechain (10 ms), opens in 1 ms, holds 40 ms, releases in 100 ms, and closes 3 dB
-# under where it opens (hysteresis: LSP's hysteresis threshold and zones are relative to the
-# threshold), down 80 dB. No lookahead, so no latency. The session starts at the active guitar's
+# gain. RMS sidechain (10 ms), opens in 1 ms, holds 20 ms, releases in 30 ms, and closes 3 dB
+# under where it opens with 1 dB zones (hysteresis: LSP's hysteresis threshold and zones are
+# relative to the threshold), down 80 dB. D52: with D45's 6 dB zones and 100 ms release a string's
+# ring-down sat half-open in the zone for ~250 ms after the owner stopped, and the high-gain amps
+# turned that into full-level sound: now it shuts 50-80 ms after the strings stop. No lookahead, so no latency. The session starts at the active guitar's
 # threshold; GuitarMood moves it live through CC 119 with Qtractor's cubic "logarithmic" mapping
 # (guitars.gate_cc). TONE3000's own per-preset gate stays as it was, after the amp's input.
 GUITAR_GATE_URI = "http://lsp-plug.in/plugins/lv2/gate_stereo"
@@ -230,8 +232,8 @@ def gate_params(threshold_db):
             21: ("Sidechain source", 0), 22: ("Sidechain reactivity", 10.0), 23: ("Sidechain preamp", 1.0),
             24: ("High-pass filter mode", 0), 26: ("Low-pass filter mode", 0),
             28: ("Hysteresis", 1), GATE_THRESHOLD_PORT: ("Curve threshold", g(threshold_db)),
-            30: ("Curve zone size", g(-6)), 31: ("Hysteresis threshold", g(-3)), 32: ("Hysteresis zone size", g(-6)),
-            33: ("Attack", 1.0), 34: ("Release", 100.0), 35: ("Hold time", 40.0), 36: ("Reduction", g(-80)),
+            30: ("Curve zone size", g(-1)), 31: ("Hysteresis threshold", g(-3)), 32: ("Hysteresis zone size", g(-1)),
+            33: ("Attack", 1.0), 34: ("Release", 30.0), 35: ("Hold time", 20.0), 36: ("Reduction", g(-80)),
             37: ("Makeup gain", 1.0), 38: ("Dry gain", 0.0), 39: ("Wet gain", 1.0), 40: ("Dry/Wet balance", 100.0)}
 
 
