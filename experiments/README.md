@@ -1949,3 +1949,29 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
   - Any burst that isn't only pedal values (a press, arming the whammy) first sends the held values in order, so a press never overtakes a pedal move.
   - The audio path is untouched: the router still sends every glide step to Qtractor at 250 Hz.
 - **Not measured yet:** the live number on the real GPU path with the owner's pedal.
+
+## D48 — Does the whammy cause the xruns?
+
+- **Question:** after D45's restart, Qtractor logged 6 xruns in about 15 minutes. Qtractor's CPU jumps from about 30 % to 70 % while the whammy shifts. Is the whammy behind the xruns?
+- **Method:**
+  - **Logger:** `experiments/xrun_watch.py`, 15 minutes of normal playing on the live rig, read only. Per second it records:
+    - Qtractor's and the interface's ERR counters, and Qtractor's peak B/Q (`pw-top -b`);
+    - the MIDI the router sent to Qtractor (`aseqdump` on the router's output port: pitch bends = the whammy gliding);
+    - the CPU of Qtractor, GuitarMood and Plex (observed, never touched);
+    - the load average.
+  - **Temperature:** the CPU package temperature and the mean clock, logged beside it.
+  - **Data:** [d48_xrun_watch.csv](d48_xrun_watch.csv), [d48_temp.csv](d48_temp.csv).
+- **Result:**
+  - **Xruns:** **3 in 883 s** (0.2 a minute), in two events (t = 461 s: +2, t = 486 s: +1). The interface sink logged none.
+  - **Whammy:** it glided for 22 seconds (t = 268–296) with **0 xruns**. Neither event had any MIDI going to the rig: no glide, no switch.
+  - **B/Q:** median 0.33, p95 0.56. The first event was the maximum, 0.72.
+  - **Heat:** both events fall inside the one hot stretch of the run, t = 446–481 s. There the package spiked to 95–100 °C on 10 of its 12 seconds at or above 95 °C, against a median of 78 °C. 100 °C is where this laptop throttles. The clock was turbo bursts of 3.4–3.9 GHz. Load average 2.0–2.5.
+  - **Plex:** at most 2 % for the whole run.
+- **Conclusion:**
+  - **Not the whammy:** its glide adds Qtractor GUI and MIDI work, but no xrun fell in or near a glide.
+  - **Heat, as in D36/D43:** the few xruns there were came with heat spikes to the throttling point, while nothing on the rig changed.
+  - **Headroom:** the DSP is busy about half of every 10.7 ms cycle with three TONE3000 instances (heavy, clean, harmony), and all three process even when silent.
+  - **Next lever:** less DSP, which is also less heat. Deactivating the instance that isn't playing is the candidate. Not built yet, because switching to the clean rig must stay instant.
+- **Not measured yet:**
+  - A longer run with more whammy use. 22 s of glide is a small sample.
+  - What caused the heat spike: nothing on the rig changed, and the logger shows no single process.
