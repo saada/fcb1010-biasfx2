@@ -89,7 +89,20 @@ def fat1():
     return make, (lambda p, st: p.set(9, max(-2.0, min(2.0, st))))
 
 
+SPLICE = (str(Path.home() / ".lv2/mod-spliceshifter.lv2/mod-spliceshifter.so"), "http://moddevices.com/plugins/mod-devel/SpliceShifter")
+
+
+def splice(buffer):
+    """TONE3000's splice shifter (mod-splice-shifter, D49): continuous (Step 0), `buffer` 0-3 = 20/30/40/60 ms."""
+    def make():
+        return lv2host.Plugin(*SPLICE, audio_in=[0], audio_out=[1], control_out=[7],
+                              controls={2: 0.0, 3: 0, 4: buffer, 5: 20000.0, 6: 100.0, 8: 1})
+    return make, (lambda p, st: p.set(2, st))
+
+
 CANDIDATES = {
+    "splice 20 ms": splice(0),
+    "splice 30 ms": splice(1),
     "gx_detune high quality": gx(0),
     "gx_detune realtime": gx(2),
     "Rubber Band Live": rb("livemono"),
@@ -161,6 +174,14 @@ def measure(cand, ref, palm):
         e = np.abs(np.array(errs))
         row[f"pitch_med_cents_{abs(st)}"] = round(float(np.median(e)), 1) if len(e) else None
         row[f"pitch_within20_{abs(st)}"] = round(float(np.mean(e < 20)), 3) if len(e) else None
+    # the high end: energy 6-12 kHz out vs in at -2 st (gx_detune shifts at a quarter rate: none above 6 kHz)
+    y, _ = run(cand, ref, -2)
+    def hf(s):
+        s = s[: 2 ** 19]
+        spec = np.abs(np.fft.rfft(s * np.hanning(len(s)))) ** 2
+        f = np.fft.rfftfreq(len(s), 1 / SR)
+        return np.sum(spec[(f > 6000) & (f < 12000)])
+    row["hf_6_12k_db"] = round(float(10 * np.log10(hf(y) / hf(ref))), 1)
     # power chord
     chord = sum(pluck(f, 2.0, 0.8, 0.12, s) for s, f in enumerate((61.74, 92.5, 123.47)))
     for st in (-2, -12):

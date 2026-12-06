@@ -1,4 +1,4 @@
-"""The whammy (whammy.py, experiments D39): EXP A as a pitch pedal for a guitar with no tremolo."""
+"""The whammy (whammy.py, experiments D39, D49): EXP A as a Floyd Rose bar for a guitar with no tremolo."""
 
 import xml.etree.ElementTree as ET
 
@@ -52,10 +52,10 @@ def test_the_pedal_follows_a_bars_tension():
 
 
 def test_pitch_bend_resolution_and_toe_rest():
-    assert whammy.pitchbend(-12) == 0 and whammy.pitchbend(12) == whammy.PB_MAX
+    assert whammy.pitchbend(-24) == 0 and whammy.pitchbend(24) == whammy.PB_MAX
     assert abs(whammy.st_from_pitchbend(whammy.pitchbend(0.0))) < 0.002
     step = (whammy.PORT_RANGE[1] - whammy.PORT_RANGE[0]) / whammy.PB_MAX * 100
-    assert step < 0.2  # cents per pitch-bend step (a 7-bit CC would be 9.4 over -12)
+    assert step < 0.3  # cents per pitch-bend step over -24..+24 (a 7-bit CC would be 38)
     assert whammy.shift_for(127) == whammy.shift_for(whammy.REST_RAW) == 0.0
     assert whammy.shift_for(0) == pytest.approx(whammy.DIVE_ST)
     assert -0.15 < whammy.shift_for(whammy.REST_RAW - 1) < 0
@@ -70,44 +70,28 @@ def run(w, t0, t1, step=whammy.TICK):
     return out
 
 
-def test_dive_engages_glides_holds_and_fades_back_to_dry():
+def test_a_dive_glides_down_and_comes_home_with_nothing_else_sent():
+    """The splice shifter stays in the path: a dive is pitch bends only, no crossfade (D49)."""
     w = whammy.Whammy(mode=True)
     w.rest()
-    assert w.pedal(126, 0.0) == [] and not w.engaged  # resting at the toe: nothing
-    first = w.pedal(0, 0.1)  # heel
-    assert first[0] == ("pb", 0, whammy.pitchbend(0.0)) and w.engaged
-    ev = run(w, 0.1, 0.4)
-    pbs = [e[2] for e in ev if e[0] == "pb"]
-    assert pbs[-1] == whammy.pitchbend(-12.0) and pbs == sorted(pbs, reverse=True), "a glide, down only"
-    wet = [e[3] for e in first + ev if e[0] == "cc" and e[2] == whammy.CC_WET]
-    dry = [e[3] for e in first + ev if e[0] == "cc" and e[2] == whammy.CC_DRY]
-    assert dry[-1] == 0 and wet[-1] == round(127 * whammy.wet_level(-12.0)) and len(wet) > 5, "a crossfade, level-trimmed"
-    w.pedal(127, 1.0)  # back to the toe
-    ev = run(w, 1.0, 1.0 + whammy.HOLD - 0.02)
-    assert w.engaged and any(e[0] == "pb" and e[2] == whammy.pitchbend(0.0) for e in ev), "pitch home, still on the shifted path"
-    ev = run(w, 1.0 + whammy.HOLD, 1.0 + whammy.GLIDE_MAX + whammy.HOLD + whammy.FADE + 0.02)
-    assert not w.engaged and not w.gliding
-    assert w.sent == (0, 127), "back on the dry path: bit-exact, no latency"
-
-
-def test_a_wiggle_back_through_the_toe_stays_on_the_shifted_path():
-    w = whammy.Whammy(mode=True, dive=-2.0)
-    w.pedal(100, 0.0)
-    run(w, 0.0, 0.3)
-    w.pedal(127, 0.31)
-    run(w, 0.31, 0.4)
-    w.pedal(100, 0.41)  # before HOLD runs out
-    ev = run(w, 0.41, 0.6)
-    assert w.engaged and not any(e[0] == "cc" and e[2] == whammy.CC_DRY and e[3] > 0 for e in ev)
+    assert w.pedal(126, 0.0) == [] and not w.gliding  # resting at the toe: nothing
+    ev = w.pedal(0, 0.1) + run(w, 0.1, 0.4)  # heel
+    pbs = [e[2] for e in ev]
+    assert all(e[0] == "pb" for e in ev), "pitch bends only"
+    assert pbs[-1] == whammy.pitchbend(whammy.DIVE_ST) and pbs == sorted(pbs, reverse=True), "a glide, down only"
+    ev = w.pedal(127, 1.0) + run(w, 1.0, 1.2)  # back to the toe
+    assert ev[-1] == ("pb", 0, whammy.pitchbend(0.0)) and not w.gliding
 
 
 def test_disarmed_the_pedal_does_nothing():
     w = whammy.Whammy(mode=True)
-    ev = w.toggle_arm(0.0)
-    assert not w.armed and ("cc", 0, whammy.CC_ARMED, 0) in ev and ("cc", 0, whammy.CC_DRY, 127) in ev
-    assert w.pedal(0, 0.1) == [] and run(w, 0.1, 0.5) == []
-    ev = w.toggle_arm(0.6)  # armed with the pedal at the heel: dives right away
-    assert ("cc", 0, whammy.CC_ARMED, 127) in ev and w.engaged
+    w.pedal(40, 0.0)
+    run(w, 0.0, 0.2)
+    ev = w.toggle_arm(0.3) + run(w, 0.3, 0.3 + whammy.RELEASE + 0.01)
+    assert not w.armed and ("cc", 0, whammy.CC_ARMED, 0) in ev
+    pbs = [e[2] for e in ev if e[0] == "pb"]
+    assert len(pbs) > 2 and pbs[-1] == whammy.pitchbend(0.0), "the bar let go: a quick glide home, not a jump"
+    assert w.pedal(0, 0.5) == [] and run(w, 0.5, 0.8) == []
 
 
 def test_slow_dive_has_no_staircase():
@@ -142,7 +126,8 @@ def test_wah_mode_is_untouched():
 def test_whammy_mode_takes_exp_a_and_sw6_in_every_bank():
     t = router.Translator(LAYOUT, ranges=whammy.ranges(), exp_a="whammy")
     _, ev = t.translate(EXP_A + (0,), now=1.0)
-    assert EXP_A + (0,) not in ev and sent(ev)[0][0] == "pb" and statuses(ev)
+    assert EXP_A + (0,) not in ev and statuses(ev), "EXP A is the bar now, not a CC to the rig"
+    assert sent(t.tick(1.03))[0][0] == "pb", "and the glide follows"
     for bank in sorted({b for b, _ in LAYOUT}):
         if (bank, 6) not in LAYOUT:
             continue
@@ -166,35 +151,38 @@ def test_the_dive_is_the_same_bar_on_leads_and_cleans():
 def test_switching_guitars_puts_the_stage_at_rest():
     t = router.Translator(LAYOUT, ranges={}, exp_a="wah")
     ev = t.set_exp_a("whammy")
-    assert ("cc", 0, whammy.CC_DRY, 127) in ev and ("cc", 0, whammy.CC_WET, 0) in ev and ("pb", 0, whammy.pitchbend(0)) in ev
+    assert ("cc", 0, whammy.CC_ACTIVE, 127) in ev and ("pb", 0, whammy.pitchbend(0)) in ev, "on, at rest"
     assert t.whammy.mode and t.set_exp_a("whammy") == []
-    assert not t.set_exp_a("wah")[-1][1]
+    ev = t.set_exp_a("wah")
+    assert ("cc", 0, whammy.CC_ACTIVE, 0) in ev and not ev[-1][1], "bypassed for the wah"
 
 
 def test_the_ccs_are_free():
     taken = {cc for _, cc in t3k.MIDI_MAP} | set(router.ADDRESS_CC.values()) | {
         v for k, v in vars(qr).items() if k.startswith("CC_") and isinstance(v, int)} | {
         qr.guitars.CC_GAIN, *qr.guitars.CC_BANDS, fcb.VOLUME_CC, fcb.WAH_SWEEP_CC, t3k.SCENE_DRIVE_CC, t3k.SCENE_SELECT_CC}
-    for cc in (whammy.CC_ARMED, whammy.CC_WET, whammy.CC_DRY, whammy.CC_LATENCY):
+    for cc in (whammy.CC_ARMED, whammy.CC_ACTIVE):
         assert cc not in taken
         assert cc not in (qr.CC_HARMONY_SCALE + 1, qr.CC_HARMONY_SCALE + 2)
 
 
 # ------------------------------------------------------------------ the session
-def test_the_session_has_the_whammy_after_guitar_match_dry_at_rest():
-    root = ET.fromstring(qr.session_xml(tails={}).split("\n", 2)[2])
-    heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
-    plugins = heavy.find("plugins").findall("plugin")
-    labels = [p.findtext("label") for p in plugins]
-    assert labels[:5] == ["Guitar", "Guitar Gate", "Guitar Match", "Whammy", "Tuner Mute"]
-    w = plugins[3]
-    assert w.findtext("filename") == "http://guitarix.sourceforge.net/plugins/gx_detune_#_detune_"
+def test_the_session_has_the_splice_shifter_after_guitar_match():
+    def stage():
+        root = ET.fromstring(qr.session_xml(tails={}).split("\n", 2)[2])
+        heavy = next(t for t in root.iter("track") if t.get("name") == "Heavy")
+        plugins = heavy.find("plugins").findall("plugin")
+        assert [p.findtext("label") for p in plugins][:5] == ["Guitar", "Guitar Gate", "Guitar Match", "Whammy", "Tuner Mute"]
+        return plugins[3]
+    qr.guitars.set_active("boden-n27")
+    w = stage()
+    assert w.findtext("filename") == qr.WHAMMY_URI and w.findtext("activated") == "1"
     params = {int(p.get("index")): float(p.text) for p in w.find("params")}
-    assert params[5] == 2 and params[6] == 0 and params[7] == 100 and params[2] == 0  # realtime, dry
-    ctl = {(c.get("type"), int(c.findtext("param"))): int(c.get("index")) for c in w.find("controllers")}
-    assert ctl == {("PITCHBEND", 0): 2, ("CONTROLLER", whammy.CC_WET): 6, ("CONTROLLER", whammy.CC_DRY): 7,
-                   ("CONTROLLER", whammy.CC_LATENCY): 5}
-    assert all(c.findtext("hook") == "1" for c in w.find("controllers"))
+    assert params[2] == 0 and params[3] == 0 and params[4] == 0 and params[6] == 100  # 0 st, continuous, 20 ms, all wet
+    ctl = {(c.get("type"), int(c.findtext("param"))): c.get("name") for c in w.find("controllers")}
+    assert ctl == {("PITCHBEND", 0): "Pitch", ("CONTROLLER", whammy.CC_ACTIVE): "Activate"}
+    qr.guitars.set_active("jp70")
+    assert stage().findtext("activated") == "0", "the JP70 plays the wah: the shifter is bypassed"
 
 
 def test_layout_json_carries_the_dives_and_the_guitar(monkeypatch):
@@ -260,7 +248,7 @@ def test_an_on_screen_sw6_goes_to_the_router_in_whammy_mode():
 
 def test_router_glides_pitch_bends_out_on_test_ports():
     """A real router in whammy mode between two test ports: EXP A to the heel comes out as a
-    burst of 14-bit pitch bends that glide down (not one jump), and the crossfade CCs."""
+    burst of 14-bit pitch bends that glide down (not one jump), and nothing else."""
     import subprocess
     import threading
     import time
@@ -289,8 +277,8 @@ def test_router_glides_pitch_bends_out_on_test_ports():
                 bends.append(e.value + 0x2000)
             elif e is not None and e.type.name == "CONTROLLER":
                 ccs.append((e.param, e.value))
-        assert len(bends) > 3 and bends == sorted(bends, reverse=True) and bends[-1] == whammy.pitchbend(-12.0)
-        assert (whammy.CC_DRY, 0) in ccs and any(p == whammy.CC_WET and v > 60 for p, v in ccs)
+        assert len(bends) > 3 and bends == sorted(bends, reverse=True) and bends[-1] == whammy.pitchbend(whammy.DIVE_ST)
+        assert ccs == [], ccs
         assert ("cc", 0, router.EXP_A_CC, 0) not in [e for events in got for e in events]
     finally:
         r.stop()
@@ -334,8 +322,8 @@ def test_a_press_sends_the_held_pedal_values_first():
     assert sent[-2:] == [("cc", 0, qr.CC_WAH_SWEEP, 10), ("cc", 0, qr.whammy.CC_ARMED, 127)]
 
 
-def test_the_whammys_wet_dry_only_move_the_pedal_readouts():
-    """WET/DRY used to mark the whole board dirty: a full snapshot at 30 Hz while it glided (D47)."""
+def test_the_whammys_stream_only_moves_the_pedal_readouts():
+    """Its pitch bends and status never rebuild the whole board (D47)."""
     from types import SimpleNamespace
 
     from guitarmood import app as gm_app
@@ -348,7 +336,7 @@ def test_the_whammys_wet_dry_only_move_the_pedal_readouts():
         def feed(self, ev):
             return None
 
-    for ev in [("cc", 0, qr.whammy.CC_WET, 90), ("cc", 0, qr.whammy.CC_DRY, 20), ("pb", 0, 4000),
+    for ev in [("pb", 0, 4000),
                ("whammy", True, True, -3.0, -12.0, 80), ("cc", 0, qr.CC_WAH_SWEEP, 70)]:
         b = SimpleNamespace(rig=Rig(), _pedal_dirty=False, _dirty=False)
         gm_app.Bridge._on_event(b, ev)

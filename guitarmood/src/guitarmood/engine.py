@@ -21,8 +21,8 @@ from .board import qr
 from .state import parse
 
 # The router's continuous values: EXP A (wah sweep / whammy pedal), EXP B (volume), and the whammy's
-# own stream (pitch bend, WET/DRY, its status tuple). Only the newest of each matters to the board.
-PEDAL_CCS = {qr.CC_WAH_SWEEP, qr.fcb_router.VOLUME_CC, qr.whammy.CC_WET, qr.whammy.CC_DRY}
+# own stream (pitch bend, its status tuple). Only the newest of each matters to the board.
+PEDAL_CCS = {qr.CC_WAH_SWEEP, qr.fcb_router.VOLUME_CC}
 
 
 def pedal_event(ev):

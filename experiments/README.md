@@ -1975,3 +1975,46 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
 - **Not measured yet:**
   - A longer run with more whammy use. 22 s of glide is a small sample.
   - What caused the heat spike: nothing on the rig changed, and the logger shows no single process.
+
+## D49 — A whammy that sounds like a bar: TONE3000's splice shifter, on a Floyd Rose curve
+
+*Data:* `d49-whammy-candidates.csv` (`whammy_bench.py`, the D39 bench plus a 6–12 kHz measure), `d49-whammy-gestures.csv` (`whammy_audition.py`: the pitch each path played, per block). The audition renders are in `~/Music/fcb-rig/audition/d49/`, not in the repo.
+
+- **Question:** the owner: "the whammy sounds really bad and unrealistic… I want a dive bomb effect… and moving the entire bar should be like a floyd rose range and no more and no less." Is there a better low-latency shifter than gx_detune (D39), and what should the pedal's travel do?
+- **Search:**
+  - **mod-splice-shifter:** an LV2 port of TONE3000's own MIT pitch shifter (`PitchShift.cpp`) for MOD devices. It has a continuous whammy mode, −24…+24 st, and a 20/30/40/60 ms buffer.
+  - **Ruled out:** MOD's older SuperWhammy is about 40 ms (a forum report). LithiumLowChug only shifts down for drop tunings, and reTuner is ±3 st.
+  - **Build and audit:** read before building: only audio code, no file, network or system calls. The owner built it into `~/.lv2`.
+- **A Floyd Rose's range:** it dives until the strings are slack and pulls up 1–3 st, which depends on the setup (forum reports; no standard figure).
+  - **No pull-up:** a treadle's rest has to be one of its hard stops for a foot to find it, so toe = rest and heel = slack.
+  - **The curve:** bridge travel takes tension off the strings in proportion, and pitch goes as √tension. So the treadle follows 6·log₂(1 − k·travel), with k putting the heel at −24 st: a tenth of the travel is −0.9 st, half is −5.5 st, three quarters −10.5 st.
+  - **One range on every preset:** the per-preset depths (−12 leads, −2 cleans, `whammy_st`) are gone.
+- **Result, the shifters** (offline, the owner's DI):
+
+  | | splice 20 ms | splice 30 ms | gx_detune realtime |
+  |---|---|---|---|
+  | 6–12 kHz kept at −2 st | −2.5 dB | −2.4 dB | **−77.8 dB** |
+  | chord match −2 / −12 st | 0.96 / 0.87 | 0.97 / 0.88 | 0.79 / 0.78 |
+  | pitch within 20 ¢, −2 / −12 st | 99 % / 97 % | 97 % / 91 % | 93 % / 84 % |
+  | warble on a held note | 0.06 ¢ | 0.10 ¢ | 0.59 ¢ |
+  | glide: median error / largest step | 1.8 / 8.2 ¢ | 7.8 / 7.8 ¢ | 6.1 / 21.4 ¢ |
+  | CPU per 512 frames | 17 µs | 14 µs | 26 µs |
+
+  - **At 0 st** the splice shifter's output is the input 2 ms late, bit for bit (null −300 dB). It reports 528 samples (11 ms) while shifting, and pick attacks re-sync early.
+  - **Latency compensation:** Qtractor only applies a plugin's reported latency to a track that sets `plugin-list-latency` (qtractorTrack.cpp), and the session doesn't. So it doesn't delay the live path.
+  - **−24 st:** the level holds (0.0 dB). YIN can't track that low, as expected.
+- **The stage** (`qtractor_rig.whammy_stage`, `whammy.py`):
+  - **Always in the path in whammy mode:** the splice shifter at 20 ms, Step 0, Mix 100. With no dry/shifted crossfade, gx_detune's WET/DRY fades, level trims and LATENCY nudge are gone, and with them the phasing of every fade.
+  - **Off for the wah:** CC 118 (Activate) bypasses it in wah mode (the JP70). The router sends it with every rest.
+  - **Disarming** glides home in 30 ms, like a bar let go, never a jump.
+- **Audition:** `whammy_audition.py` drives both paths with the router's own state machine and the same gestures:
+  - a held Boden chord dived to the heel;
+  - B4 bar vibrato;
+  - a JP70 D2 dived to slack.
+  "Before" is what played until now (gx_detune, the straight −12 line, the fades); "after" is the new stage.
+  - **Render:** `rigsim.py "Train of Thought" --exact` played both through the real preset (loudness −14.7 / −14.4 LUFS).
+  - **A/B file:** `ToT-whammy-AB.wav`, each phrase old then new.
+- **Not measured yet:**
+  - **The owner's ear.**
+  - **Live:** the stage in Qtractor and the round trip while shifting.
+  - **Pick attacks after a deep dive:** how the tap's re-sync sounds.

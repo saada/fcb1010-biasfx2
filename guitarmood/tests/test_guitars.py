@@ -138,7 +138,7 @@ def test_gate_cc_is_free():
     taken = {cc for _, cc in t3k.MIDI_MAP} | set(qr.fcb_router.ADDRESS_CC.values()) | {
         v for k, v in vars(qr).items() if k.startswith("CC_") and isinstance(v, int)} | {
         fcb.VOLUME_CC, fcb.WAH_SWEEP_CC, t3k.SCENE_DRIVE_CC, t3k.SCENE_SELECT_CC, guitars.CC_GAIN, *guitars.CC_BANDS,
-        qr.whammy.CC_ARMED, qr.whammy.CC_WET, qr.whammy.CC_DRY, qr.whammy.CC_LATENCY}
+        qr.whammy.CC_ARMED, qr.whammy.CC_ACTIVE}
     assert guitars.CC_GATE not in taken and guitars.CC_GATE < 120, "120-127 are channel mode messages"
 
 
