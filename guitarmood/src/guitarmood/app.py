@@ -32,7 +32,7 @@ from PySide6.QtQuick import QQuickWindow  # noqa: F401 - root objects come back 
 
 from . import calibrate, covers, retune, theme, tuner, vibe
 from .board import Board, qr
-from .engine import Engine
+from .engine import Engine, pedal_event
 from .state import RigState
 
 APP_ID = "guitarmood"
@@ -529,7 +529,9 @@ class Bridge(QObject):
 
     # ---------------------------------------------------------------- internals
     def _on_event(self, ev, via="pedal"):
-        pedal = ev[0] in ("pb", "whammy") or (ev[0] == "cc" and ev[2] in self.rig.exp)
+        # the pedals' stream (EXP A/B, the whammy's pitch bend, WET/DRY and status) only moves the
+        # pedal readouts; WET/DRY used to rebuild the whole board at 30 Hz while it glided (D47)
+        pedal = pedal_event(ev) or (ev[0] == "cc" and ev[2] in self.rig.exp)
         if not pedal:  # rocking a pedal isn't a press
             self.rig.via = via
         armed = self.rig.whammy["armed"]
@@ -571,6 +573,8 @@ class Bridge(QObject):
         self._dirty = True
 
     def _flush(self):
+        for ev in self.engine.take_pedals():  # the pedals' newest values, at this timer's rate (D47)
+            self._on_event(ev)
         if self._dirty:
             self._dirty = self._pedal_dirty = False
             self._state = self.rig.snapshot()

@@ -293,3 +293,62 @@ def test_router_glides_pitch_bends_out_on_test_ports():
         r.closed.wait(2)
         sink.close()
         src.close()
+
+
+# ------------------------------------------------------------------ the pedals' stream (D47)
+def make_engine(events):
+    eng = engine_mod.Engine.__new__(engine_mod.Engine)
+    eng.on_event = events.append
+    eng._pedal_lock = __import__("threading").Lock()
+    eng._pedal_latest = {}
+    return eng
+
+
+def test_a_gliding_whammy_reaches_the_board_as_its_newest_values_only():
+    sent = []
+    eng = make_engine(sent)
+    w = qr.whammy.Whammy(mode=True)
+    for i, v in enumerate((100, 80, 60, 40)):
+        eng._routed(None, [("cc", 0, qr.CC_WAH_SWEEP, v)] + w.pedal(v, i * 0.01) + [w.status()])
+        eng._routed(None, w.tick(i * 0.01 + 0.004) + [w.status()])
+    assert sent == [], "pedal-only bursts wait for the board's timer"
+    held = eng.take_pedals()
+    kinds = [e[:3] if e[0] == "cc" else e[:1] for e in held]
+    assert len(held) == len(set(map(engine_mod.pedal_key, held))), "one value per pedal"
+    assert ("cc", 0, qr.CC_WAH_SWEEP) in kinds and ("whammy",) in kinds and ("pb",) in kinds
+    assert held[-1] == w.status() and ("cc", 0, qr.CC_WAH_SWEEP, 40) in held
+    assert eng.take_pedals() == []
+
+
+def test_a_press_sends_the_held_pedal_values_first():
+    sent = []
+    eng = make_engine(sent)
+    eng._routed(None, [("cc", 0, qr.CC_WAH_SWEEP, 64)])
+    eng._routed((3, 1), [("pc", 0, 5)])
+    assert sent == [("cc", 0, qr.CC_WAH_SWEEP, 64), ("addr", 3, 1), ("pc", 0, 5)]
+    eng._routed(None, [("cc", 0, qr.CC_WAH_SWEEP, 10), ("cc", 0, qr.whammy.CC_ARMED, 127)])  # not only pedals
+    assert sent[-2:] == [("cc", 0, qr.CC_WAH_SWEEP, 10), ("cc", 0, qr.whammy.CC_ARMED, 127)]
+
+
+def test_the_whammys_wet_dry_only_move_the_pedal_readouts():
+    """WET/DRY used to mark the whole board dirty: a full snapshot at 30 Hz while it glided (D47)."""
+    from types import SimpleNamespace
+
+    from guitarmood import app as gm_app
+
+    class Rig:
+        exp = {qr.CC_WAH_SWEEP: None, fcb.VOLUME_CC: None}
+        whammy = {"armed": True}
+        via = ""
+
+        def feed(self, ev):
+            return None
+
+    for ev in [("cc", 0, qr.whammy.CC_WET, 90), ("cc", 0, qr.whammy.CC_DRY, 20), ("pb", 0, 4000),
+               ("whammy", True, True, -3.0, -12.0, 80), ("cc", 0, qr.CC_WAH_SWEEP, 70)]:
+        b = SimpleNamespace(rig=Rig(), _pedal_dirty=False, _dirty=False)
+        gm_app.Bridge._on_event(b, ev)
+        assert b._pedal_dirty and not b._dirty, ev
+    b = SimpleNamespace(rig=Rig(), _pedal_dirty=False, _dirty=False)
+    gm_app.Bridge._on_event(b, ("pc", 0, 3))
+    assert b._dirty

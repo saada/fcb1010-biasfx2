@@ -20,6 +20,18 @@ from . import retune
 from .board import qr
 from .state import parse
 
+# The router's continuous values: EXP A (wah sweep / whammy pedal), EXP B (volume), and the whammy's
+# own stream (pitch bend, WET/DRY, its status tuple). Only the newest of each matters to the board.
+PEDAL_CCS = {qr.CC_WAH_SWEEP, qr.fcb_router.VOLUME_CC, qr.whammy.CC_WET, qr.whammy.CC_DRY}
+
+
+def pedal_event(ev):
+    return ev[0] in ("pb", "whammy") or (ev[0] == "cc" and ev[2] in PEDAL_CCS)
+
+
+def pedal_key(ev):
+    return ev[:2] if ev[0] == "pb" else ("whammy",) if ev[0] == "whammy" else ev[:3]
+
 router_mod = qr.fcb_router
 
 HELPER_UNIT = "qtractor-rig-helper"
@@ -64,6 +76,8 @@ def fcb_present():
 class Engine:
     def __init__(self, on_status, on_event, on_adopt, no_rig=False, source=None):
         self.on_status, self.on_event, self.on_adopt = on_status, on_event, on_adopt
+        self._pedal_lock = threading.Lock()
+        self._pedal_latest = {}  # coalesced pedal-only events, newest per key (take_pedals)
         self.no_rig = no_rig
         self.source = shlex.split(source) if source else ["aseqdump", "-p", qr.FCB[0]]
         self.port = None
@@ -142,11 +156,30 @@ class Engine:
 
     # ---------------------------------------------------------------- FCB
     def _routed(self, addr, events):
-        """One press, translated: its address first (the bank, exactly), then what the rig got."""
+        """One press, translated: its address first (the bank, exactly), then what the rig got.
+        A burst of pedal values only (EXP A/B, the whammy's glide: pitch bend, WET/DRY, status) is
+        not sent on: only its newest values are kept, and the board takes them at its own rate
+        (take_pedals). The whammy glides at 250 Hz and each step was a queued call into the UI
+        thread, 3-4 per step, for readouts drawn 30 times a second (experiments D47)."""
+        if addr is None and events and all(map(pedal_event, events)):
+            with self._pedal_lock:
+                for ev in events:
+                    key = pedal_key(ev)
+                    self._pedal_latest.pop(key, None)  # re-insert: the dict keeps arrival order
+                    self._pedal_latest[key] = ev
+            return
+        for ev in self.take_pedals():  # anything else: the held pedal values first, in order
+            self.on_event(ev)
         if addr is not None:
             self.on_event(("addr", *addr))
         for ev in events:
             self.on_event(ev)
+
+    def take_pedals(self):
+        """The newest pedal values since the last call, in arrival order (UI thread)."""
+        with self._pedal_lock:
+            out, self._pedal_latest = list(self._pedal_latest.values()), {}
+        return out
 
     def _router_loop(self):
         """Own the FCB router in-process (the helper unit is stopped). If it can't start, say

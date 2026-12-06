@@ -1927,3 +1927,25 @@ the palm bench (`palm.csv`) and CPU (`callback-cost.csv`).
 
 - **Change:** `note_level` pairs each note with the same note on the reference first. Failing that, it pairs with the reference notes a semitone away (half weight), then two (quarter weight). The tone pairing (`pairs`) already allowed a semitone. The calibration instructions no longer say "low B to high E".
 - **Not measured:** a real take in C standard against the JP70 reference.
+
+## D47 — The whammy's glide was rebuilding the whole board
+
+- **Question:** live after D44, GuitarMood took 11 % of a core on average (19 % at peak) while the owner rocked EXP A as a whammy (60 s sample, 400 EXP A CCs). It was 0.5 % idle. Where does that go, and is it Python?
+- **Method:**
+  - **Bench:** `experiments/pedal_bench.py` runs the real app offscreen with no rig, on the Boden (EXP A = whammy).
+  - **Simulated router:** a thread plays the router's part. It holds `whammy.Whammy`, armed, sweeps EXP A heel to toe at 100 Hz and ticks the glide every 4 ms (`whammy.TICK`). Each burst goes to `Engine._routed`, as `fcb_router` sends it.
+  - **Measured:** process CPU and CPU per thread, calls into the UI thread, and context switches over 10 s, three runs each, alternating ([d47_pedal_stream.csv](d47_pedal_stream.csv)).
+  - **Isolating the cost:** two variants. One has no pedal at all. The other streams the pedal with its readouts frozen, so no redraws.
+- **Result:**
+  - **The UI thread's work:** every router event was its own queued call into the UI thread. The glide sends a pitch bend, WET/DRY CCs and a status every 4 ms, about **525 calls a second**.
+  - **The board rebuilds:** `_on_event` counted only EXP A/B as pedals. So the whammy's WET/DRY CCs (116/117) marked the *whole board* dirty: a full snapshot and every tile re-created, 30 times a second while it glided. D44 had removed that same path for EXP alone.
+  - **Before:** 12.8 % (12.3–13.2).
+  - **Calls coalesced only:** pedal-only bursts keep just their newest value per pedal, and the board's 30 Hz timer takes them. 525 → 114 calls a second and half the context switches, but still 10.6 %.
+  - **With frozen readouts:** the UI thread still used 6.7 %. That was the WET/DRY rebuild.
+  - **Both fixes:** **5.9 %** (5.7–6.1). The UI thread is at 4.7 %, which is the pedal readouts redrawing at 30 Hz in software. The router thread is at 1.2 %.
+  - **Idle:** unchanged at 0.4 %.
+- **Conclusion:**
+  - The cost was two avoidable paths in the app, not the language.
+  - Any burst that isn't only pedal values (a press, arming the whammy) first sends the held values in order, so a press never overtakes a pedal move.
+  - The audio path is untouched: the router still sends every glide step to Qtractor at 250 Hz.
+- **Not measured yet:** the live number on the real GPU path with the owner's pedal.

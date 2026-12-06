@@ -1,0 +1,10 @@
+code,run,cpu_pct,ui_calls_per_s,ctx_switches_per_s
+"before (per-event calls, WET/DRY rebuilds the board)",1,13.17,525.6,657.8
+coalesced only,1,10.14,113.7,351.6
+"before (per-event calls, WET/DRY rebuilds the board)",2,12.34,525.7,694.2
+coalesced only,2,10.51,114.0,355.1
+"before (per-event calls, WET/DRY rebuilds the board)",3,12.99,523.6,747.8
+coalesced only,3,11.02,114.0,384.0
+coalesced + WET/DRY as pedal (D47),1,5.74,114.6,330.9
+coalesced + WET/DRY as pedal (D47),2,5.8,114.4,331.4
+coalesced + WET/DRY as pedal (D47),3,6.09,114.4,337.6
